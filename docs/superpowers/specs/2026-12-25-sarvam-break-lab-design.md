@@ -103,7 +103,9 @@ sarvam-year-end/                (repo: sarvam-break-lab)
 │  ├─ src/pages/Lab.tsx         run controls + live progress (local only)
 │  ├─ src/pages/Showcase.tsx    audio drama player + captions + Director's Log
 │  └─ src/pages/Method.tsx      oracle rules + limitations
-├─ data/                        committed public export (scrubbed)
+├─ data/showcase-script.json    frozen Showcase script (committed)
+├─ web/public/data/             committed public export (scrubbed)
+├─ web/public/audio/            committed public clips (mp3)
 ├─ docs/superpowers/specs/      this document
 └─ out/                         untracked: clips, calls.jsonl, private report
 ```
