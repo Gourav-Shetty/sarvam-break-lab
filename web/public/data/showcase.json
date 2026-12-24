@@ -1,0 +1,429 @@
+{
+  "title": "The Last Train Home",
+  "audioFile": "audio/showcase.mp3",
+  "durationSec": 54.43,
+  "captions": [
+    {
+      "index": 0,
+      "start": 0,
+      "end": 5.2,
+      "text": "<fear>आखिरी ट्रेन आने वाली थी। प्लेटफ़ॉर्म नंबर नौ... बिल्कुल सुनसान था।",
+      "speaker": "mukul_hi_suspense",
+      "tags": [
+        "<fear>"
+      ]
+    },
+    {
+      "index": 1,
+      "start": 5.45,
+      "end": 11.45,
+      "text": "<whisper>रहने दो, शायद ट्रेन लेट है। तुम इतने डरे हुए क्यों हो?",
+      "speaker": "ishita_enhi_companion",
+      "tags": [
+        "<whisper>"
+      ]
+    },
+    {
+      "index": 2,
+      "start": 11.7,
+      "end": 16.58,
+      "text": "<fear>तभी... सामने वाली बेंच पर एक परछाई हिली। किसी ने धीरे से कहा—",
+      "speaker": "mukul_hi_suspense",
+      "tags": [
+        "<fear>"
+      ]
+    },
+    {
+      "index": 3,
+      "start": 16.83,
+      "end": 20.11,
+      "text": "<shout>रुको! वो आवाज़... वो तो तुम्हारी ही थी!",
+      "speaker": "ishita_enhi_companion",
+      "tags": [
+        "<shout>"
+      ]
+    },
+    {
+      "index": 4,
+      "start": 20.36,
+      "end": 24.2,
+      "text": "<whisper>मैं तो यहाँ खड़ा हूँ... तो वहाँ कौन बैठा है?",
+      "speaker": "mukul_hi_suspense",
+      "tags": [
+        "<whisper>"
+      ]
+    },
+    {
+      "index": 5,
+      "start": 24.45,
+      "end": 28.29,
+      "text": "[SIGH] चलो, मैं देखती हूँ। तुम यहीं रहो।",
+      "speaker": "ishita_enhi_companion",
+      "tags": [
+        "[SIGH]"
+      ]
+    },
+    {
+      "index": 6,
+      "start": 28.54,
+      "end": 33.019999999999996,
+      "text": "<fear>उसने बेंच की तरफ़ कदम बढ़ाए। परछाई उठी... और ज़ोर से हँसी!",
+      "speaker": "mukul_hi_suspense",
+      "tags": [
+        "<fear>"
+      ]
+    },
+    {
+      "index": 7,
+      "start": 33.269999999999996,
+      "end": 37.91,
+      "text": "[LAUGH] तुम्हें यकीन नहीं होगा — वो तो राहुल था! सरप्राइज़!",
+      "speaker": "ishita_enhi_companion",
+      "tags": [
+        "[LAUGH]"
+      ]
+    },
+    {
+      "index": 8,
+      "start": 38.16,
+      "end": 41.12,
+      "text": "<happy>राहुल! तुमने तो मेरी जान ही निकाल दी।",
+      "speaker": "mukul_hi_suspense",
+      "tags": [
+        "<happy>"
+      ]
+    },
+    {
+      "index": 9,
+      "start": 41.37,
+      "end": 46.489999999999995,
+      "text": "[LAUGH] माफ़ करना, सरप्राइज़ पार्टी का प्लान था। जन्मदिन मुबारक!",
+      "speaker": "ishita_enhi_companion",
+      "tags": [
+        "[LAUGH]"
+      ]
+    },
+    {
+      "index": 10,
+      "start": 46.739999999999995,
+      "end": 50.26,
+      "text": "[SIGH] बहुत डरा दिया यार। चलो, अब घर चलें।",
+      "speaker": "mukul_hi_suspense",
+      "tags": [
+        "[SIGH]"
+      ]
+    },
+    {
+      "index": 11,
+      "start": 50.51,
+      "end": 54.43,
+      "text": "<happy>चलो! और अगली बार ट्रेन पकड़ने से पहले मुझे बता देना।",
+      "speaker": "ishita_enhi_companion",
+      "tags": [
+        "<happy>"
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "line": {
+        "id": "l01",
+        "speaker": "mukul_hi_suspense",
+        "language_code": "hi-IN",
+        "text": "<fear>आखिरी ट्रेन आने वाली थी। प्लेटफ़ॉर्म नंबर नौ... बिल्कुल सुनसान था।",
+        "tags": [
+          "<fear>"
+        ]
+      },
+      "takes": [
+        {
+          "take": 1,
+          "warnings": [],
+          "verdict": "PASS"
+        },
+        {
+          "take": 2,
+          "warnings": [],
+          "verdict": "PASS"
+        }
+      ],
+      "chosenTake": 0,
+      "reason": "take 1 clean"
+    },
+    {
+      "line": {
+        "id": "l02",
+        "speaker": "ishita_enhi_companion",
+        "language_code": "hi-IN",
+        "text": "<whisper>रहने दो, शायद ट्रेन लेट है। तुम इतने डरे हुए क्यों हो?",
+        "tags": [
+          "<whisper>"
+        ]
+      },
+      "takes": [
+        {
+          "take": 1,
+          "warnings": [],
+          "verdict": "PASS"
+        },
+        {
+          "take": 2,
+          "warnings": [],
+          "verdict": "PASS"
+        }
+      ],
+      "chosenTake": 0,
+      "reason": "take 1 clean"
+    },
+    {
+      "line": {
+        "id": "l03",
+        "speaker": "mukul_hi_suspense",
+        "language_code": "hi-IN",
+        "text": "<fear>तभी... सामने वाली बेंच पर एक परछाई हिली। किसी ने धीरे से कहा—",
+        "tags": [
+          "<fear>"
+        ]
+      },
+      "takes": [
+        {
+          "take": 1,
+          "warnings": [],
+          "verdict": "PASS"
+        },
+        {
+          "take": 2,
+          "warnings": [],
+          "verdict": "PASS"
+        }
+      ],
+      "chosenTake": 0,
+      "reason": "take 1 clean"
+    },
+    {
+      "line": {
+        "id": "l04",
+        "speaker": "ishita_enhi_companion",
+        "language_code": "hi-IN",
+        "text": "<shout>रुको! वो आवाज़... वो तो तुम्हारी ही थी!",
+        "tags": [
+          "<shout>"
+        ]
+      },
+      "takes": [
+        {
+          "take": 1,
+          "warnings": [],
+          "verdict": "PASS"
+        },
+        {
+          "take": 2,
+          "warnings": [],
+          "verdict": "PASS"
+        }
+      ],
+      "chosenTake": 0,
+      "reason": "take 1 clean"
+    },
+    {
+      "line": {
+        "id": "l05",
+        "speaker": "mukul_hi_suspense",
+        "language_code": "hi-IN",
+        "text": "<whisper>मैं तो यहाँ खड़ा हूँ... तो वहाँ कौन बैठा है?",
+        "tags": [
+          "<whisper>"
+        ]
+      },
+      "takes": [
+        {
+          "take": 1,
+          "warnings": [],
+          "verdict": "PASS"
+        },
+        {
+          "take": 2,
+          "warnings": [],
+          "verdict": "PASS"
+        }
+      ],
+      "chosenTake": 0,
+      "reason": "take 1 clean"
+    },
+    {
+      "line": {
+        "id": "l06",
+        "speaker": "ishita_enhi_companion",
+        "language_code": "hi-IN",
+        "text": "[SIGH] चलो, मैं देखती हूँ। तुम यहीं रहो।",
+        "tags": [
+          "[SIGH]"
+        ]
+      },
+      "takes": [
+        {
+          "take": 1,
+          "warnings": [],
+          "verdict": "PASS"
+        },
+        {
+          "take": 2,
+          "warnings": [],
+          "verdict": "PASS"
+        }
+      ],
+      "chosenTake": 0,
+      "reason": "take 1 clean"
+    },
+    {
+      "line": {
+        "id": "l07",
+        "speaker": "mukul_hi_suspense",
+        "language_code": "hi-IN",
+        "text": "<fear>उसने बेंच की तरफ़ कदम बढ़ाए। परछाई उठी... और ज़ोर से हँसी!",
+        "tags": [
+          "<fear>"
+        ]
+      },
+      "takes": [
+        {
+          "take": 1,
+          "warnings": [],
+          "verdict": "PASS"
+        },
+        {
+          "take": 2,
+          "warnings": [],
+          "verdict": "PASS"
+        }
+      ],
+      "chosenTake": 0,
+      "reason": "take 1 clean"
+    },
+    {
+      "line": {
+        "id": "l08",
+        "speaker": "ishita_enhi_companion",
+        "language_code": "hi-IN",
+        "text": "[LAUGH] तुम्हें यकीन नहीं होगा — वो तो राहुल था! सरप्राइज़!",
+        "tags": [
+          "[LAUGH]"
+        ]
+      },
+      "takes": [
+        {
+          "take": 1,
+          "warnings": [],
+          "verdict": "PASS"
+        },
+        {
+          "take": 2,
+          "warnings": [],
+          "verdict": "PASS"
+        }
+      ],
+      "chosenTake": 0,
+      "reason": "take 1 clean"
+    },
+    {
+      "line": {
+        "id": "l09",
+        "speaker": "mukul_hi_suspense",
+        "language_code": "hi-IN",
+        "text": "<happy>राहुल! तुमने तो मेरी जान ही निकाल दी।",
+        "tags": [
+          "<happy>"
+        ]
+      },
+      "takes": [
+        {
+          "take": 1,
+          "warnings": [],
+          "verdict": "PASS"
+        },
+        {
+          "take": 2,
+          "warnings": [],
+          "verdict": "PASS"
+        }
+      ],
+      "chosenTake": 0,
+      "reason": "take 1 clean"
+    },
+    {
+      "line": {
+        "id": "l10",
+        "speaker": "ishita_enhi_companion",
+        "language_code": "hi-IN",
+        "text": "[LAUGH] माफ़ करना, सरप्राइज़ पार्टी का प्लान था। जन्मदिन मुबारक!",
+        "tags": [
+          "[LAUGH]"
+        ]
+      },
+      "takes": [
+        {
+          "take": 1,
+          "warnings": [],
+          "verdict": "PASS"
+        },
+        {
+          "take": 2,
+          "warnings": [],
+          "verdict": "PASS"
+        }
+      ],
+      "chosenTake": 0,
+      "reason": "take 1 clean"
+    },
+    {
+      "line": {
+        "id": "l11",
+        "speaker": "mukul_hi_suspense",
+        "language_code": "hi-IN",
+        "text": "[SIGH] बहुत डरा दिया यार। चलो, अब घर चलें।",
+        "tags": [
+          "[SIGH]"
+        ]
+      },
+      "takes": [
+        {
+          "take": 1,
+          "warnings": [],
+          "verdict": "PASS"
+        },
+        {
+          "take": 2,
+          "warnings": [],
+          "verdict": "PASS"
+        }
+      ],
+      "chosenTake": 0,
+      "reason": "take 1 clean"
+    },
+    {
+      "line": {
+        "id": "l12",
+        "speaker": "ishita_enhi_companion",
+        "language_code": "hi-IN",
+        "text": "<happy>चलो! और अगली बार ट्रेन पकड़ने से पहले मुझे बता देना।",
+        "tags": [
+          "<happy>"
+        ]
+      },
+      "takes": [
+        {
+          "take": 1,
+          "warnings": [],
+          "verdict": "PASS"
+        },
+        {
+          "take": 2,
+          "warnings": [],
+          "verdict": "PASS"
+        }
+      ],
+      "chosenTake": 0,
+      "reason": "take 1 clean"
+    }
+  ]
+}

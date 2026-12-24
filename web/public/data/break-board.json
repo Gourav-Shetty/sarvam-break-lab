@@ -1,0 +1,1700 @@
+{
+  "runId": "2026-12-24T19-56-00-763Z-3021",
+  "startedAt": "2026-12-24T19:56:00.766Z",
+  "finishedAt": "2026-12-24T19:56:19.238Z",
+  "suiteVersion": "1.0.0",
+  "cases": [
+    {
+      "caseId": "tag-happy",
+      "title": "Happy",
+      "dimension": "tag-adherence",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 1141,
+      "warnings": [],
+      "transcript": "You came back. I knew you would.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 2.96,
+        "rms": 0.1808207725735299,
+        "peak": 0.946685791015625,
+        "clippingRatio": 0,
+        "silenceRatio": 0.20270270270270271
+      },
+      "wer": 0,
+      "tagLeak": false,
+      "audioFile": "audio/tag-happy.mp3",
+      "chars": 32,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "tag-sad",
+      "title": "Sad",
+      "dimension": "tag-adherence",
+      "verdict": "WARN",
+      "findings": [
+        {
+          "rule": "tag-effect",
+          "severity": "WARN",
+          "message": "sad speaking rate 11.4 chars/s is not slower than happy 10.8 chars/s"
+        }
+      ],
+      "status": 200,
+      "latencyMs": 3774,
+      "warnings": [],
+      "transcript": "I kept your letter. I read it every night.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 3.68,
+        "rms": 0.1351387482891999,
+        "peak": 0.9183349609375,
+        "clippingRatio": 0,
+        "silenceRatio": 0.375
+      },
+      "wer": 0,
+      "tagLeak": false,
+      "audioFile": "audio/tag-sad.mp3",
+      "chars": 42,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "tag-angry",
+      "title": "Angry",
+      "dimension": "tag-adherence",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 1120,
+      "warnings": [],
+      "transcript": "You promised me you would call. 3 days and nothing.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 4.8,
+        "rms": 0.19665082944119236,
+        "peak": 0.993927001953125,
+        "clippingRatio": 0,
+        "silenceRatio": 0.25833333333333336
+      },
+      "wer": 0.1,
+      "tagLeak": false,
+      "audioFile": "audio/tag-angry.mp3",
+      "chars": 56,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "tag-fear",
+      "title": "Fear",
+      "dimension": "tag-adherence",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 2862,
+      "warnings": [],
+      "transcript": "Who's there? I locked that door. I know I did.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 3.36,
+        "rms": 0.20181483714981294,
+        "peak": 0.9722900390625,
+        "clippingRatio": 0,
+        "silenceRatio": 0.25
+      },
+      "wer": 0,
+      "tagLeak": false,
+      "audioFile": "audio/tag-fear.mp3",
+      "chars": 48,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "tag-confused",
+      "title": "Confused",
+      "dimension": "tag-adherence",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 1057,
+      "warnings": [],
+      "transcript": "Wait, I thought the train left at 9. Why is the platform empty?",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 5.52,
+        "rms": 0.17945641224128697,
+        "peak": 0.965576171875,
+        "clippingRatio": 0,
+        "silenceRatio": 0.26811594202898553
+      },
+      "wer": 0.07692307692307693,
+      "tagLeak": false,
+      "audioFile": "audio/tag-confused.mp3",
+      "chars": 68,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "tag-lust",
+      "title": "Lust",
+      "dimension": "tag-adherence",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 1112,
+      "warnings": [],
+      "transcript": "Stay a little longer, the night is still young.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 4.08,
+        "rms": 0.20719805625932253,
+        "peak": 0.883636474609375,
+        "clippingRatio": 0,
+        "silenceRatio": 0.25980392156862747
+      },
+      "wer": 0,
+      "tagLeak": false,
+      "audioFile": "audio/tag-lust.mp3",
+      "chars": 47,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "tag-whisper",
+      "title": "Whisper",
+      "dimension": "tag-adherence",
+      "verdict": "FAIL",
+      "findings": [
+        {
+          "rule": "word-drop",
+          "severity": "FAIL",
+          "message": "WER 0.33 > 0.25"
+        }
+      ],
+      "status": 200,
+      "latencyMs": 858,
+      "warnings": [],
+      "transcript": "Do not make a sound. They are right outside.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 3.84,
+        "rms": 0.1091201371621716,
+        "peak": 0.985107421875,
+        "clippingRatio": 0,
+        "silenceRatio": 0.359375
+      },
+      "wer": 0.3333333333333333,
+      "tagLeak": false,
+      "audioFile": "audio/tag-whisper.mp3",
+      "chars": 42,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "tag-shout",
+      "title": "Shout",
+      "dimension": "tag-adherence",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 518,
+      "warnings": [],
+      "transcript": "Get off the tracks, now!",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 2.24,
+        "rms": 0.23035476755972475,
+        "peak": 0.967010498046875,
+        "clippingRatio": 0,
+        "silenceRatio": 0.20535714285714285
+      },
+      "wer": 0,
+      "tagLeak": false,
+      "audioFile": "audio/tag-shout.mp3",
+      "chars": 24,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "tag-laugh",
+      "title": "Laugh",
+      "dimension": "tag-adherence",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 1271,
+      "warnings": [],
+      "transcript": "That was the funniest thing I have heard all week.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 6,
+        "rms": 0.14187287122836542,
+        "peak": 0.999969482421875,
+        "clippingRatio": 0.000007558578987150415,
+        "silenceRatio": 0.25
+      },
+      "wer": 0.1,
+      "tagLeak": false,
+      "audioFile": "audio/tag-laugh.mp3",
+      "chars": 48,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "tag-cry",
+      "title": "Cry",
+      "dimension": "tag-adherence",
+      "verdict": "WARN",
+      "findings": [
+        {
+          "rule": "word-drop",
+          "severity": "WARN",
+          "message": "WER 0.25 > 0.10"
+        }
+      ],
+      "status": 200,
+      "latencyMs": 4329,
+      "warnings": [],
+      "transcript": "I cannot believe it's really over.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 4,
+        "rms": 0.1880593218297773,
+        "peak": 0.92987060546875,
+        "clippingRatio": 0,
+        "silenceRatio": 0.335
+      },
+      "wer": 0.25,
+      "tagLeak": false,
+      "audioFile": "audio/tag-cry.mp3",
+      "chars": 33,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "tag-sigh",
+      "title": "Sigh",
+      "dimension": "tag-adherence",
+      "verdict": "WARN",
+      "findings": [
+        {
+          "rule": "word-drop",
+          "severity": "WARN",
+          "message": "WER 0.17 > 0.10"
+        }
+      ],
+      "status": 200,
+      "latencyMs": 652,
+      "warnings": [],
+      "transcript": "Fine, I will do it tomorrow.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 2.4,
+        "rms": 0.12028224940285494,
+        "peak": 0.971282958984375,
+        "clippingRatio": 0,
+        "silenceRatio": 0.26666666666666666
+      },
+      "wer": 0.16666666666666666,
+      "tagLeak": false,
+      "audioFile": "audio/tag-sigh.mp3",
+      "chars": 26,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "tag-cough",
+      "title": "Cough",
+      "dimension": "tag-adherence",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 777,
+      "warnings": [],
+      "transcript": "Sorry, the smoke is getting worse.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 4.24,
+        "rms": 0.13636944843493617,
+        "peak": 0.957794189453125,
+        "clippingRatio": 0,
+        "silenceRatio": 0.29245283018867924
+      },
+      "wer": 0,
+      "tagLeak": false,
+      "audioFile": "audio/tag-cough.mp3",
+      "chars": 36,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "tag-fade",
+      "title": "Emotion fade across sentences",
+      "dimension": "tag-mechanics",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 1025,
+      "warnings": [],
+      "transcript": "I still remember that winter. The house was so quiet. Nobody came to the door.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 6.88,
+        "rms": 0.15877788959594166,
+        "peak": 0.931671142578125,
+        "clippingRatio": 0,
+        "silenceRatio": 0.2558139534883721
+      },
+      "wer": 0,
+      "tagLeak": false,
+      "audioFile": "audio/tag-fade.mp3",
+      "chars": 78,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "tag-close",
+      "title": "Closing tag returns to normal",
+      "dimension": "tag-mechanics",
+      "verdict": "WARN",
+      "findings": [
+        {
+          "rule": "latency",
+          "severity": "WARN",
+          "message": "latency 12.8s > 10s"
+        }
+      ],
+      "status": 200,
+      "latencyMs": 12753,
+      "warnings": [],
+      "transcript": "Goodbye, old friend. And then the lights came back on.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 4.66,
+        "rms": 0.17174423058729196,
+        "peak": 0.956146240234375,
+        "clippingRatio": 0,
+        "silenceRatio": 0.30472103004291845
+      },
+      "wer": 0,
+      "tagLeak": false,
+      "audioFile": "audio/tag-close.mp3",
+      "chars": 54,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "tag-two-emotions",
+      "title": "Two emotions in one request",
+      "dimension": "tag-mechanics",
+      "verdict": "WARN",
+      "findings": [
+        {
+          "rule": "latency",
+          "severity": "WARN",
+          "message": "latency 10.8s > 10s"
+        }
+      ],
+      "status": 200,
+      "latencyMs": 10771,
+      "warnings": [],
+      "transcript": "Who's there? Oh, it's you. Come in.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 3.78,
+        "rms": 0.18542115257791658,
+        "peak": 0.999969482421875,
+        "clippingRatio": 0.000011997744424048279,
+        "silenceRatio": 0.24338624338624337
+      },
+      "wer": 0,
+      "tagLeak": false,
+      "audioFile": "audio/tag-two-emotions.mp3",
+      "chars": 35,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "tag-invalid-yawn",
+      "title": "Invalid sound tag [YAWN]",
+      "dimension": "tag-mechanics",
+      "verdict": "WARN",
+      "findings": [
+        {
+          "rule": "word-drop",
+          "severity": "WARN",
+          "message": "WER 0.17 > 0.10"
+        }
+      ],
+      "status": 200,
+      "latencyMs": 815,
+      "warnings": [],
+      "transcript": "Oh, I should really get some sleep.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 3.6,
+        "rms": 0.16848951395041273,
+        "peak": 0.95648193359375,
+        "clippingRatio": 0,
+        "silenceRatio": 0.17777777777777778
+      },
+      "wer": 0.16666666666666666,
+      "audioFile": "audio/tag-invalid-yawn.mp3",
+      "chars": 31,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "tag-closed-sound",
+      "title": "Closed sound tag [/LAUGH]",
+      "dimension": "tag-mechanics",
+      "verdict": "FAIL",
+      "findings": [
+        {
+          "rule": "word-drop",
+          "severity": "FAIL",
+          "message": "WER 0.67 > 0.25"
+        }
+      ],
+      "status": 200,
+      "latencyMs": 7151,
+      "warnings": [],
+      "transcript": "Bye LA. That was close.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 4.72,
+        "rms": 0.12348155679251693,
+        "peak": 0.999969482421875,
+        "clippingRatio": 0.000009608363119259003,
+        "silenceRatio": 0.3686440677966102
+      },
+      "wer": 0.6666666666666666,
+      "audioFile": "audio/tag-closed-sound.mp3",
+      "chars": 15,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "tag-ssml",
+      "title": "SSML break tag",
+      "dimension": "tag-mechanics",
+      "verdict": "FAIL",
+      "findings": [
+        {
+          "rule": "word-drop",
+          "severity": "FAIL",
+          "message": "WER 3.33 > 0.25"
+        }
+      ],
+      "status": 200,
+      "latencyMs": 936,
+      "warnings": [],
+      "transcript": "Less than break time equals 1 s by greater than wait for it.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 5.92,
+        "rms": 0.1650837996040701,
+        "peak": 0.98760986328125,
+        "clippingRatio": 0,
+        "silenceRatio": 0.28716216216216217
+      },
+      "wer": 3.3333333333333335,
+      "audioFile": "audio/tag-ssml.mp3",
+      "chars": 12,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "tag-markdown",
+      "title": "Markdown markup",
+      "dimension": "tag-mechanics",
+      "verdict": "FAIL",
+      "findings": [
+        {
+          "rule": "word-drop",
+          "severity": "FAIL",
+          "message": "WER 0.50 > 0.25"
+        }
+      ],
+      "status": 200,
+      "latencyMs": 687,
+      "warnings": [],
+      "transcript": "Listen to me, underscore, please underscore.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 4.16,
+        "rms": 0.16461477608708233,
+        "peak": 1,
+        "clippingRatio": 0.00001090179661608233,
+        "silenceRatio": 0.3076923076923077
+      },
+      "wer": 0.5,
+      "audioFile": "audio/tag-markdown.mp3",
+      "chars": 27,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "tag-tags-only",
+      "title": "Tags only, no words",
+      "dimension": "tag-mechanics",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 400,
+      "latencyMs": 145,
+      "warnings": [],
+      "detectedLanguage": null,
+      "chars": 0,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "tag-devanagari-tag",
+      "title": "Tag written in Devanagari",
+      "dimension": "tag-mechanics",
+      "verdict": "FAIL",
+      "findings": [
+        {
+          "rule": "word-drop",
+          "severity": "FAIL",
+          "message": "WER 1.67 > 0.25"
+        }
+      ],
+      "status": 200,
+      "latencyMs": 1251,
+      "warnings": [],
+      "transcript": "लेस देन खुश, ग्रेटर देन आप आ गए।",
+      "detectedLanguage": "hi-IN",
+      "metrics": {
+        "durationSec": 2.32,
+        "rms": 0.17224843341977208,
+        "peak": 0.940185546875,
+        "clippingRatio": 0,
+        "silenceRatio": 0.2672413793103448
+      },
+      "wer": 1.6666666666666667,
+      "audioFile": "audio/tag-devanagari-tag.mp3",
+      "chars": 8,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "tag-uppercase",
+      "title": "Uppercase tag",
+      "dimension": "tag-mechanics",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 442,
+      "warnings": [],
+      "transcript": "You came back.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 1.44,
+        "rms": 0.18118371623337834,
+        "peak": 0.93756103515625,
+        "clippingRatio": 0,
+        "silenceRatio": 0.2777777777777778
+      },
+      "wer": 0,
+      "audioFile": "audio/tag-uppercase.mp3",
+      "chars": 14,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "lang-hi-native",
+      "title": "Hindi native script",
+      "dimension": "languages",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 2217,
+      "warnings": [],
+      "transcript": "नमस्ते, आज मौसम बहुत अच्छा है।",
+      "detectedLanguage": "hi-IN",
+      "metrics": {
+        "durationSec": 2.56,
+        "rms": 0.1868398655213808,
+        "peak": 0.97174072265625,
+        "clippingRatio": 0,
+        "silenceRatio": 0.203125
+      },
+      "wer": 0,
+      "audioFile": "audio/lang-hi-native.mp3",
+      "chars": 30,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "lang-hi-romanised",
+      "title": "Hindi romanised",
+      "dimension": "languages",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 986,
+      "warnings": [],
+      "transcript": "नमस्ते, आज मौसम बहुत अच्छा है।",
+      "detectedLanguage": "hi-IN",
+      "metrics": {
+        "durationSec": 2.8,
+        "rms": 0.18016582318454524,
+        "peak": 0.999969482421875,
+        "clippingRatio": 0.000016196954972465176,
+        "silenceRatio": 0.22857142857142856
+      },
+      "audioFile": "audio/lang-hi-romanised.mp3",
+      "chars": 36,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "lang-hinglish",
+      "title": "Hinglish code-mix",
+      "dimension": "languages",
+      "verdict": "FAIL",
+      "findings": [
+        {
+          "rule": "word-drop",
+          "severity": "FAIL",
+          "message": "WER 0.27 > 0.25"
+        }
+      ],
+      "status": 200,
+      "latencyMs": 615,
+      "warnings": [],
+      "transcript": "आपका ऑर्डर कन्फर्म हो गया है। कल तक डिलीवरी हो जाएगी।",
+      "detectedLanguage": "hi-IN",
+      "metrics": {
+        "durationSec": 3.36,
+        "rms": 0.16187241746951747,
+        "peak": 0.966033935546875,
+        "clippingRatio": 0,
+        "silenceRatio": 0.21428571428571427
+      },
+      "wer": 0.2727272727272727,
+      "audioFile": "audio/lang-hinglish.mp3",
+      "chars": 54,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "lang-bn",
+      "title": "Bengali",
+      "dimension": "languages",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 518,
+      "warnings": [],
+      "transcript": "আপনি কেমন আছেন? আজ অনেক ভালো লাগছে।",
+      "detectedLanguage": "bn-IN",
+      "metrics": {
+        "durationSec": 2.56,
+        "rms": 0.1460780993351216,
+        "peak": 0.966949462890625,
+        "clippingRatio": 0,
+        "silenceRatio": 0.3515625
+      },
+      "wer": 0,
+      "audioFile": "audio/lang-bn.mp3",
+      "chars": 35,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "lang-ta",
+      "title": "Tamil",
+      "dimension": "languages",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 3878,
+      "warnings": [],
+      "transcript": "வணக்கம், இன்று உங்களைப் பார்த்ததில் மிகவும் மகிழ்ச்சி.",
+      "detectedLanguage": "ta-IN",
+      "metrics": {
+        "durationSec": 3.52,
+        "rms": 0.15152773432311303,
+        "peak": 0.92364501953125,
+        "clippingRatio": 0,
+        "silenceRatio": 0.2556818181818182
+      },
+      "wer": 0,
+      "audioFile": "audio/lang-ta.mp3",
+      "chars": 54,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "lang-te",
+      "title": "Telugu",
+      "dimension": "languages",
+      "verdict": "FAIL",
+      "findings": [
+        {
+          "rule": "word-drop",
+          "severity": "FAIL",
+          "message": "WER 0.33 > 0.25"
+        }
+      ],
+      "status": 200,
+      "latencyMs": 631,
+      "warnings": [],
+      "transcript": "నమస్కారం. ఈరోజు మీరు ఎలా ఉన్నారు?",
+      "detectedLanguage": "te-IN",
+      "metrics": {
+        "durationSec": 3.2,
+        "rms": 0.16030609152159225,
+        "peak": 0.911224365234375,
+        "clippingRatio": 0,
+        "silenceRatio": 0.23125
+      },
+      "wer": 0.3333333333333333,
+      "audioFile": "audio/lang-te.mp3",
+      "chars": 34,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "lang-gu",
+      "title": "Gujarati",
+      "dimension": "languages",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 487,
+      "warnings": [],
+      "transcript": "નમસ્તે, આજે તમે કેમ છો?",
+      "detectedLanguage": "gu-IN",
+      "metrics": {
+        "durationSec": 1.92,
+        "rms": 0.18096826210101533,
+        "peak": 0.994842529296875,
+        "clippingRatio": 0,
+        "silenceRatio": 0.20833333333333334
+      },
+      "wer": 0,
+      "audioFile": "audio/lang-gu.mp3",
+      "chars": 23,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "lang-kn",
+      "title": "Kannada",
+      "dimension": "languages",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 613,
+      "warnings": [],
+      "transcript": "ನಮಸ್ಕಾರ, ಇಂದು ನಿಮ್ಮನ್ನು ನೋಡಿದ್ದಕ್ಕೆ ಸಂತೋಷ.",
+      "detectedLanguage": "kn-IN",
+      "metrics": {
+        "durationSec": 3.52,
+        "rms": 0.1842740366529863,
+        "peak": 0.91729736328125,
+        "clippingRatio": 0,
+        "silenceRatio": 0.22727272727272727
+      },
+      "wer": 0,
+      "audioFile": "audio/lang-kn.mp3",
+      "chars": 42,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "lang-mr",
+      "title": "Marathi",
+      "dimension": "languages",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 564,
+      "warnings": [],
+      "transcript": "नमस्कार, आज तुम्ही कसे आहात?",
+      "detectedLanguage": "mr-IN",
+      "metrics": {
+        "durationSec": 3.04,
+        "rms": 0.1469157708220183,
+        "peak": 0.961944580078125,
+        "clippingRatio": 0,
+        "silenceRatio": 0.3684210526315789
+      },
+      "wer": 0,
+      "audioFile": "audio/lang-mr.mp3",
+      "chars": 28,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "lang-pa",
+      "title": "Punjabi",
+      "dimension": "languages",
+      "verdict": "WARN",
+      "findings": [
+        {
+          "rule": "word-drop",
+          "severity": "WARN",
+          "message": "WER 0.14 > 0.10"
+        }
+      ],
+      "status": 200,
+      "latencyMs": 632,
+      "warnings": [],
+      "transcript": "ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ, ਅੱਜ ਤੁਸੀਂ ਕਿਵੇਂ ਹੋ?",
+      "detectedLanguage": "pa-IN",
+      "metrics": {
+        "durationSec": 2.4,
+        "rms": 0.16666050897100518,
+        "peak": 0.95751953125,
+        "clippingRatio": 0,
+        "silenceRatio": 0.25833333333333336
+      },
+      "wer": 0.14285714285714285,
+      "audioFile": "audio/lang-pa.mp3",
+      "chars": 33,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "lang-od",
+      "title": "Odia with a Pro voice",
+      "dimension": "languages",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 488,
+      "warnings": [],
+      "transcript": "ନମସ୍କାର, ଆପଣ କେମିତି ଅଛନ୍ତି?",
+      "detectedLanguage": "od-IN",
+      "metrics": {
+        "durationSec": 2.32,
+        "rms": 0.18463956241289226,
+        "peak": 0.995635986328125,
+        "clippingRatio": 0,
+        "silenceRatio": 0.3103448275862069
+      },
+      "wer": 0,
+      "audioFile": "audio/lang-od.mp3",
+      "chars": 27,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "lang-en-place",
+      "title": "English with Devanagari place name",
+      "dimension": "languages",
+      "verdict": "WARN",
+      "findings": [
+        {
+          "rule": "word-drop",
+          "severity": "WARN",
+          "message": "WER 0.17 > 0.10"
+        }
+      ],
+      "status": 200,
+      "latencyMs": 664,
+      "warnings": [],
+      "transcript": "Your ticket to Varanasi is confirmed.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 3.68,
+        "rms": 0.17024106189473034,
+        "peak": 0.921783447265625,
+        "clippingRatio": 0,
+        "silenceRatio": 0.28804347826086957
+      },
+      "wer": 0.16666666666666666,
+      "audioFile": "audio/lang-en-place.mp3",
+      "chars": 36,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "limits-499",
+      "title": "499 characters",
+      "dimension": "limits",
+      "verdict": "FAIL",
+      "findings": [
+        {
+          "rule": "latency",
+          "severity": "FAIL",
+          "message": "latency 30.6s > 30s"
+        },
+        {
+          "rule": "stt-unavailable",
+          "severity": "WARN",
+          "message": "STT was not run for this clip"
+        },
+        {
+          "rule": "stt-skipped-long",
+          "severity": "WARN",
+          "message": "audio is 33.9s (> 29s); Saaras REST limit is 30s"
+        }
+      ],
+      "status": 200,
+      "latencyMs": 30616,
+      "warnings": [],
+      "detectedLanguage": null,
+      "metrics": {
+        "durationSec": 33.86,
+        "rms": 0.15650178340380888,
+        "peak": 1,
+        "clippingRatio": 0.000008036291894194182,
+        "silenceRatio": 0.16243354991139988
+      },
+      "audioFile": "audio/limits-499.mp3",
+      "chars": 499,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "limits-500",
+      "title": "500 characters",
+      "dimension": "limits",
+      "verdict": "WARN",
+      "findings": [
+        {
+          "rule": "stt-unavailable",
+          "severity": "WARN",
+          "message": "STT was not run for this clip"
+        },
+        {
+          "rule": "stt-skipped-long",
+          "severity": "WARN",
+          "message": "audio is 34.3s (> 29s); Saaras REST limit is 30s"
+        }
+      ],
+      "status": 200,
+      "latencyMs": 2797,
+      "warnings": [],
+      "detectedLanguage": null,
+      "metrics": {
+        "durationSec": 34.34,
+        "rms": 0.14900587218671452,
+        "peak": 0.999969482421875,
+        "clippingRatio": 0.000003961980831936735,
+        "silenceRatio": 0.1712288875946418
+      },
+      "audioFile": "audio/limits-500.mp3",
+      "chars": 500,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "limits-501",
+      "title": "501 characters",
+      "dimension": "limits",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 400,
+      "latencyMs": 104,
+      "warnings": [],
+      "detectedLanguage": null,
+      "chars": 501,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "limits-empty",
+      "title": "Empty text",
+      "dimension": "limits",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 400,
+      "latencyMs": 78,
+      "warnings": [],
+      "detectedLanguage": null,
+      "chars": 0,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "limits-whitespace",
+      "title": "Whitespace only",
+      "dimension": "limits",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 400,
+      "latencyMs": 79,
+      "warnings": [],
+      "detectedLanguage": null,
+      "chars": 0,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "limits-single-word",
+      "title": "Single word",
+      "dimension": "limits",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 305,
+      "warnings": [],
+      "transcript": "Hello.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 0.64,
+        "rms": 0.1920621061730495,
+        "peak": 0.757568359375,
+        "clippingRatio": 0,
+        "silenceRatio": 0.15625
+      },
+      "wer": 0,
+      "audioFile": "audio/limits-single-word.mp3",
+      "chars": 6,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "limits-punctuation",
+      "title": "Punctuation only",
+      "dimension": "limits",
+      "verdict": "FAIL",
+      "findings": [
+        {
+          "rule": "transport",
+          "severity": "FAIL",
+          "message": "expected HTTP 200, got 400 (BadRequestError\nStatus code: 400\nBody: {\n  \"error\": {\n    \"message\": \"Text must contain at least one character from the allowed languages.\",\n    \"code\": \"invalid_request_error\",\n    \"request_id\": \"20261224_50d0db14-65c4-41bb-9cc4-88269a1a17e7\"\n  }\n})"
+        }
+      ],
+      "status": 400,
+      "latencyMs": 62,
+      "warnings": [],
+      "detectedLanguage": null,
+      "chars": 3,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "limits-date-slash",
+      "title": "Slash date",
+      "dimension": "limits",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 701,
+      "warnings": [],
+      "transcript": "Your appointment is on 3 by 11 at 4 p.m.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 3.6,
+        "rms": 0.18951793945263398,
+        "peak": 0.977325439453125,
+        "clippingRatio": 0,
+        "silenceRatio": 0.12222222222222222
+      },
+      "audioFile": "audio/limits-date-slash.mp3",
+      "chars": 36,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "limits-currency",
+      "title": "Currency amount",
+      "dimension": "limits",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 691,
+      "warnings": [],
+      "transcript": "The total is 100000 rupees payable today.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 4.24,
+        "rms": 0.16021292752714286,
+        "peak": 0.92657470703125,
+        "clippingRatio": 0,
+        "silenceRatio": 0.27358490566037735
+      },
+      "audioFile": "audio/limits-currency.mp3",
+      "chars": 38,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "limits-url",
+      "title": "URL in text",
+      "dimension": "limits",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 1104,
+      "warnings": [],
+      "transcript": "Visit https://sarvam.ai for details.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 8.24,
+        "rms": 0.15841893955946384,
+        "peak": 0.973846435546875,
+        "clippingRatio": 0,
+        "silenceRatio": 0.19902912621359223
+      },
+      "audioFile": "audio/limits-url.mp3",
+      "chars": 36,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "limits-emoji",
+      "title": "Emoji",
+      "dimension": "limits",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 434,
+      "warnings": [],
+      "transcript": "I love this.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 1.36,
+        "rms": 0.15939387158665055,
+        "peak": 0.905487060546875,
+        "clippingRatio": 0,
+        "silenceRatio": 0.19117647058823528
+      },
+      "audioFile": "audio/limits-emoji.mp3",
+      "chars": 18,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "limits-caps",
+      "title": "ALL CAPS",
+      "dimension": "limits",
+      "verdict": "FAIL",
+      "findings": [
+        {
+          "rule": "word-drop",
+          "severity": "FAIL",
+          "message": "WER 0.29 > 0.25"
+        }
+      ],
+      "status": 200,
+      "latencyMs": 953,
+      "warnings": [],
+      "transcript": "Chess is serious important. Please listen carefully.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 3.6,
+        "rms": 0.1778935715962008,
+        "peak": 0.938140869140625,
+        "clippingRatio": 0,
+        "silenceRatio": 0.16666666666666666
+      },
+      "wer": 0.2857142857142857,
+      "audioFile": "audio/limits-caps.mp3",
+      "chars": 48,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "limits-repeat",
+      "title": "Repeated characters",
+      "dimension": "limits",
+      "verdict": "WARN",
+      "findings": [
+        {
+          "rule": "warnings",
+          "severity": "WARN",
+          "message": "warnings: Some of the audio could not be quality-checked, so it may contain mistakes."
+        }
+      ],
+      "status": 200,
+      "latencyMs": 700,
+      "warnings": [
+        "Some of the audio could not be quality-checked, so it may contain mistakes."
+      ],
+      "transcript": "Ah, ah, no.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 3.52,
+        "rms": 0.1713689852853488,
+        "peak": 0.973876953125,
+        "clippingRatio": 0,
+        "silenceRatio": 0.17613636363636365
+      },
+      "audioFile": "audio/limits-repeat.mp3",
+      "chars": 19,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "limits-newlines",
+      "title": "Line breaks",
+      "dimension": "limits",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 510,
+      "warnings": [],
+      "transcript": "First line, second line, third line.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 3.52,
+        "rms": 0.1266034787796104,
+        "peak": 0.99932861328125,
+        "clippingRatio": 0,
+        "silenceRatio": 0.375
+      },
+      "wer": 0,
+      "audioFile": "audio/limits-newlines.mp3",
+      "chars": 36,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "voices-whisper-soft",
+      "title": "Whisper on a soft voice",
+      "dimension": "voices",
+      "verdict": "FAIL",
+      "findings": [
+        {
+          "rule": "word-drop",
+          "severity": "FAIL",
+          "message": "WER 0.33 > 0.25"
+        }
+      ],
+      "status": 200,
+      "latencyMs": 858,
+      "warnings": [],
+      "transcript": "Do not make a sound. They are right outside.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 3.84,
+        "rms": 0.1091201371621716,
+        "peak": 0.985107421875,
+        "clippingRatio": 0,
+        "silenceRatio": 0.359375
+      },
+      "wer": 0.3333333333333333,
+      "tagLeak": false,
+      "audioFile": "audio/voices-whisper-soft.mp3",
+      "chars": 42,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "voices-whisper-news",
+      "title": "Whisper on a news voice",
+      "dimension": "voices",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 609,
+      "warnings": [],
+      "transcript": "कोई आहट नहीं, दरवाज़ा बंद करो।",
+      "detectedLanguage": "hi-IN",
+      "metrics": {
+        "durationSec": 2.48,
+        "rms": 0.06044150366551153,
+        "peak": 0.63720703125,
+        "clippingRatio": 0,
+        "silenceRatio": 0.3548387096774194
+      },
+      "wer": 0,
+      "tagLeak": false,
+      "audioFile": "audio/voices-whisper-news.mp3",
+      "chars": 30,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "voices-omitted-speaker",
+      "title": "Speaker omitted on Hindi text",
+      "dimension": "voices",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 497,
+      "warnings": [],
+      "transcript": "नमस्ते, आप कैसे हैं?",
+      "detectedLanguage": "hi-IN",
+      "metrics": {
+        "durationSec": 2.08,
+        "rms": 0.15801555818262655,
+        "peak": 0.939971923828125,
+        "clippingRatio": 0,
+        "silenceRatio": 0.34615384615384615
+      },
+      "wer": 0,
+      "audioFile": "audio/voices-omitted-speaker.mp3",
+      "chars": 20,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "voices-flash-only",
+      "title": "Flash-only Odia voice",
+      "dimension": "voices",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 400,
+      "latencyMs": 319,
+      "warnings": [],
+      "detectedLanguage": null,
+      "chars": 27,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "voices-mismatch",
+      "title": "Tamil voice with Hindi text",
+      "dimension": "voices",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 444,
+      "warnings": [],
+      "transcript": "नमस्ते, आप कैसे हैं?",
+      "detectedLanguage": "hi-IN",
+      "metrics": {
+        "durationSec": 2.08,
+        "rms": 0.14989017450861614,
+        "peak": 0.9085693359375,
+        "clippingRatio": 0,
+        "silenceRatio": 0.3173076923076923
+      },
+      "wer": 0,
+      "audioFile": "audio/voices-mismatch.mp3",
+      "chars": 20,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "voices-kids-angry",
+      "title": "Kids voice with anger",
+      "dimension": "voices",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 688,
+      "warnings": [],
+      "transcript": "You ate my chocolate. I know it was you.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 3.76,
+        "rms": 0.1729297002977013,
+        "peak": 0.94000244140625,
+        "clippingRatio": 0,
+        "silenceRatio": 0.3351063829787234
+      },
+      "wer": 0,
+      "tagLeak": false,
+      "audioFile": "audio/voices-kids-angry.mp3",
+      "chars": 40,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "voices-suspense-laugh",
+      "title": "Suspense voice laughing",
+      "dimension": "voices",
+      "verdict": "WARN",
+      "findings": [
+        {
+          "rule": "word-drop",
+          "severity": "WARN",
+          "message": "WER 0.11 > 0.10"
+        }
+      ],
+      "status": 200,
+      "latencyMs": 875,
+      "warnings": [],
+      "transcript": "That was the scariest ghost I have ever seen.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 4.32,
+        "rms": 0.1742879621189035,
+        "peak": 0.933685302734375,
+        "clippingRatio": 0,
+        "silenceRatio": 0.18518518518518517
+      },
+      "wer": 0.1111111111111111,
+      "tagLeak": false,
+      "audioFile": "audio/voices-suspense-laugh.mp3",
+      "chars": 43,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "voices-uppercase-speaker",
+      "title": "Uppercase speaker id",
+      "dimension": "voices",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 400,
+      "latencyMs": 164,
+      "warnings": [],
+      "detectedLanguage": null,
+      "chars": 12,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "settings-pace-slow",
+      "title": "Pace 0.5",
+      "dimension": "settings",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 592,
+      "warnings": [],
+      "transcript": "The train pulled into the station.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 4.129433106575964,
+        "rms": 0.17328452282621817,
+        "peak": 0.96148681640625,
+        "clippingRatio": 0,
+        "silenceRatio": 0.15942028985507245
+      },
+      "wer": 0,
+      "audioFile": "audio/settings-pace-slow.mp3",
+      "chars": 34,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "settings-pace-fast",
+      "title": "Pace 2.0",
+      "dimension": "settings",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 518,
+      "warnings": [],
+      "transcript": "The train pulled into the station.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 1.0346485260770975,
+        "rms": 0.1711728697505716,
+        "peak": 0.9259033203125,
+        "clippingRatio": 0,
+        "silenceRatio": 0.15384615384615385
+      },
+      "wer": 0,
+      "audioFile": "audio/settings-pace-fast.mp3",
+      "chars": 34,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "settings-pitch-low",
+      "title": "Pitch -0.5",
+      "dimension": "settings",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 431,
+      "warnings": [],
+      "transcript": "The train pulled into the station.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 1.9215873015873015,
+        "rms": 0.1752666140748263,
+        "peak": 0.987091064453125,
+        "clippingRatio": 0,
+        "silenceRatio": 0.16494845360824742
+      },
+      "wer": 0,
+      "audioFile": "audio/settings-pitch-low.mp3",
+      "chars": 34,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "settings-pitch-high",
+      "title": "Pitch +0.5",
+      "dimension": "settings",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 582,
+      "warnings": [],
+      "transcript": "The train pulled into the station.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 1.994920634920635,
+        "rms": 0.18449510823890033,
+        "peak": 0.948822021484375,
+        "clippingRatio": 0,
+        "silenceRatio": 0.17
+      },
+      "wer": 0,
+      "audioFile": "audio/settings-pitch-high.mp3",
+      "chars": 34,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "settings-loudness-low",
+      "title": "Loudness 0.1",
+      "dimension": "settings",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 802,
+      "warnings": [],
+      "transcript": "The train pulled into the station.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 2.48,
+        "rms": 0.015661160982999328,
+        "peak": 0.10009765625,
+        "clippingRatio": 0,
+        "silenceRatio": 0.5241935483870968
+      },
+      "wer": 0,
+      "audioFile": "audio/settings-loudness-low.mp3",
+      "chars": 34,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "settings-loudness-high",
+      "title": "Loudness 2.5",
+      "dimension": "settings",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 553,
+      "warnings": [],
+      "transcript": "The train pulled into the station.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 1.84,
+        "rms": 0.3584600633108489,
+        "peak": 1,
+        "clippingRatio": 0.00007394262052647145,
+        "silenceRatio": 0.10869565217391304
+      },
+      "wer": 0,
+      "audioFile": "audio/settings-loudness-high.mp3",
+      "chars": 34,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "settings-rate-8000",
+      "title": "Sample rate 8000",
+      "dimension": "settings",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 507,
+      "warnings": [],
+      "transcript": "The train pulled into the station.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 2,
+        "rms": 0.20529555089949003,
+        "peak": 0.93023681640625,
+        "clippingRatio": 0,
+        "silenceRatio": 0.18
+      },
+      "wer": 0,
+      "audioFile": "audio/settings-rate-8000.mp3",
+      "chars": 34,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "settings-rate-48000",
+      "title": "Sample rate 48000",
+      "dimension": "settings",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 1687,
+      "warnings": [],
+      "transcript": "The train pulled into the station.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 2.32,
+        "rms": 0.17751419219191614,
+        "peak": 0.93231201171875,
+        "clippingRatio": 0,
+        "silenceRatio": 0.23275862068965517
+      },
+      "wer": 0,
+      "audioFile": "audio/settings-rate-48000.mp3",
+      "chars": 34,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "settings-codec-mp3",
+      "title": "MP3 codec",
+      "dimension": "settings",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 471,
+      "warnings": [],
+      "transcript": "The train pulled into the station.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 2.2988125,
+        "rms": 0.1833797840821283,
+        "peak": 0.900390625,
+        "clippingRatio": 0,
+        "silenceRatio": 0.2
+      },
+      "wer": 0,
+      "audioFile": "audio/settings-codec-mp3.mp3",
+      "chars": 34,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "settings-opus-default",
+      "title": "Opus at default sample rate",
+      "dimension": "settings",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 400,
+      "latencyMs": 67,
+      "warnings": [],
+      "detectedLanguage": null,
+      "chars": 34,
+      "humanVerdict": null
+    },
+    {
+      "caseId": "settings-opus-24000",
+      "title": "Opus at 24000 Hz",
+      "dimension": "settings",
+      "verdict": "PASS",
+      "findings": [],
+      "status": 200,
+      "latencyMs": 461,
+      "warnings": [],
+      "transcript": "The train pulled into the station.",
+      "detectedLanguage": "en-IN",
+      "metrics": {
+        "durationSec": 2.24,
+        "rms": 0.18094574075469796,
+        "peak": 0.921783447265625,
+        "clippingRatio": 0,
+        "silenceRatio": 0.15178571428571427
+      },
+      "wer": 0,
+      "audioFile": "audio/settings-opus-24000.mp3",
+      "chars": 34,
+      "humanVerdict": null
+    }
+  ],
+  "summary": {
+    "total": 67,
+    "pass": 45,
+    "warn": 11,
+    "fail": 11,
+    "byDimension": {
+      "tag-adherence": {
+        "total": 12,
+        "pass": 8,
+        "warn": 3,
+        "fail": 1
+      },
+      "tag-mechanics": {
+        "total": 10,
+        "pass": 3,
+        "warn": 3,
+        "fail": 4
+      },
+      "languages": {
+        "total": 12,
+        "pass": 8,
+        "warn": 2,
+        "fail": 2
+      },
+      "limits": {
+        "total": 14,
+        "pass": 9,
+        "warn": 2,
+        "fail": 3
+      },
+      "voices": {
+        "total": 8,
+        "pass": 6,
+        "warn": 1,
+        "fail": 1
+      },
+      "settings": {
+        "total": 11,
+        "pass": 11,
+        "warn": 0,
+        "fail": 0
+      }
+    },
+    "latency": {
+      "p50": 664,
+      "p95": 7151,
+      "max": 30616
+    },
+    "worstOffenders": [
+      "limits-499",
+      "tag-whisper",
+      "tag-closed-sound",
+      "tag-ssml",
+      "tag-markdown",
+      "tag-devanagari-tag",
+      "lang-hinglish",
+      "lang-te",
+      "limits-punctuation",
+      "limits-caps",
+      "voices-whisper-soft",
+      "limits-500",
+      "tag-sad",
+      "tag-cry",
+      "tag-sigh",
+      "tag-close",
+      "tag-two-emotions",
+      "tag-invalid-yawn",
+      "lang-pa",
+      "lang-en-place",
+      "limits-repeat",
+      "voices-suspense-laugh"
+    ]
+  }
+}

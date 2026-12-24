@@ -13,6 +13,7 @@
     "run:suite": "tsx scripts/run-suite.ts",
     "report": "tsx scripts/build-report.ts",
     "showcase": "tsx scripts/build-showcase.ts",
+    "export:site": "tsx scripts/export-site.ts",
     "check:secrets": "tsx scripts/check-secrets.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
