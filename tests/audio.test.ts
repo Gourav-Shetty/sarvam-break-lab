@@ -1,0 +1,54 @@
+import { describe, it, expect } from "vitest";
+import { parseWav, computeMetrics } from "../runner/audio";
+
+function makeWav(samples: Int16Array, sampleRate = 22050): Buffer {
+  const dataSize = samples.length * 2;
+  const buf = Buffer.alloc(44 + dataSize);
+  buf.write("RIFF", 0, "ascii");
+  buf.writeUInt32LE(36 + dataSize, 4);
+  buf.write("WAVE", 8, "ascii");
+  buf.write("fmt ", 12, "ascii");
+  buf.writeUInt32LE(16, 16);
+  buf.writeUInt16LE(1, 20); // PCM
+  buf.writeUInt16LE(1, 22); // mono
+  buf.writeUInt32LE(sampleRate, 24);
+  buf.writeUInt32LE(sampleRate * 2, 28);
+  buf.writeUInt16LE(2, 32);
+  buf.writeUInt16LE(16, 34);
+  buf.write("data", 36, "ascii");
+  buf.writeUInt32LE(dataSize, 40);
+  for (let i = 0; i < samples.length; i++) buf.writeInt16LE(samples[i], 44 + i * 2);
+  return buf;
+}
+
+function sine(n: number, freq: number, amp: number, sampleRate = 22050): Int16Array {
+  const out = new Int16Array(n);
+  for (let i = 0; i < n; i++) out[i] = Math.round(Math.sin((2 * Math.PI * freq * i) / sampleRate) * amp * 32767);
+  return out;
+}
+
+function square(n: number, value: number): Int16Array {
+  const out = new Int16Array(n);
+  for (let i = 0; i < n; i++) out[i] = i % 2 === 0 ? value : -value;
+  return out;
+}
+
+describe("audio", () => {
+  it("parses a 1s 440Hz sine: duration ~1s, rms ~0.7, no clipping", () => {
+    const wav = parseWav(makeWav(sine(22050, 440, 0.9)));
+    const m = computeMetrics(wav);
+    expect(m.durationSec).toBeCloseTo(1, 1);
+    expect(m.rms).toBeGreaterThan(0.5);
+    expect(m.clippingRatio).toBe(0);
+  });
+  it("detects clipping on a full-scale square wave", () => {
+    const m = computeMetrics(parseWav(makeWav(square(22050, 32767))));
+    expect(m.clippingRatio).toBeGreaterThan(0.5);
+  });
+  it("reports silence ratio ~1 for silence", () => {
+    const m = computeMetrics(parseWav(makeWav(new Int16Array(22050))));
+    expect(m.silenceRatio).toBeGreaterThan(0.95);
+    expect(m.rms).toBe(0);
+  });
+  it("throws on non-WAV bytes", () => expect(() => parseWav(Buffer.from("not a wav"))).toThrow());
+});
