@@ -8,6 +8,7 @@
     "dev": "tsx watch server/index.ts",
     "start": "tsx server/index.ts",
     "smoke": "tsx scripts/smoke.ts",
+    "run:suite": "tsx scripts/run-suite.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
