@@ -166,7 +166,17 @@ tr:last-child td { border-bottom: none; }
 .error-text { color: var(--red); font-size: 12px; }
 .review-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 
+.showcase-player { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 32px; }
+.showcase-player audio { width: 100%; }
+.showcase-meta { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-top: 14px; color: #cfccc2; font-size: 12.5px; }
+.captions { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.caption { display: grid; grid-template-columns: 96px 190px 1fr; gap: 14px; align-items: baseline; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+.caption-time { color: var(--amber); font-size: 12px; white-space: nowrap; }
+.caption-speaker { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.caption-text { color: #dedbd1; }
+
 @media (max-width: 860px) {
+  .caption { grid-template-columns: 1fr; gap: 2px; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dims { grid-template-columns: 1fr 1fr; }
   .latency-note { margin-left: 0; }

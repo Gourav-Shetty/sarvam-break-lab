@@ -1,0 +1,18 @@
+{
+  "title": "The Last Train Home",
+  "brief": "A Hinglish suspense-comedy in twelve lines. Two voices, six tags, one twist.",
+  "lines": [
+    { "id": "l01", "speaker": "mukul_hi_suspense", "language_code": "hi-IN", "text": "<fear>आखिरी ट्रेन आने वाली थी। प्लेटफ़ॉर्म नंबर नौ... बिल्कुल सुनसान था।", "tags": ["<fear>"] },
+    { "id": "l02", "speaker": "ishita_enhi_companion", "language_code": "hi-IN", "text": "<whisper>रहने दो, शायद ट्रेन लेट है। तुम इतने डरे हुए क्यों हो?", "tags": ["<whisper>"] },
+    { "id": "l03", "speaker": "mukul_hi_suspense", "language_code": "hi-IN", "text": "<fear>तभी... सामने वाली बेंच पर एक परछाई हिली। किसी ने धीरे से कहा—", "tags": ["<fear>"] },
+    { "id": "l04", "speaker": "ishita_enhi_companion", "language_code": "hi-IN", "text": "<shout>रुको! वो आवाज़... वो तो तुम्हारी ही थी!", "tags": ["<shout>"] },
+    { "id": "l05", "speaker": "mukul_hi_suspense", "language_code": "hi-IN", "text": "<whisper>मैं तो यहाँ खड़ा हूँ... तो वहाँ कौन बैठा है?", "tags": ["<whisper>"] },
+    { "id": "l06", "speaker": "ishita_enhi_companion", "language_code": "hi-IN", "text": "[SIGH] चलो, मैं देखती हूँ। तुम यहीं रहो।", "tags": ["[SIGH]"] },
+    { "id": "l07", "speaker": "mukul_hi_suspense", "language_code": "hi-IN", "text": "<fear>उसने बेंच की तरफ़ कदम बढ़ाए। परछाई उठी... और ज़ोर से हँसी!", "tags": ["<fear>"] },
+    { "id": "l08", "speaker": "ishita_enhi_companion", "language_code": "hi-IN", "text": "[LAUGH] तुम्हें यकीन नहीं होगा — वो तो राहुल था! सरप्राइज़!", "tags": ["[LAUGH]"] },
+    { "id": "l09", "speaker": "mukul_hi_suspense", "language_code": "hi-IN", "text": "<happy>राहुल! तुमने तो मेरी जान ही निकाल दी।", "tags": ["<happy>"] },
+    { "id": "l10", "speaker": "ishita_enhi_companion", "language_code": "hi-IN", "text": "[LAUGH] माफ़ करना, सरप्राइज़ पार्टी का प्लान था। जन्मदिन मुबारक!", "tags": ["[LAUGH]"] },
+    { "id": "l11", "speaker": "mukul_hi_suspense", "language_code": "hi-IN", "text": "[SIGH] बहुत डरा दिया यार। चलो, अब घर चलें।", "tags": ["[SIGH]"] },
+    { "id": "l12", "speaker": "ishita_enhi_companion", "language_code": "hi-IN", "text": "<happy>चलो! और अगली बार ट्रेन पकड़ने से पहले मुझे बता देना।", "tags": ["<happy>"] }
+  ]
+}
