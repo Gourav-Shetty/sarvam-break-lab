@@ -1,0 +1,91 @@
+import { describe, it, expect } from "vitest";
+import request from "supertest";
+import { mkdtempSync, existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { createApp } from "../server/app";
+import type { CaseResult, RunResult } from "../runner/types";
+
+const tmp = () => mkdtempSync(join(tmpdir(), "sbl-app-"));
+
+const caseResult: CaseResult = {
+  caseId: "c1", title: "hello", dimension: "limits", verdict: "PASS", findings: [], status: 200, latencyMs: 100, warnings: [], requestId: "req_1", humanVerdict: null,
+};
+
+const sampleRun: RunResult = {
+  runId: "run-inner-1", startedAt: "2026-12-25T00:00:00.000Z", finishedAt: "2026-12-25T00:00:10.000Z", suiteVersion: "1.0.0",
+  cases: [caseResult],
+  summary: { total: 1, pass: 1, warn: 0, fail: 0, byDimension: {} as never, latency: { p50: 100, p95: 100, max: 100 }, worstOffenders: [] },
+};
+
+const fakeClient = {} as never;
+
+function makeApp(overrides: Partial<Parameters<typeof createApp>[0]> = {}) {
+  return createApp({
+    client: fakeClient,
+    outDir: tmp(),
+    health: { keyConfigured: true, modelConfigured: true },
+    runSuiteImpl: (async (_client: unknown, opts: { onProgress?: (d: number, t: number, r: CaseResult) => void }) => {
+      opts.onProgress?.(1, 1, caseResult);
+      return sampleRun;
+    }) as never,
+    ...overrides,
+  });
+}
+
+describe("API", () => {
+  it("health returns config booleans and never leaks secrets", async () => {
+    const app = makeApp();
+    const res = await request(app).get("/api/health");
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ ok: true, keyConfigured: true, modelConfigured: true });
+    expect(JSON.stringify(res.body)).not.toMatch(/bulbul|secret|key=/i);
+  });
+
+  it("POST /api/runs returns a runId and GET transitions to done", async () => {
+    const app = makeApp();
+    const start = await request(app).post("/api/runs").send({});
+    expect(start.status).toBe(202);
+    expect(start.body.runId).toBeTruthy();
+    await new Promise((r) => setTimeout(r, 30));
+    const poll = await request(app).get(`/api/runs/${start.body.runId}`);
+    expect(poll.status).toBe(200);
+    expect(poll.body.status).toBe("done");
+    expect(poll.body.run.cases).toHaveLength(1);
+  });
+
+  it("unknown run returns 404", async () => {
+    const app = makeApp();
+    const res = await request(app).get("/api/runs/nope");
+    expect(res.status).toBe(404);
+  });
+
+  it("review updates humanVerdict", async () => {
+    const app = makeApp();
+    const start = await request(app).post("/api/runs").send({});
+    await new Promise((r) => setTimeout(r, 30));
+    const res = await request(app).post(`/api/runs/${start.body.runId}/review`).send({ caseId: "c1", verdict: "confirmed" });
+    expect(res.status).toBe(200);
+    expect(res.body.case.humanVerdict).toBe("confirmed");
+    const poll = await request(app).get(`/api/runs/${start.body.runId}`);
+    expect(poll.body.run.cases[0].humanVerdict).toBe("confirmed");
+  });
+
+  it("rejects path traversal in /api/audio", async () => {
+    const app = makeApp();
+    const res = await request(app).get("/api/audio/..%2F..%2F.env/secret.wav");
+    expect([400, 404]).toContain(res.status);
+  });
+
+  it("export report writes markdown and json after a run", async () => {
+    const dir = tmp();
+    const app = makeApp({ outDir: dir });
+    const start = await request(app).post("/api/runs").send({});
+    await new Promise((r) => setTimeout(r, 30));
+    const res = await request(app).post("/api/export/report").send({});
+    expect(res.status).toBe(200);
+    expect(existsSync(join(dir, "feedback-report.md"))).toBe(true);
+    expect(existsSync(join(dir, "feedback-report.json"))).toBe(true);
+    expect(start.body.runId).toBeTruthy();
+  });
+});
