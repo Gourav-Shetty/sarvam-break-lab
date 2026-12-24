@@ -1,0 +1,22 @@
+# secrets — never commit
+.env
+.env.*
+!.env.example
+
+# deps / build
+node_modules/
+dist/
+build/
+
+# generated audio + logs (regenerable, and may contain model traces)
+out/
+*.wav
+*.mp3
+*.log
+*.jsonl
+
+# editor / os
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
