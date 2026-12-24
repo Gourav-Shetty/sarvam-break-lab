@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-25
 **Event:** Sarvam Year-End Hackathon (Dec 25–30, 2026) — Track 9: Beta Testers
-**Status:** Draft for approval
+**Status:** Approved (2026-12-25) — implementation not started
 
 ## 1. Intent and why
 
