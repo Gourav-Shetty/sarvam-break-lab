@@ -88,12 +88,14 @@ export function evaluateCase(
         findings.push({ rule: "tag-leak", severity: "FAIL", message: `spoken tag words: ${leaked.join(", ")}` });
       }
     }
-    wer = wordErrorRate(stripTags(c.text), transcript);
-    const maxWer = c.expect?.maxWer ?? 0.25;
-    if (wer > maxWer) {
-      findings.push({ rule: "word-drop", severity: "FAIL", message: `WER ${wer.toFixed(2)} > ${maxWer}` });
-    } else if (wer > 0.1) {
-      findings.push({ rule: "word-drop", severity: "WARN", message: `WER ${wer.toFixed(2)} > 0.10` });
+    if (!c.skipWer) {
+      wer = wordErrorRate(stripTags(c.text), transcript);
+      const maxWer = c.expect?.maxWer ?? 0.25;
+      if (wer > maxWer) {
+        findings.push({ rule: "word-drop", severity: "FAIL", message: `WER ${wer.toFixed(2)} > ${maxWer}` });
+      } else if (wer > 0.1) {
+        findings.push({ rule: "word-drop", severity: "WARN", message: `WER ${wer.toFixed(2)} > 0.10` });
+      }
     }
     if (c.dimension === "languages" && !PURE_LANGUAGE_EXCEPTIONS.has(c.id) && stt.languageCode) {
       const want = c.language_code.split("-")[0];

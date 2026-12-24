@@ -63,4 +63,14 @@ describe("runSuite", () => {
     expect(run.cases[0].findings.some((f) => f.rule === "audio-decode")).toBe(true);
     expect(run.cases[0].verdict).not.toBe("PASS");
   });
+  it("skips STT for clips longer than 29s and records stt-skipped-long", async () => {
+    let sttCalls = 0;
+    const client = {
+      tts: async () => ({ ok: true, status: 200, warnings: [], latencyMs: 100, audio: wavSine(22050 * 30), requestId: "r1" }),
+      stt: async () => { sttCalls++; return { ok: true, transcript: "hello world", languageCode: "en-IN" }; },
+    } as never;
+    const run = await runSuite(client, { suite: [c1], outDir: tmp(), concurrency: 1 });
+    expect(sttCalls).toBe(0);
+    expect(run.cases[0].findings.some((f) => f.rule === "stt-skipped-long")).toBe(true);
+  });
 });

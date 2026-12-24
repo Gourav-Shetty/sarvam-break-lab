@@ -49,7 +49,7 @@ const tagMechanics: Case[] = [
 
 const languages: Case[] = [
   { id: "lang-hi-native", dimension: "languages", title: "Hindi native script", text: "नमस्ते! आज मौसम बहुत अच्छा है।", language_code: "hi-IN", speaker: "roopa_hi_companion" },
-  { id: "lang-hi-romanised", dimension: "languages", title: "Hindi romanised", text: "Namaste! Aaj mausam bahut accha hai.", language_code: "hi-IN", speaker: "roopa_hi_companion", notes: "Romanised Hindi instead of native script." },
+  { id: "lang-hi-romanised", dimension: "languages", title: "Hindi romanised", text: "Namaste! Aaj mausam bahut accha hai.", language_code: "hi-IN", speaker: "roopa_hi_companion", skipWer: true, notes: "Romanised Hindi instead of native script; STT returns Devanagari so WER is skipped." },
   { id: "lang-hinglish", dimension: "languages", title: "Hinglish code-mix", text: "आपका order confirm हो गया है। कल तक delivery हो जाएगी।", language_code: "hi-IN", speaker: "aparna_hi_customer" },
   { id: "lang-bn", dimension: "languages", title: "Bengali", text: "আপনি কেমন আছেন? আজ অনেক ভালো লাগছে।", language_code: "bn-IN", speaker: "bimal_bn_suspense" },
   { id: "lang-ta", dimension: "languages", title: "Tamil", text: "வணக்கம்! இன்று உங்களைப் பார்த்ததில் மிகவும் மகிழ்ச்சி.", language_code: "ta-IN", speaker: "gokul_ta_narration" },
@@ -70,12 +70,12 @@ const limits: Case[] = [
   { id: "limits-whitespace", dimension: "limits", title: "Whitespace only", text: "   ", language_code: "en-IN", speaker: "aparna_en_companion", expect: { status: 400 } },
   { id: "limits-single-word", dimension: "limits", title: "Single word", text: "Hello.", language_code: "en-IN", speaker: "aparna_en_companion" },
   { id: "limits-punctuation", dimension: "limits", title: "Punctuation only", text: "...", language_code: "en-IN", speaker: "aparna_en_companion" },
-  { id: "limits-date-slash", dimension: "limits", title: "Slash date", text: "Your appointment is on 3/11 at 4 pm.", language_code: "en-IN", speaker: "aparna_en_companion" },
-  { id: "limits-currency", dimension: "limits", title: "Currency amount", text: "The total is ₹1,00,000, payable today.", language_code: "en-IN", speaker: "aparna_en_companion" },
-  { id: "limits-url", dimension: "limits", title: "URL in text", text: "Visit https://sarvam.ai for details.", language_code: "en-IN", speaker: "aparna_en_companion" },
-  { id: "limits-emoji", dimension: "limits", title: "Emoji", text: "I love this! 🎉🚀✨", language_code: "en-IN", speaker: "aparna_en_companion" },
+  { id: "limits-date-slash", dimension: "limits", title: "Slash date", text: "Your appointment is on 3/11 at 4 pm.", language_code: "en-IN", speaker: "aparna_en_companion", skipWer: true, notes: "TTS normalises the date to words; WER against digits is skipped." },
+  { id: "limits-currency", dimension: "limits", title: "Currency amount", text: "The total is ₹1,00,000, payable today.", language_code: "en-IN", speaker: "aparna_en_companion", skipWer: true, notes: "TTS normalises the amount to words; WER is skipped." },
+  { id: "limits-url", dimension: "limits", title: "URL in text", text: "Visit https://sarvam.ai for details.", language_code: "en-IN", speaker: "aparna_en_companion", skipWer: true, notes: "URL is read as words; WER is skipped." },
+  { id: "limits-emoji", dimension: "limits", title: "Emoji", text: "I love this! 🎉🚀✨", language_code: "en-IN", speaker: "aparna_en_companion", skipWer: true, notes: "Emoji are not spoken; WER is skipped." },
   { id: "limits-caps", dimension: "limits", title: "ALL CAPS", text: "THIS IS VERY IMPORTANT. PLEASE LISTEN CAREFULLY.", language_code: "en-IN", speaker: "aparna_en_companion" },
-  { id: "limits-repeat", dimension: "limits", title: "Repeated characters", text: "Aaaaaaaaah! Nooooo!", language_code: "en-IN", speaker: "aparna_en_companion" },
+  { id: "limits-repeat", dimension: "limits", title: "Repeated characters", text: "Aaaaaaaaah! Nooooo!", language_code: "en-IN", speaker: "aparna_en_companion", skipWer: true, notes: "Repeated characters are normalised; WER is skipped." },
   { id: "limits-newlines", dimension: "limits", title: "Line breaks", text: "First line.\nSecond line.\nThird line.", language_code: "en-IN", speaker: "aparna_en_companion" },
 ];
 

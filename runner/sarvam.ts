@@ -81,8 +81,9 @@ export class SarvamClient {
     const codec = req.output_audio_codec ?? "wav";
 
     if (existsSync(cachePath)) {
-      const cached = JSON.parse(readFileSync(cachePath, "utf8")) as { audioBase64: string; requestId?: string; warnings: string[] };
-      this.log({ kind: "tts", requestId: cached.requestId, warnings: cached.warnings, latencyMs: 0, chars: req.text.length, voice: req.speaker, language: req.language_code, status: 200, cached: true });
+      const cached = JSON.parse(readFileSync(cachePath, "utf8")) as { audioBase64: string; requestId?: string; warnings: string[]; latencyMs?: number };
+      const cachedLatency = cached.latencyMs ?? 0;
+      this.log({ kind: "tts", requestId: cached.requestId, warnings: cached.warnings, latencyMs: cachedLatency, chars: req.text.length, voice: req.speaker, language: req.language_code, status: 200, cached: true });
       return {
         ok: true,
         status: 200,
@@ -90,7 +91,7 @@ export class SarvamClient {
         warnings: cached.warnings ?? [],
         audio: Buffer.from(cached.audioBase64, "base64"),
         codec,
-        latencyMs: 0,
+        latencyMs: cachedLatency,
       };
     }
 
@@ -108,7 +109,7 @@ export class SarvamClient {
         const audio = Buffer.from(result.audios[0], "base64");
         if (audio.length > 0) {
           mkdirSync(join(this.outDir, "cache"), { recursive: true });
-          writeFileSync(cachePath, JSON.stringify({ audioBase64: result.audios[0], requestId: result.request_id, warnings }));
+          writeFileSync(cachePath, JSON.stringify({ audioBase64: result.audios[0], requestId: result.request_id, warnings, latencyMs }));
           this.log({ kind: "tts", requestId: result.request_id, warnings, latencyMs, chars: req.text.length, voice: req.speaker, language: req.language_code, status, cached: false });
           return { ok: true, status, requestId: result.request_id, warnings, audio, codec, latencyMs };
         }

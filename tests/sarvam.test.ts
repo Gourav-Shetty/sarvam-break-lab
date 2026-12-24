@@ -30,6 +30,13 @@ describe("SarvamClient", () => {
     expect(log).not.toContain("secret-model");
     expect(log).not.toContain("secret-key");
   });
+  it("cache hit preserves the original latency", async () => {
+    const dir = tmp();
+    const c = new SarvamClient({ apiKey: "k", ttsModel: "m", outDir: dir, ttsImpl: okTts });
+    const first = await c.tts({ text: "hi", language_code: "en-IN", speaker: "aparna_en_companion" });
+    const second = await c.tts({ text: "hi", language_code: "en-IN", speaker: "aparna_en_companion" });
+    expect(second.latencyMs).toBe(first.latencyMs);
+  });
   it("treats 200 with empty audios as a failure", async () => {
     const c = new SarvamClient({ apiKey: "k", ttsModel: "m", outDir: tmp(), ttsImpl: async () => ({ audios: [], request_id: "r", warnings: [] }) });
     const out = await c.tts({ text: "hi", language_code: "en-IN", speaker: "aparna_en_companion" });

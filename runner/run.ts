@@ -80,7 +80,11 @@ async function processCase(client: SuiteClient, c: Case, runId: string, outDir: 
   const expectedStatus = c.expect?.status ?? 200;
   let stt: SttOutcome | null = null;
   if (expectedStatus === 200 && wavForStt) {
-    stt = await client.stt(wavForStt, `${c.id}.wav`);
+    if (metrics && metrics.durationSec > 29) {
+      extra.push({ rule: "stt-skipped-long", severity: "WARN", message: `audio is ${metrics.durationSec.toFixed(1)}s (> 29s); Saaras REST limit is 30s` });
+    } else {
+      stt = await client.stt(wavForStt, `${c.id}.wav`);
+    }
   }
 
   const ev = evaluateCase(c, tts, stt, metrics ?? null);

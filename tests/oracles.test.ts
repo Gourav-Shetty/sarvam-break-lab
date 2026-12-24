@@ -31,4 +31,8 @@ describe("evaluateCase", () => {
     const c: Case = { id: "lang-ta", dimension: "languages", title: "Tamil", text: "வணக்கம்", language_code: "ta-IN", speaker: "gokul_ta_narration" };
     expect(evaluateCase(c, okTts, { ok: true, transcript: "வணக்கம்", languageCode: "hi-IN" }, goodMetrics).verdict).toBe("FAIL");
   });
+  it("skips WER when skipWer is set (normalisation cases)", () => {
+    const c: Case = { ...base, id: "limits-currency", dimension: "limits", text: "The total is ₹1,00,000.", tags: undefined, skipWer: true };
+    expect(evaluateCase(c, okTts, { ok: true, transcript: "the total is one lakh rupees", languageCode: "en-IN" }, goodMetrics).verdict).toBe("PASS");
+  });
 });

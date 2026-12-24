@@ -30,6 +30,7 @@ export interface Case {
   speaker?: string;
   settings?: TtsSettings;
   expect?: { status?: number; tagLeak?: boolean; maxWer?: number };
+  skipWer?: boolean;
   tags?: string[];
   notes?: string;
 }
