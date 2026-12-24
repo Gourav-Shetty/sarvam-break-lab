@@ -10,6 +10,7 @@ import type { SarvamClient } from "../runner/sarvam";
 export interface AppDeps {
   client: SarvamClient;
   outDir: string;
+  distDir?: string;
   health?: { keyConfigured: boolean; modelConfigured: boolean };
   runSuiteImpl?: typeof runSuite;
   showcaseImpl?: () => Promise<unknown>;
@@ -125,10 +126,11 @@ export function createApp(deps: AppDeps): express.Express {
     res.json({ markdownPath, jsonPath });
   });
 
-  const dist = join("web", "dist");
+  const dist = deps.distDir ?? join("web", "dist");
   if (existsSync(dist)) {
-    app.use(express.static(dist));
-    app.get(/^(?!\/api).*/, (_req, res) => res.sendFile(resolve(dist, "index.html")));
+    app.use("/sarvam-break-lab", express.static(dist));
+    app.get("/", (_req, res) => res.redirect(302, "/sarvam-break-lab/"));
+    app.get(/^\/sarvam-break-lab(\/.*)?$/, (_req, res) => res.sendFile(resolve(dist, "index.html")));
   }
 
   return app;

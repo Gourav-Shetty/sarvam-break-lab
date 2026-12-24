@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { computeMetrics, parseWav, toWav } from "./audio";
 import { evaluateCase, tagEffectWarnings } from "./oracles";
+import { redactRequestIds } from "./scrub";
 import { SUITE, SUITE_VERSION } from "./suite";
 import { stripTags } from "./text";
 import type { SarvamClient } from "./sarvam";
@@ -36,6 +37,26 @@ function msg(e: unknown): string {
 }
 
 async function processCase(client: SuiteClient, c: Case, runId: string, outDir: string): Promise<CaseResult> {
+  try {
+    return await processCaseUnsafe(client, c, runId, outDir);
+  } catch (e: unknown) {
+    const message = redactRequestIds((e instanceof Error ? e.message : String(e)).replace(/\s+/g, " ").trim());
+    return {
+      caseId: c.id,
+      title: c.title,
+      dimension: c.dimension,
+      verdict: "FAIL",
+      findings: [{ rule: "runner-error", severity: "FAIL", message }],
+      status: 0,
+      latencyMs: 0,
+      warnings: [],
+      chars: stripTags(c.text).length,
+      humanVerdict: null,
+    };
+  }
+}
+
+async function processCaseUnsafe(client: SuiteClient, c: Case, runId: string, outDir: string): Promise<CaseResult> {
   const req = {
     text: c.text,
     language_code: c.language_code,

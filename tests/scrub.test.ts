@@ -30,4 +30,15 @@ describe("scrub", () => {
     expect(JSON.stringify(out)).not.toContain("requestId");
     expect(out.cases[0].humanVerdict).toBe("confirmed");
   });
+  it("throws on a snake_case request_id key", () => expect(() => assertPublicSafe({ request_id: "x" }, secrets)).toThrow());
+  it("throws on an embedded request id inside a message", () => {
+    expect(() => assertPublicSafe({ message: "failed: 20261224_50d0db14-65c4-41bb-9cc4-88269a1a17e7" }, secrets)).toThrow();
+  });
+  it("scrubRun redacts embedded request ids from finding messages", () => {
+    const run = sampleRunWithRequestIds();
+    run.cases[0].findings = [{ rule: "transport", severity: "FAIL", message: "bad: 20261224_50d0db14-65c4-41bb-9cc4-88269a1a17e7" }];
+    const out = scrubRun(run);
+    expect(JSON.stringify(out)).not.toContain("20261224_50d0db14");
+    expect(out.cases[0].findings[0].message).toContain("[redacted-request-id]");
+  });
 });

@@ -23,14 +23,14 @@ Two posts earn the 20 leaderboard points (10 each). Tag **@SarvamAI** and **@Sar
 
 ## Post 2 — what broke (X / LinkedIn)
 
-> What breaks Sarvam's latest TTS model? I ran 67 adversarial cases. 45 passed, 11 warned, 11 failed.
+> What breaks Sarvam's latest TTS model? I ran 67 adversarial cases. 54 passed, 6 warned, 7 failed.
 >
 > The interesting ones:
-> • SSML and Markdown are read aloud — only the 12 documented tags are safe.
-> • A tag written in Devanagari isn't recognised; tags must be English.
+> • SSML, Markdown, a closed sound tag and a Devanagari tag are all read aloud — only the 12 documented English tags are safe.
 > • A 499-character request took 30.6s once — p95 is 7.2s.
-> • A whisper on a soft voice lost words in transcription (human spot-check needed).
+> • Punctuation-only text returns 400.
 > • Settings were rock solid: pace, pitch, loudness, sample rate and codecs all passed 11/11.
+> • Tag adherence: 11 of 12 tags passed; the only warning was a speaking-rate heuristic on <sad>.
 >
 > Full evidence, clips and transcripts on the Break Board — and the detailed report goes to the Sarvam team.
 >

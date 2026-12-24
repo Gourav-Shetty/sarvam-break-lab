@@ -29,6 +29,12 @@ describe("suite", () => {
     expect(byId["limits-501"].expect?.status).toBe(400);
     expect(byId["tag-tags-only"].expect?.status).toBe(400);
   });
+  it("skips WER for cross-script and segmentation-noisy language cases", () => {
+    const byId = Object.fromEntries(SUITE.map((c) => [c.id, c]));
+    for (const id of ["lang-hinglish", "lang-te", "lang-pa", "lang-en-place", "lang-hi-romanised"]) {
+      expect(byId[id].skipWer, id).toBe(true);
+    }
+  });
   it("passes validateSuite", () => expect(validateSuite(SUITE)).toEqual([]));
   it("exports a version string", () => expect(SUITE_VERSION).toMatch(/^\d+\.\d+\.\d+$/));
 });

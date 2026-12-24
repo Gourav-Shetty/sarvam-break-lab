@@ -63,6 +63,13 @@ describe("runSuite", () => {
     expect(run.cases[0].findings.some((f) => f.rule === "audio-decode")).toBe(true);
     expect(run.cases[0].verdict).not.toBe("PASS");
   });
+  it("records a FAIL runner-error instead of rejecting when the client throws", async () => {
+    const client = { tts: async () => { throw new Error("boom 20261224_50d0db14-65c4-41bb-9cc4-88269a1a17e7"); }, stt: async () => ({ ok: true }) } as never;
+    const run = await runSuite(client, { suite: [c1], outDir: tmp(), concurrency: 1 });
+    expect(run.cases[0].verdict).toBe("FAIL");
+    expect(run.cases[0].findings[0].rule).toBe("runner-error");
+    expect(run.cases[0].findings[0].message).not.toContain("20261224_50d0db14");
+  });
   it("skips STT for clips longer than 29s and records stt-skipped-long", async () => {
     let sttCalls = 0;
     const client = {

@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { mkdtempSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { validateScript, buildShowcase, type ShowcaseScript } from "../runner/showcase";
+import { validateScript, buildShowcase, draftScript, type ShowcaseScript } from "../runner/showcase";
 import { TAGS } from "../runner/text";
 
 const script = JSON.parse(readFileSync("data/showcase-script.json", "utf8")) as ShowcaseScript;
@@ -37,6 +37,26 @@ describe("showcase script", () => {
     for (const t of ["<fear>", "<whisper>", "<happy>", "[LAUGH]", "[SIGH]", "<shout>"]) expect(used.has(t)).toBe(true);
     for (const l of script.lines) expect(l.text.length).toBeLessThanOrEqual(500);
     for (const l of script.lines) for (const t of l.tags) expect((TAGS as readonly string[]).includes(t)).toBe(true);
+  });
+});
+
+describe("draftScript", () => {
+  it("asks 105B for variants and lets Prism pick the best one", async () => {
+    const variant = (title: string): string => JSON.stringify({ ...script, title });
+    let chatCalls = 0;
+    const client = {
+      chat: async () => { chatCalls++; return "```json\n" + variant(`Draft ${chatCalls}`) + "\n```"; },
+      prism: async () => ({ best: { type: "choice", choice: "v2", confidence: 0.8, probabilities: { v1: 0.1, v2: 0.8, v3: 0.1 } } }),
+    } as never;
+    const result = await draftScript(client, "a suspense-comedy on a railway platform", { variants: 3 });
+    expect(chatCalls).toBe(3);
+    expect(result.chosen).toBe("v2");
+    expect(result.script.title).toBe("Draft 2");
+    expect(validateScript(result.script)).toEqual([]);
+  });
+  it("throws on a draft that is not valid JSON", async () => {
+    const client = { chat: async () => "not json at all", prism: async () => ({}) } as never;
+    await expect(draftScript(client, "brief", { variants: 1 })).rejects.toThrow();
   });
 });
 

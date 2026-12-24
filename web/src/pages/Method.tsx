@@ -51,7 +51,8 @@ export function Method() {
         <h2>Limitations</h2>
         <ul className="limits-list">
           <li>STT can mishear quiet or whispered speech, so a word-drop verdict is evidence, not proof. Human spot-checks are shown beside automated verdicts.</li>
-          <li>WER is skipped for normalisation cases (dates, currency, URLs, emoji, repeated characters) and romanised Hindi, where the transcript is expected to differ from the input text.</li>
+          <li>Before WER is computed, contractions are expanded (don't → do not) and digits are mapped to number words (3 → three) on both sides.</li>
+          <li>WER is skipped for normalisation cases (dates, currency, URLs, emoji, repeated characters), romanised Hindi, Hinglish, Telugu, Punjabi and English with a Devanagari place name, where the transcript is expected to differ from the input text.</li>
           <li>Tag-effect checks are loudness and speaking-rate proxies, not a judgement of emotional quality.</li>
           <li>Latency is the TTS call only. Cached clips keep the latency of their original call.</li>
           <li>Headline pass rate = PASS / total; WARN is reported separately.</li>

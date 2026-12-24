@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Expression Director — an expressive audio-drama studio built for the Sarvam Year-End Hackathon (Beta Testers track).",
+  "description": "Sarvam Break Lab — a stress-test lab and Showcase Studio for Sarvam's latest TTS model (Sarvam Year-End Hackathon, Beta Testers track).",
   "scripts": {
     "dev": "tsx watch server/index.ts",
     "start": "tsx server/index.ts",
@@ -13,6 +13,7 @@
     "run:suite": "tsx scripts/run-suite.ts",
     "report": "tsx scripts/build-report.ts",
     "showcase": "tsx scripts/build-showcase.ts",
+    "draft:showcase": "tsx scripts/draft-showcase.ts",
     "export:site": "tsx scripts/export-site.ts",
     "check:secrets": "tsx scripts/check-secrets.ts",
     "test": "vitest run",

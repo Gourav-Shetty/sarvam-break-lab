@@ -11,7 +11,7 @@ Two modes, one product:
 1. **Break Lab** — a 67-case adversarial suite across six dimensions: the 12 emotion and sound tags, tag mechanics, 11 languages and scripts, limits and edge inputs, voices and settings. Every case is scored by automated oracles (API warnings, Saaras STT round-trip, audio metrics, latency), and every failure is shown with a playable clip, a transcript and the rule that fired.
 2. **Showcase Studio** — *"The Last Train Home"*, a 54-second Hinglish suspense-comedy in twelve lines, performed by the early-access model with two voices and six tags. Each line was generated in two takes; the clean take was kept.
 
-The latest run: **45 PASS / 11 WARN / 11 FAIL** of 67 cases. The public Break Board shows the failures; the detailed feedback report with request IDs goes privately to the Sarvam team.
+The latest run: **54 PASS / 6 WARN / 7 FAIL** of 67 cases. The public Break Board shows the failures; the detailed feedback report with request IDs goes privately to the Sarvam team.
 
 ## What's in the repo
 
@@ -32,11 +32,12 @@ npm install
 npm run smoke        # one test call to confirm access
 npm run run:suite    # run the 67-case suite (writes out/runs/*.json + clips)
 npm run showcase     # build the audio drama (out/showcase/last-train-home.mp3)
+npm run draft:showcase  # optional: 105B drafts 3 script variants, Prism picks the best (writes out/showcase/draft-script.json)
 npm run report       # write out/feedback-report.md + .json
 npm run export:site  # scrub + copy public data and clips into web/public
 npm run web:build    # build the static site into web/dist
-npm run dev          # local server on http://localhost:8787 (serves web/dist + API)
-npm run web:dev      # Vite dev server on http://localhost:5173 (proxies /api)
+npm run dev          # local server on http://localhost:8787/sarvam-break-lab/ (serves web/dist + API)
+npm run web:dev      # Vite dev server on http://localhost:5173/sarvam-break-lab/ (proxies /api)
 npm test             # vitest
 npm run check:secrets
 ```
@@ -56,7 +57,7 @@ npm run check:secrets
 | `tag-effect` | Shout RMS < 1.5× whisper RMS, or sad not slower than happy | WARN (heuristic) |
 | `stt-unavailable` / `stt-skipped-long` / `audio-decode` | Oracle could not run | WARN |
 
-WER is skipped for normalisation cases (dates, currency, URLs, emoji, repeated characters) and romanised Hindi. STT is skipped for clips longer than 29s (Saaras REST limit is 30s). Automated verdicts are evidence, not proof; human spot-checks are shown beside them.
+Before WER is computed, contractions are expanded (`don't` → `do not`) and digits are mapped to number words (`3` → `three`) on both sides. WER is skipped for normalisation cases (dates, currency, URLs, emoji, repeated characters), romanised Hindi, Hinglish, Telugu, Punjabi and English with a Devanagari place name, where the transcript is expected to differ from the input text. STT is skipped for clips longer than 29s (Saaras REST limit is 30s). Automated verdicts are evidence, not proof; the Lab's review mode records human spot-checks beside them.
 
 ## Confidentiality
 
@@ -66,4 +67,4 @@ This repository intentionally does **not** name the early-access model or link t
 
 - Event: Sarvam Year-End Hackathon, Dec 25–30, 2026 (online)
 - Track: Beta Testers — early access to an unreleased model; push it to the limit, build creative apps or test harnesses, share hands-on feedback
-- Built with: Sarvam's latest TTS model (early access), Saaras (STT), Sarvam 105B (chat), Sarvam Prism (decisions)
+- Built with: Sarvam's latest TTS model (early access), Saaras (STT oracle), Sarvam 105B (script drafting), Sarvam Prism (script-variant choice)

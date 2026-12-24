@@ -50,16 +50,16 @@ const tagMechanics: Case[] = [
 const languages: Case[] = [
   { id: "lang-hi-native", dimension: "languages", title: "Hindi native script", text: "नमस्ते! आज मौसम बहुत अच्छा है।", language_code: "hi-IN", speaker: "roopa_hi_companion" },
   { id: "lang-hi-romanised", dimension: "languages", title: "Hindi romanised", text: "Namaste! Aaj mausam bahut accha hai.", language_code: "hi-IN", speaker: "roopa_hi_companion", skipWer: true, notes: "Romanised Hindi instead of native script; STT returns Devanagari so WER is skipped." },
-  { id: "lang-hinglish", dimension: "languages", title: "Hinglish code-mix", text: "आपका order confirm हो गया है। कल तक delivery हो जाएगी।", language_code: "hi-IN", speaker: "aparna_hi_customer" },
+  { id: "lang-hinglish", dimension: "languages", title: "Hinglish code-mix", text: "आपका order confirm हो गया है। कल तक delivery हो जाएगी।", language_code: "hi-IN", speaker: "aparna_hi_customer", skipWer: true, notes: "English loanwords are transcribed in Devanagari; WER is skipped." },
   { id: "lang-bn", dimension: "languages", title: "Bengali", text: "আপনি কেমন আছেন? আজ অনেক ভালো লাগছে।", language_code: "bn-IN", speaker: "bimal_bn_suspense" },
   { id: "lang-ta", dimension: "languages", title: "Tamil", text: "வணக்கம்! இன்று உங்களைப் பார்த்ததில் மிகவும் மகிழ்ச்சி.", language_code: "ta-IN", speaker: "gokul_ta_narration" },
-  { id: "lang-te", dimension: "languages", title: "Telugu", text: "నమస్కారం! ఈ రోజు మీరు ఎలా ఉన్నారు?", language_code: "te-IN", speaker: "kavitha_te_narration" },
+  { id: "lang-te", dimension: "languages", title: "Telugu", text: "నమస్కారం! ఈ రోజు మీరు ఎలా ఉన్నారు?", language_code: "te-IN", speaker: "kavitha_te_narration", skipWer: true, notes: "Indic word segmentation differs between TTS text and STT transcript; WER is skipped." },
   { id: "lang-gu", dimension: "languages", title: "Gujarati", text: "નમસ્તે! આજે તમે કેમ છો?", language_code: "gu-IN", speaker: "roopa_hi_companion" },
   { id: "lang-kn", dimension: "languages", title: "Kannada", text: "ನಮಸ್ಕಾರ! ಇಂದು ನಿಮ್ಮನ್ನು ನೋಡಿದ್ದಕ್ಕೆ ಸಂತೋಷ.", language_code: "kn-IN", speaker: "suchitra_kn_narration" },
   { id: "lang-mr", dimension: "languages", title: "Marathi", text: "नमस्कार! आज तुम्ही कसे आहात?", language_code: "mr-IN", speaker: "mrunal_mr_narration" },
-  { id: "lang-pa", dimension: "languages", title: "Punjabi", text: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਅੱਜ ਤੁਸੀਂ ਕਿਵੇਂ ਹੋ?", language_code: "pa-IN", speaker: "harpreet_pa_narration" },
+  { id: "lang-pa", dimension: "languages", title: "Punjabi", text: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਅੱਜ ਤੁਸੀਂ ਕਿਵੇਂ ਹੋ?", language_code: "pa-IN", speaker: "harpreet_pa_narration", skipWer: true, notes: "Spelling variants (ਸਤ vs ਸਤਿ) make WER noisy; skipped." },
   { id: "lang-od", dimension: "languages", title: "Odia with a Pro voice", text: "ନମସ୍କାର! ଆପଣ କେମିତି ଅଛନ୍ତି?", language_code: "od-IN", speaker: "roopa_hi_companion", notes: "Odia uses od-IN with any Pro voice." },
-  { id: "lang-en-place", dimension: "languages", title: "English with Devanagari place name", text: "Your ticket to वाराणसी is confirmed.", language_code: "en-IN", speaker: "aparna_en_companion" },
+  { id: "lang-en-place", dimension: "languages", title: "English with Devanagari place name", text: "Your ticket to वाराणसी is confirmed.", language_code: "en-IN", speaker: "aparna_en_companion", skipWer: true, notes: "Place name may be transcribed in Latin script; WER is skipped." },
 ];
 
 const limits: Case[] = [

@@ -1,7 +1,7 @@
 {
-  "runId": "2026-12-24T19-56-00-763Z-3021",
-  "startedAt": "2026-12-24T19:56:00.766Z",
-  "finishedAt": "2026-12-24T19:56:19.238Z",
+  "runId": "2026-12-24T20-17-51-457Z-9af5",
+  "startedAt": "2026-12-24T20:17:51.460Z",
+  "finishedAt": "2026-12-24T20:18:20.672Z",
   "suiteVersion": "1.0.0",
   "cases": [
     {
@@ -76,7 +76,7 @@
         "clippingRatio": 0,
         "silenceRatio": 0.25833333333333336
       },
-      "wer": 0.1,
+      "wer": 0,
       "tagLeak": false,
       "audioFile": "audio/tag-angry.mp3",
       "chars": 56,
@@ -124,7 +124,7 @@
         "clippingRatio": 0,
         "silenceRatio": 0.26811594202898553
       },
-      "wer": 0.07692307692307693,
+      "wer": 0,
       "tagLeak": false,
       "audioFile": "audio/tag-confused.mp3",
       "chars": 68,
@@ -158,14 +158,8 @@
       "caseId": "tag-whisper",
       "title": "Whisper",
       "dimension": "tag-adherence",
-      "verdict": "FAIL",
-      "findings": [
-        {
-          "rule": "word-drop",
-          "severity": "FAIL",
-          "message": "WER 0.33 > 0.25"
-        }
-      ],
+      "verdict": "PASS",
+      "findings": [],
       "status": 200,
       "latencyMs": 858,
       "warnings": [],
@@ -178,7 +172,7 @@
         "clippingRatio": 0,
         "silenceRatio": 0.359375
       },
-      "wer": 0.3333333333333333,
+      "wer": 0,
       "tagLeak": false,
       "audioFile": "audio/tag-whisper.mp3",
       "chars": 42,
@@ -226,7 +220,7 @@
         "clippingRatio": 0.000007558578987150415,
         "silenceRatio": 0.25
       },
-      "wer": 0.1,
+      "wer": 0,
       "tagLeak": false,
       "audioFile": "audio/tag-laugh.mp3",
       "chars": 48,
@@ -236,14 +230,8 @@
       "caseId": "tag-cry",
       "title": "Cry",
       "dimension": "tag-adherence",
-      "verdict": "WARN",
-      "findings": [
-        {
-          "rule": "word-drop",
-          "severity": "WARN",
-          "message": "WER 0.25 > 0.10"
-        }
-      ],
+      "verdict": "PASS",
+      "findings": [],
       "status": 200,
       "latencyMs": 4329,
       "warnings": [],
@@ -256,7 +244,7 @@
         "clippingRatio": 0,
         "silenceRatio": 0.335
       },
-      "wer": 0.25,
+      "wer": 0,
       "tagLeak": false,
       "audioFile": "audio/tag-cry.mp3",
       "chars": 33,
@@ -266,14 +254,8 @@
       "caseId": "tag-sigh",
       "title": "Sigh",
       "dimension": "tag-adherence",
-      "verdict": "WARN",
-      "findings": [
-        {
-          "rule": "word-drop",
-          "severity": "WARN",
-          "message": "WER 0.17 > 0.10"
-        }
-      ],
+      "verdict": "PASS",
+      "findings": [],
       "status": 200,
       "latencyMs": 652,
       "warnings": [],
@@ -286,7 +268,7 @@
         "clippingRatio": 0,
         "silenceRatio": 0.26666666666666666
       },
-      "wer": 0.16666666666666666,
+      "wer": 0,
       "tagLeak": false,
       "audioFile": "audio/tag-sigh.mp3",
       "chars": 26,
@@ -523,7 +505,7 @@
       "verdict": "PASS",
       "findings": [],
       "status": 400,
-      "latencyMs": 145,
+      "latencyMs": 191,
       "warnings": [],
       "detectedLanguage": null,
       "chars": 0,
@@ -630,14 +612,8 @@
       "caseId": "lang-hinglish",
       "title": "Hinglish code-mix",
       "dimension": "languages",
-      "verdict": "FAIL",
-      "findings": [
-        {
-          "rule": "word-drop",
-          "severity": "FAIL",
-          "message": "WER 0.27 > 0.25"
-        }
-      ],
+      "verdict": "PASS",
+      "findings": [],
       "status": 200,
       "latencyMs": 615,
       "warnings": [],
@@ -650,7 +626,6 @@
         "clippingRatio": 0,
         "silenceRatio": 0.21428571428571427
       },
-      "wer": 0.2727272727272727,
       "audioFile": "audio/lang-hinglish.mp3",
       "chars": 54,
       "humanVerdict": null
@@ -705,14 +680,8 @@
       "caseId": "lang-te",
       "title": "Telugu",
       "dimension": "languages",
-      "verdict": "FAIL",
-      "findings": [
-        {
-          "rule": "word-drop",
-          "severity": "FAIL",
-          "message": "WER 0.33 > 0.25"
-        }
-      ],
+      "verdict": "PASS",
+      "findings": [],
       "status": 200,
       "latencyMs": 631,
       "warnings": [],
@@ -725,7 +694,6 @@
         "clippingRatio": 0,
         "silenceRatio": 0.23125
       },
-      "wer": 0.3333333333333333,
       "audioFile": "audio/lang-te.mp3",
       "chars": 34,
       "humanVerdict": null
@@ -803,14 +771,8 @@
       "caseId": "lang-pa",
       "title": "Punjabi",
       "dimension": "languages",
-      "verdict": "WARN",
-      "findings": [
-        {
-          "rule": "word-drop",
-          "severity": "WARN",
-          "message": "WER 0.14 > 0.10"
-        }
-      ],
+      "verdict": "PASS",
+      "findings": [],
       "status": 200,
       "latencyMs": 632,
       "warnings": [],
@@ -823,7 +785,6 @@
         "clippingRatio": 0,
         "silenceRatio": 0.25833333333333336
       },
-      "wer": 0.14285714285714285,
       "audioFile": "audio/lang-pa.mp3",
       "chars": 33,
       "humanVerdict": null
@@ -855,14 +816,8 @@
       "caseId": "lang-en-place",
       "title": "English with Devanagari place name",
       "dimension": "languages",
-      "verdict": "WARN",
-      "findings": [
-        {
-          "rule": "word-drop",
-          "severity": "WARN",
-          "message": "WER 0.17 > 0.10"
-        }
-      ],
+      "verdict": "PASS",
+      "findings": [],
       "status": 200,
       "latencyMs": 664,
       "warnings": [],
@@ -875,7 +830,6 @@
         "clippingRatio": 0,
         "silenceRatio": 0.28804347826086957
       },
-      "wer": 0.16666666666666666,
       "audioFile": "audio/lang-en-place.mp3",
       "chars": 36,
       "humanVerdict": null
@@ -956,7 +910,7 @@
       "verdict": "PASS",
       "findings": [],
       "status": 400,
-      "latencyMs": 104,
+      "latencyMs": 128,
       "warnings": [],
       "detectedLanguage": null,
       "chars": 501,
@@ -969,7 +923,7 @@
       "verdict": "PASS",
       "findings": [],
       "status": 400,
-      "latencyMs": 78,
+      "latencyMs": 67,
       "warnings": [],
       "detectedLanguage": null,
       "chars": 0,
@@ -982,7 +936,7 @@
       "verdict": "PASS",
       "findings": [],
       "status": 400,
-      "latencyMs": 79,
+      "latencyMs": 73,
       "warnings": [],
       "detectedLanguage": null,
       "chars": 0,
@@ -1020,11 +974,11 @@
         {
           "rule": "transport",
           "severity": "FAIL",
-          "message": "expected HTTP 200, got 400 (BadRequestError\nStatus code: 400\nBody: {\n  \"error\": {\n    \"message\": \"Text must contain at least one character from the allowed languages.\",\n    \"code\": \"invalid_request_error\",\n    \"request_id\": \"20261224_50d0db14-65c4-41bb-9cc4-88269a1a17e7\"\n  }\n})"
+          "message": "expected HTTP 200, got 400 (Text must contain at least one character from the allowed languages.)"
         }
       ],
       "status": 400,
-      "latencyMs": 62,
+      "latencyMs": 88,
       "warnings": [],
       "detectedLanguage": null,
       "chars": 3,
@@ -1204,14 +1158,8 @@
       "caseId": "voices-whisper-soft",
       "title": "Whisper on a soft voice",
       "dimension": "voices",
-      "verdict": "FAIL",
-      "findings": [
-        {
-          "rule": "word-drop",
-          "severity": "FAIL",
-          "message": "WER 0.33 > 0.25"
-        }
-      ],
+      "verdict": "PASS",
+      "findings": [],
       "status": 200,
       "latencyMs": 858,
       "warnings": [],
@@ -1224,7 +1172,7 @@
         "clippingRatio": 0,
         "silenceRatio": 0.359375
       },
-      "wer": 0.3333333333333333,
+      "wer": 0,
       "tagLeak": false,
       "audioFile": "audio/voices-whisper-soft.mp3",
       "chars": 42,
@@ -1284,7 +1232,7 @@
       "verdict": "PASS",
       "findings": [],
       "status": 400,
-      "latencyMs": 319,
+      "latencyMs": 262,
       "warnings": [],
       "detectedLanguage": null,
       "chars": 27,
@@ -1341,14 +1289,8 @@
       "caseId": "voices-suspense-laugh",
       "title": "Suspense voice laughing",
       "dimension": "voices",
-      "verdict": "WARN",
-      "findings": [
-        {
-          "rule": "word-drop",
-          "severity": "WARN",
-          "message": "WER 0.11 > 0.10"
-        }
-      ],
+      "verdict": "PASS",
+      "findings": [],
       "status": 200,
       "latencyMs": 875,
       "warnings": [],
@@ -1361,7 +1303,7 @@
         "clippingRatio": 0,
         "silenceRatio": 0.18518518518518517
       },
-      "wer": 0.1111111111111111,
+      "wer": 0,
       "tagLeak": false,
       "audioFile": "audio/voices-suspense-laugh.mp3",
       "chars": 43,
@@ -1374,7 +1316,7 @@
       "verdict": "PASS",
       "findings": [],
       "status": 400,
-      "latencyMs": 164,
+      "latencyMs": 677,
       "warnings": [],
       "detectedLanguage": null,
       "chars": 12,
@@ -1594,7 +1536,7 @@
       "verdict": "PASS",
       "findings": [],
       "status": 400,
-      "latencyMs": 67,
+      "latencyMs": 72,
       "warnings": [],
       "detectedLanguage": null,
       "chars": 34,
@@ -1626,15 +1568,15 @@
   ],
   "summary": {
     "total": 67,
-    "pass": 45,
-    "warn": 11,
-    "fail": 11,
+    "pass": 54,
+    "warn": 6,
+    "fail": 7,
     "byDimension": {
       "tag-adherence": {
         "total": 12,
-        "pass": 8,
-        "warn": 3,
-        "fail": 1
+        "pass": 11,
+        "warn": 1,
+        "fail": 0
       },
       "tag-mechanics": {
         "total": 10,
@@ -1644,9 +1586,9 @@
       },
       "languages": {
         "total": 12,
-        "pass": 8,
-        "warn": 2,
-        "fail": 2
+        "pass": 12,
+        "warn": 0,
+        "fail": 0
       },
       "limits": {
         "total": 14,
@@ -1656,9 +1598,9 @@
       },
       "voices": {
         "total": 8,
-        "pass": 6,
-        "warn": 1,
-        "fail": 1
+        "pass": 8,
+        "warn": 0,
+        "fail": 0
       },
       "settings": {
         "total": 11,
@@ -1668,33 +1610,24 @@
       }
     },
     "latency": {
-      "p50": 664,
+      "p50": 677,
       "p95": 7151,
       "max": 30616
     },
     "worstOffenders": [
       "limits-499",
-      "tag-whisper",
       "tag-closed-sound",
       "tag-ssml",
       "tag-markdown",
       "tag-devanagari-tag",
-      "lang-hinglish",
-      "lang-te",
       "limits-punctuation",
       "limits-caps",
-      "voices-whisper-soft",
       "limits-500",
       "tag-sad",
-      "tag-cry",
-      "tag-sigh",
       "tag-close",
       "tag-two-emotions",
       "tag-invalid-yawn",
-      "lang-pa",
-      "lang-en-place",
-      "limits-repeat",
-      "voices-suspense-laugh"
+      "limits-repeat"
     ]
   }
 }

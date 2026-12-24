@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import request from "supertest";
-import { mkdtempSync, existsSync } from "node:fs";
+import { mkdtempSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createApp } from "../server/app";
@@ -75,6 +75,37 @@ describe("API", () => {
     const app = makeApp();
     const res = await request(app).get("/api/audio/..%2F..%2F.env/secret.wav");
     expect([400, 404]).toContain(res.status);
+  });
+
+  it("serves the built site under /sarvam-break-lab with correct content types", async () => {
+    const dist = tmp();
+    mkdirSync(join(dist, "assets"), { recursive: true });
+    mkdirSync(join(dist, "data"), { recursive: true });
+    writeFileSync(join(dist, "index.html"), "<!doctype html><div id=root></div>");
+    writeFileSync(join(dist, "assets", "app.js"), "console.log('ok');");
+    writeFileSync(join(dist, "data", "break-board.json"), JSON.stringify({ runId: "r1" }));
+    const app = makeApp({ distDir: dist });
+    const js = await request(app).get("/sarvam-break-lab/assets/app.js");
+    expect(js.status).toBe(200);
+    expect(js.headers["content-type"]).toMatch(/javascript/);
+    const data = await request(app).get("/sarvam-break-lab/data/break-board.json");
+    expect(data.status).toBe(200);
+    expect(data.headers["content-type"]).toMatch(/json/);
+    const root = await request(app).get("/");
+    expect(root.status).toBe(302);
+    expect(root.headers.location).toBe("/sarvam-break-lab/");
+    const spa = await request(app).get("/sarvam-break-lab/lab");
+    expect(spa.status).toBe(200);
+    expect(spa.text).toContain("root");
+  });
+
+  it("POST /api/showcase returns 501 without an implementation and 200 with one", async () => {
+    const without = makeApp();
+    expect((await request(without).post("/api/showcase")).status).toBe(501);
+    const withImpl = makeApp({ showcaseImpl: async () => ({ title: "The Last Train Home", audioFile: "showcase/last-train-home.mp3" }) });
+    const res = await request(withImpl).post("/api/showcase");
+    expect(res.status).toBe(200);
+    expect(res.body.title).toBe("The Last Train Home");
   });
 
   it("export report writes markdown and json after a run", async () => {

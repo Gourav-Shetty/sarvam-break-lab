@@ -8,7 +8,7 @@ const API_BASE = "https://api.sarvam.ai";
 const RETRYABLE = new Set([429, 503, 504]);
 
 export interface TtsApiResult {
-  audios?: string[];
+  audios?: (string | null)[];
   request_id?: string;
   warnings?: string[] | null;
   status?: number;
@@ -25,6 +25,32 @@ export interface SarvamClientOptions {
   fetchImpl?: typeof fetch;
   ttsImpl?: TtsImpl;
   sleep?: (ms: number) => Promise<void>;
+  sttTimeoutMs?: number;
+}
+
+interface SdkErrorShape {
+  statusCode?: number;
+  status?: number;
+  message?: string;
+  requestId?: string;
+  body?: { error?: { message?: string }; detail?: string };
+  rawResponse?: { headers?: { get?: (name: string) => string | null } };
+}
+
+/** Turns an SDK/HTTP error into a clean, single-line outcome without the raw response body. */
+export function toTtsError(e: unknown): { status: number; error: string; requestId?: string; retryAfterMs?: number } {
+  const err = e as SdkErrorShape;
+  const status = err.statusCode ?? err.status ?? 500;
+  const bodyMessage = err.body?.error?.message ?? err.body?.detail;
+  const firstLine = (err.message ?? String(e)).split("\n")[0];
+  const error = (bodyMessage ?? firstLine).replace(/\s+/g, " ").trim();
+  let retryAfterMs: number | undefined;
+  const header = err.rawResponse?.headers?.get?.("retry-after");
+  if (header) {
+    const seconds = Number(header);
+    if (Number.isFinite(seconds) && seconds >= 0) retryAfterMs = seconds * 1000;
+  }
+  return { status, error, requestId: err.requestId, retryAfterMs };
 }
 
 function defaultTtsImpl(apiKey: string): TtsImpl {
@@ -34,10 +60,20 @@ function defaultTtsImpl(apiKey: string): TtsImpl {
       const res = await client.textToSpeech.convert(req);
       return { audios: res.audios, request_id: res.request_id, warnings: res.warnings ?? [] };
     } catch (e: unknown) {
-      const err = e as { statusCode?: number; status?: number; message?: string };
-      return { status: err.statusCode ?? err.status ?? 500, error: err.message ?? String(e) };
+      return toTtsError(e);
     }
   };
+}
+
+/** Strict base64 decode: rejects non-strings, bad padding/alphabet, and non-canonical input. */
+export function decodeBase64Audio(value: unknown): Buffer | null {
+  if (typeof value !== "string") return null;
+  const s = value.replace(/\s+/g, "");
+  if (s.length === 0 || s.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(s)) return null;
+  const buf = Buffer.from(s, "base64");
+  if (buf.length === 0) return null;
+  if (buf.toString("base64") !== s) return null;
+  return buf;
 }
 
 export class SarvamClient {
@@ -47,6 +83,7 @@ export class SarvamClient {
   private readonly fetchImpl: typeof fetch;
   private readonly ttsImpl: TtsImpl;
   private readonly sleep: (ms: number) => Promise<void>;
+  private readonly sttTimeoutMs: number;
 
   constructor(opts: SarvamClientOptions) {
     this.apiKey = opts.apiKey;
@@ -55,6 +92,7 @@ export class SarvamClient {
     this.fetchImpl = opts.fetchImpl ?? fetch;
     this.ttsImpl = opts.ttsImpl ?? defaultTtsImpl(opts.apiKey);
     this.sleep = opts.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
+    this.sttTimeoutMs = opts.sttTimeoutMs ?? 30_000;
   }
 
   private log(entry: Record<string, unknown>): void {
@@ -81,18 +119,17 @@ export class SarvamClient {
     const codec = req.output_audio_codec ?? "wav";
 
     if (existsSync(cachePath)) {
-      const cached = JSON.parse(readFileSync(cachePath, "utf8")) as { audioBase64: string; requestId?: string; warnings: string[]; latencyMs?: number };
-      const cachedLatency = cached.latencyMs ?? 0;
-      this.log({ kind: "tts", requestId: cached.requestId, warnings: cached.warnings, latencyMs: cachedLatency, chars: req.text.length, voice: req.speaker, language: req.language_code, status: 200, cached: true });
-      return {
-        ok: true,
-        status: 200,
-        requestId: cached.requestId,
-        warnings: cached.warnings ?? [],
-        audio: Buffer.from(cached.audioBase64, "base64"),
-        codec,
-        latencyMs: cachedLatency,
-      };
+      try {
+        const cached = JSON.parse(readFileSync(cachePath, "utf8")) as { audioBase64: string; requestId?: string; warnings: string[]; latencyMs?: number };
+        const audio = decodeBase64Audio(cached.audioBase64);
+        if (audio) {
+          const cachedLatency = cached.latencyMs ?? 0;
+          this.log({ kind: "tts", requestId: cached.requestId, warnings: cached.warnings, latencyMs: cachedLatency, chars: req.text.length, voice: req.speaker, language: req.language_code, status: 200, cached: true });
+          return { ok: true, status: 200, requestId: cached.requestId, warnings: cached.warnings ?? [], audio, codec, latencyMs: cachedLatency };
+        }
+      } catch {
+        // corrupt cache entry: fall through and re-fetch
+      }
     }
 
     const fullReq = { ...req, model: this.ttsModel } as TtsRequest;
@@ -100,20 +137,25 @@ export class SarvamClient {
 
     for (let attempt = 0; attempt <= 3; attempt++) {
       const started = Date.now();
-      const result = await this.ttsImpl(fullReq);
+      let result: TtsApiResult;
+      try {
+        result = await this.ttsImpl(fullReq);
+      } catch (e: unknown) {
+        result = toTtsError(e);
+      }
       const latencyMs = Date.now() - started;
       const warnings = result.warnings ?? [];
       const status = result.status ?? 200;
 
       if (result.audios && result.audios.length > 0) {
-        const audio = Buffer.from(result.audios[0], "base64");
-        if (audio.length > 0) {
+        const audio = decodeBase64Audio(result.audios[0]);
+        if (audio) {
           mkdirSync(join(this.outDir, "cache"), { recursive: true });
-          writeFileSync(cachePath, JSON.stringify({ audioBase64: result.audios[0], requestId: result.request_id, warnings, latencyMs }));
+          writeFileSync(cachePath, JSON.stringify({ audioBase64: audio.toString("base64"), requestId: result.request_id, warnings, latencyMs }));
           this.log({ kind: "tts", requestId: result.request_id, warnings, latencyMs, chars: req.text.length, voice: req.speaker, language: req.language_code, status, cached: false });
           return { ok: true, status, requestId: result.request_id, warnings, audio, codec, latencyMs };
         }
-        last = { ok: false, status, requestId: result.request_id, warnings, latencyMs, error: "empty audio" };
+        last = { ok: false, status, requestId: result.request_id, warnings, latencyMs, error: "invalid base64 audio" };
       } else if (result.audios) {
         last = { ok: false, status, requestId: result.request_id, warnings, latencyMs, error: "empty audios array" };
       } else {
@@ -141,6 +183,7 @@ export class SarvamClient {
         method: "POST",
         headers: { "api-subscription-key": this.apiKey },
         body: form,
+        signal: AbortSignal.timeout(this.sttTimeoutMs),
       });
       const json = (await res.json().catch(() => ({}))) as { transcript?: string; language_code?: string | null; error?: { message?: string } };
       const out: SttOutcome = res.ok
@@ -163,6 +206,7 @@ export class SarvamClient {
     });
     if (!res.ok) throw new Error(`chat failed: HTTP ${res.status}`);
     const json = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+    this.log({ kind: "chat", status: res.status, ok: true });
     return json.choices?.[0]?.message?.content ?? "";
   }
 
@@ -174,6 +218,7 @@ export class SarvamClient {
     });
     if (!res.ok) throw new Error(`prism failed: HTTP ${res.status}`);
     const json = (await res.json()) as { answers?: Record<string, { type: string; [k: string]: unknown }> };
+    this.log({ kind: "prism", status: res.status, ok: true });
     return json.answers ?? {};
   }
 }

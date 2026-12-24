@@ -23,7 +23,7 @@ Prepare these fields:
 - **GitHub URL** — https://github.com/Gourav-Shetty/sarvam-break-lab
 - **Live demo URL** — https://gourav-shetty.github.io/sarvam-break-lab/
 - **Demo video URL** — record from `docs/demo-script.md`, upload unlisted, paste link
-- **Sarvam products used** — Sarvam's latest TTS model (early access), Saaras (STT oracle), Sarvam 105B (chat), Sarvam Prism (decisions)
+- **Sarvam products used** — Sarvam's latest TTS model (early access), Saaras (STT oracle), Sarvam 105B (script drafting), Sarvam Prism (script-variant choice)
 
 ## 2. Product feedback form (+10 leaderboard points)
 
@@ -47,7 +47,7 @@ Open https://tally.so/r/EqK2bo and paste from `out/feedback-report.md`:
 
 ## 5. Human spot-check (optional but recommended)
 
-- [ ] Run `npm run dev`, open http://localhost:8787/#/lab, run the suite (cached TTS → fast), and use Review mode to mark Confirmed / Not confirmed on the shortlist (all tag-adherence + WARN/FAIL, cap 24)
+- [ ] Run `npm run dev`, open http://localhost:8787/sarvam-break-lab/#/lab, run the suite (cached TTS → fast), and use Review mode to mark Confirmed / Not confirmed on the shortlist (all tag-adherence + WARN/FAIL, cap 24)
 - [ ] Re-run `npm run export:site && npm run web:build`, commit and push so the badges appear on the public board
 
 ## 6. Pre-submit verification

@@ -58,6 +58,57 @@ export interface ShowcaseResult {
 const SAMPLE_RATE = 22050;
 const GAP_SEC = 0.25;
 
+const DRAFT_SYSTEM = `You write short Hinglish audio-drama scripts for a TTS model. Return ONLY valid JSON with this shape: {"title": string, "brief": string, "lines": [{"id": "l01", "speaker": "mukul_hi_suspense" | "ishita_enhi_companion", "language_code": "hi-IN", "text": string, "tags": string[]}]}. Rules: 8-12 lines; each text <= 500 chars; use only these tags: <fear> <whisper> <happy> [LAUGH] [SIGH] <shout>; every line's tags must appear at the start of its text; write Hindi in Devanagari and English words in Latin script; speakers must be exactly "mukul_hi_suspense" or "ishita_enhi_companion".`;
+
+export interface DraftResult {
+  script: ShowcaseScript;
+  variants: ShowcaseScript[];
+  chosen: string;
+}
+
+function parseScriptJson(raw: string): ShowcaseScript {
+  const cleaned = raw.trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
+  const start = cleaned.indexOf("{");
+  const end = cleaned.lastIndexOf("}");
+  if (start < 0 || end <= start) throw new Error("draft has no JSON object");
+  const obj = JSON.parse(cleaned.slice(start, end + 1)) as ShowcaseScript;
+  const problems = validateScript(obj);
+  if (problems.length > 0) throw new Error("invalid draft: " + problems.join("; "));
+  return obj;
+}
+
+/** 105B drafts script variants from a brief; Prism picks the best one. */
+export async function draftScript(
+  client: Pick<SarvamClient, "chat" | "prism">,
+  brief: string,
+  opts: { variants?: number } = {},
+): Promise<DraftResult> {
+  const count = Math.max(1, opts.variants ?? 3);
+  const variants: ShowcaseScript[] = [];
+  for (let i = 0; i < count; i++) {
+    const raw = await client.chat([
+      { role: "system", content: DRAFT_SYSTEM },
+      { role: "user", content: `Brief: ${brief}\nVariant ${i + 1}: write a fresh take.` },
+    ]);
+    variants.push(parseScriptJson(raw));
+  }
+  const criteria: Record<string, string> = {};
+  variants.forEach((v, i) => {
+    criteria[`v${i + 1}`] = `${v.title}: ${v.lines.map((l) => l.text).join(" ").slice(0, 400)}`;
+  });
+  const answers = await client.prism(`Brief: ${brief}`, {
+    best: {
+      type: "choice",
+      instructions: "Which script variant best fits the brief and uses the emotion and sound tags most naturally?",
+      criteria,
+    },
+  });
+  const choice = String((answers.best as { choice?: string } | undefined)?.choice ?? "v1");
+  const parsed = Number(choice.replace(/^v/i, "")) - 1;
+  const idx = Number.isFinite(parsed) ? Math.max(0, Math.min(variants.length - 1, parsed)) : 0;
+  return { script: variants[idx], variants, chosen: `v${idx + 1}` };
+}
+
 export function validateScript(script: ShowcaseScript): string[] {
   const problems: string[] = [];
   if (!script.title?.trim()) problems.push("title is required");
