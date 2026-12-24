@@ -15,7 +15,7 @@ function sampleRun(): RunResult {
       worstOffenders: ["tag-whisper"],
     },
     cases: [
-      { caseId: "tag-whisper", title: "Whisper", dimension: "tag-adherence", verdict: "FAIL", findings: [{ rule: "word-drop", severity: "FAIL", message: "WER 0.33 > 0.25" }], status: 200, latencyMs: 200, warnings: [], requestId: "req_abc", transcript: "came back", tags: undefined },
+      { caseId: "tag-whisper", title: "Whisper", dimension: "tag-adherence", verdict: "FAIL", findings: [{ rule: "word-drop", severity: "FAIL", message: "WER 0.33 > 0.25" }], status: 200, latencyMs: 200, warnings: [], requestId: "req_abc", transcript: "came back" },
       { caseId: "settings-pace-slow", title: "Pace 0.5", dimension: "settings", verdict: "PASS", findings: [], status: 200, latencyMs: 100, warnings: [], requestId: "req_def" },
     ],
   };

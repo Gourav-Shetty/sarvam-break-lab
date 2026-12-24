@@ -1,0 +1,59 @@
+import { useEffect, useState } from "react";
+import { Board } from "./pages/Board";
+import { Method } from "./pages/Method";
+import { Lab } from "./pages/Lab";
+import { Showcase } from "./pages/Showcase";
+
+function useHashRoute(): string {
+  const [hash, setHash] = useState(() => window.location.hash || "#/");
+  useEffect(() => {
+    const onHash = () => setHash(window.location.hash || "#/");
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+  return hash.replace(/^#\/?/, "");
+}
+
+const NAV = [
+  { route: "", label: "Break Board" },
+  { route: "showcase", label: "Showcase" },
+  { route: "lab", label: "Lab" },
+  { route: "method", label: "Method" },
+];
+
+export function App() {
+  const route = useHashRoute();
+  return (
+    <div className="app">
+      <header className="topbar">
+        <a className="brand" href="#/">
+          <span className="brand-mark">BL</span>
+          <span className="brand-text">Break Lab</span>
+        </a>
+        <nav className="nav" aria-label="Main">
+          {NAV.map((n) => (
+            <a key={n.route} href={`#/${n.route}`} className={route === n.route ? "nav-link active" : "nav-link"}>
+              {n.label}
+            </a>
+          ))}
+        </nav>
+      </header>
+      <main className="main">
+        {route === "" && <Board />}
+        {route === "showcase" && <Showcase />}
+        {route === "lab" && <Lab />}
+        {route === "method" && <Method />}
+        {!["", "showcase", "lab", "method"].includes(route) && (
+          <section className="panel">
+            <h2>Not found</h2>
+            <p>That page does not exist. <a href="#/">Back to the Break Board</a>.</p>
+          </section>
+        )}
+      </main>
+      <footer className="footer">
+        <span>Sarvam Break Lab · Sarvam Year-End Hackathon · Beta Testers track</span>
+        <span>Built with Sarvam's latest TTS model, Saaras, Sarvam 105B and Sarvam Prism.</span>
+      </footer>
+    </div>
+  );
+}

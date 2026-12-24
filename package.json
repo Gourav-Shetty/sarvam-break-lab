@@ -7,6 +7,8 @@
   "scripts": {
     "dev": "tsx watch server/index.ts",
     "start": "tsx server/index.ts",
+    "web:dev": "vite --config web/vite.config.ts",
+    "web:build": "vite build --config web/vite.config.ts",
     "smoke": "tsx scripts/smoke.ts",
     "run:suite": "tsx scripts/run-suite.ts",
     "report": "tsx scripts/build-report.ts",
@@ -17,15 +19,21 @@
   "dependencies": {
     "dotenv": "^16.4.5",
     "express": "^4.21.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "sarvamai": "1.1.27-alpha.1"
   },
   "devDependencies": {
     "@types/express": "^4.17.21",
     "@types/node": "^22.10.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "@types/supertest": "^7.2.1",
+    "@vitejs/plugin-react": "^6.4.0",
     "supertest": "^7.3.2",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   }
 }
