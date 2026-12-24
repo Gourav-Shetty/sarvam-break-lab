@@ -82,6 +82,7 @@ export interface CaseResult {
   wer?: number;
   tagLeak?: boolean;
   audioFile?: string;
+  chars?: number;
   humanVerdict?: HumanVerdict;
   reviewedAt?: string;
 }
@@ -93,6 +94,7 @@ export interface RunSummary {
   fail: number;
   byDimension: Record<Dimension, { total: number; pass: number; warn: number; fail: number }>;
   latency: { p50: number; p95: number; max: number };
+  worstOffenders: string[];
 }
 
 export interface RunResult {
