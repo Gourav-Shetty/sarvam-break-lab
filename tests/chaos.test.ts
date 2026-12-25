@@ -83,11 +83,14 @@ describe("healFailure", () => {
 
   it("appends a verified auto rule and returns before/after scores", async () => {
     const autoPath = join(tmp(), "auto.json");
+    const outDir = tmp();
     const client = { chat: async () => JSON.stringify({ rule: goodRule }), tts: fakeTts, stt: fakeStt } as never;
-    const res = await healFailure(client, input, autoPath, { outDir: tmp() });
+    const res = await healFailure(client, input, autoPath, { outDir });
     expect(res.rule).not.toBeNull();
     expect(res.rule?.id).toMatch(/^auto-/);
     expect(res.after?.score).toBeLessThan(before.score);
+    expect(res.after?.audioFile).toBeTruthy();
+    expect(existsSync(join(outDir, res.after!.audioFile!))).toBe(true);
     const saved = JSON.parse(readFileSync(autoPath, "utf8"));
     expect(saved.rules).toHaveLength(1);
   });

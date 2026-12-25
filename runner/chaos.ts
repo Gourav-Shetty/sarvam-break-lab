@@ -251,8 +251,11 @@ async function synthesizeChunks(
     latencyMs += tts.latencyMs;
     requestId = requestId ?? tts.requestId;
   }
-  if (clips.length === 1) return { wav: readFileSync(clips[0]), warnings, latencyMs, requestId };
   const out = join(dir, `${baseName}.wav`);
+  if (clips.length === 1) {
+    writeFileSync(out, readFileSync(clips[0]));
+    return { wav: readFileSync(out), warnings, latencyMs, requestId };
+  }
   const inputs: string[] = [];
   const parts: string[] = [];
   clips.forEach((c, i) => {
@@ -285,12 +288,18 @@ export async function healFailure(
   const baseline = loadRules(baselinePath).rules;
   let lastReason = "no attempt";
 
+  const existingSummary = existing.length
+    ? existing
+        .map((r) => (r.type === "regex_replace" ? `${r.id}: /${r.pattern}/${r.flags ?? "g"} -> "${r.replacement}"` : `${r.id}: ${r.type}`))
+        .join("\n")
+    : "(none)";
+
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     const raw = await client.chat([
       { role: "system", content: HEALER_SYSTEM },
       {
         role: "user",
-        content: `Original text:\n${input.text}\n\nTranscript:\n${input.transcript ?? "(none)"}\n\nFindings:\n${(input.findings ?? []).map((f) => `${f.rule}: ${f.message}`).join("\n") || "(none)"}\n\n${attempt > 1 ? `Previous candidate was rejected: ${lastReason}. Propose a different rule.` : ""}`,
+        content: `Original text:\n${input.text}\n\nTranscript:\n${input.transcript ?? "(none)"}\n\nFindings:\n${(input.findings ?? []).map((f) => `${f.rule}: ${f.message}`).join("\n") || "(none)"}\n\nRules already compiled (do NOT duplicate; your rule must still change the text after these are applied):\n${existingSummary}\n\n${attempt > 1 ? `Previous candidate was rejected: ${lastReason}. Propose a different rule.` : ""}`,
       },
     ]);
     let parsed: Record<string, unknown>;
