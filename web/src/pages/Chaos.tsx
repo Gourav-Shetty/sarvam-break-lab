@@ -4,6 +4,8 @@ import { audioUrl, loadChaos, loadMultilingual, loadShieldRules } from "../lib/d
 import { runShield } from "../lib/shield-client";
 import type { ShieldRule } from "../../../runner/shield-core";
 import { Waveform } from "../components/Waveform";
+import { SeverityCards, nodeSeverity, type Severity } from "../components/SeverityCards";
+import { AttackFlow } from "../components/AttackFlow";
 import { formatMs, verdictClass } from "../lib/format";
 
 const DEFAULT_SHIELD_TEXT = '<break time="1s"/>**Listen** to ₹1,50,000 on SQL.';
@@ -42,6 +44,7 @@ export function Chaos() {
   const [multilingual, setMultilingual] = useState<MultilingualPublic | null>(null);
   const [rules, setRules] = useState<ShieldRule[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [severityFilter, setSeverityFilter] = useState<Severity | null>(null);
   const [shieldText, setShieldText] = useState(DEFAULT_SHIELD_TEXT);
   const [liveItem, setLiveItem] = useState<ImmunizedPublic | null>(null);
   const [liveStatus, setLiveStatus] = useState<string | null>(null);
@@ -76,6 +79,9 @@ export function Chaos() {
 
   const generations = [...new Set(chaos.nodes.map((n) => n.generation))].sort((a, b) => a - b);
   const immunizedIds = new Set(chaos.immunized.map((i) => i.nodeId));
+  const visibleNodes = severityFilter
+    ? chaos.nodes.filter((n) => nodeSeverity(n) === severityFilter)
+    : chaos.nodes;
   const sortedNodes = [...chaos.nodes].sort((a, b) => b.score - a.score);
   const defaultNode = sortedNodes.find((n) => immunizedIds.has(n.id)) ?? sortedNodes[0];
   const selected = chaos.nodes.find((n) => n.id === selectedId) ?? defaultNode;
@@ -145,33 +151,55 @@ export function Chaos() {
       </section>
 
       <section className="section">
-        <h2>Attack Tree <span className="count">click a node to inspect</span></h2>
+        <h2>Severity breakdown <span className="count">click a card to filter breaks</span></h2>
+        <SeverityCards nodes={chaos.nodes} active={severityFilter} onToggle={setSeverityFilter} />
+        <AttackFlow nodes={chaos.nodes} />
+      </section>
+
+      <section className="section" id="attack-tree">
+        <h2>
+          Attack Tree{" "}
+          <span className="count">
+            {severityFilter ? `showing ${visibleNodes.length} ${severityFilter} nodes` : "click a node to inspect"}
+          </span>
+          {severityFilter && (
+            <button type="button" className="btn ghost btn-xs" onClick={() => setSeverityFilter(null)}>
+              Clear filter
+            </button>
+          )}
+        </h2>
         <div className="tree">
           {generations.map((gen) => {
-            const nodes = chaos.nodes.filter((n) => n.generation === gen).sort((a, b) => b.score - a.score);
+            const nodes = visibleNodes.filter((n) => n.generation === gen).sort((a, b) => b.score - a.score);
             return (
               <div key={gen} className="tree-col">
                 <h3 className="tree-head">{gen === 0 ? "Seeds" : `Gen ${gen}`} <span className="count">{nodes.length}</span></h3>
-                {nodes.map((n) => (
-                  <button
-                    key={n.id}
-                    className={`tree-node ${scoreTone(n.score)} ${n.id === selected?.id ? "selected" : ""}`}
-                    onClick={() => {
-                      setSelectedId(n.id);
-                      setLiveItem(null);
-                      setLiveStatus(null);
-                    }}
-                  >
-                    <span className="tree-score">{n.score}</span>
-                    <span className="tree-body">
-                      <span className="tree-trap">
-                        {immunizedIds.has(n.id) ? "⚡ " : ""}
-                        {n.trap}
+                {nodes.length === 0 ? (
+                  <p className="muted tree-empty">No {severityFilter} nodes</p>
+                ) : (
+                  nodes.map((n) => (
+                    <button
+                      key={n.id}
+                      type="button"
+                      className={`tree-node ${scoreTone(n.score)} ${n.id === selected?.id ? "selected" : ""}`}
+                      aria-pressed={n.id === selected?.id}
+                      onClick={() => {
+                        setSelectedId(n.id);
+                        setLiveItem(null);
+                        setLiveStatus(null);
+                      }}
+                    >
+                      <span className="tree-score">{n.score}</span>
+                      <span className="tree-body">
+                        <span className="tree-trap">
+                          {immunizedIds.has(n.id) ? "⚡ " : ""}
+                          {n.trap}
+                        </span>
+                        <span className="tree-text">{n.text}</span>
                       </span>
-                      <span className="tree-text">{n.text}</span>
-                    </span>
-                  </button>
-                ))}
+                    </button>
+                  ))
+                )}
               </div>
             );
           })}
