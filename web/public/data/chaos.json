@@ -4917,7 +4917,10 @@
           0,
           0
         ]
-      }
+      },
+      "coveredBy": [
+        "ssml-break"
+      ]
     },
     {
       "nodeId": "mut-g1-21",
@@ -5144,233 +5147,11 @@
           0.736,
           0.012
         ]
-      }
-    },
-    {
-      "nodeId": "mut-g1-22",
-      "rule": null,
-      "shielded": "<happy><sad><angry><fear><confused><lust><whisper><shout>Arre yaar, five hundred rupees ka bill aaya, kya karein? [LAUGH][CRY][SIGH][COUGH]",
-      "chunks": [
-        "<happy><sad><angry><fear><confused><lust><whisper><shout>Arre yaar, five hundred rupees ka bill aaya, kya karein? [LAUGH][CRY][SIGH][COUGH]"
-      ],
-      "applied": [
-        {
-          "ruleId": "inr-amounts",
-          "description": "Read ₹ / Rs. amounts in Indian numbering (lakh, crore)",
-          "before": "<happy><sad><angry><fear><confused><lust><whisper><shout>Arre yaar, ₹500 ka bill aaya, kya karein? [LAUGH][CRY][SIGH][COUGH]",
-          "after": "<happy><sad><angry><fear><confused><lust><whisper><shout>Arre yaar, five hundred rupees ka bill aaya, kya karein? [LAUGH][CRY][SIGH][COUGH]"
-        }
-      ],
-      "elapsedMs": 0.6556379999992714,
-      "before": {
-        "score": 70,
-        "result": {
-          "caseId": "mut-g1-22",
-          "title": "tag overcrowding/nesting with code-switch + Indian currency",
-          "dimension": "mutations",
-          "verdict": "FAIL",
-          "findings": [
-            {
-              "rule": "warnings",
-              "severity": "WARN",
-              "message": "warnings: conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
-            },
-            {
-              "rule": "word-drop",
-              "severity": "FAIL",
-              "message": "WER 1.00 > 0.25"
-            }
-          ],
-          "status": 200,
-          "latencyMs": 6905,
-          "warnings": [
-            "conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
-          ],
-          "transcript": "अरे यार, 500 रुपीस का बिल आया, क्या करें?",
-          "detectedLanguage": "hi-IN",
-          "metrics": {
-            "durationSec": 11.28,
-            "rms": 0.17688780526475467,
-            "peak": 0.9825439453125,
-            "clippingRatio": 0,
-            "silenceRatio": 0.26773049645390073,
-            "leadingSilenceSec": 0.02,
-            "maxStallSec": 0,
-            "stallCount": 0
-          },
-          "wer": 1,
-          "audioFile": "audio/chaos/immunized-mut-g1-22-before.mp3",
-          "chars": 41,
-          "humanVerdict": null
-        },
-        "peaks": [
-          0.944,
-          0.922,
-          0.937,
-          0.89,
-          0.832,
-          0.901,
-          0.936,
-          0.926,
-          0.866,
-          0.951,
-          0.93,
-          0.983,
-          0.974,
-          0.923,
-          0.916,
-          0.908,
-          0.613,
-          0.947,
-          0.94,
-          0.916,
-          0.883,
-          0.388,
-          0.009,
-          0.879,
-          0.906,
-          0.954,
-          0.107,
-          0.115,
-          0.149,
-          0.92,
-          0.099,
-          0.033,
-          0.04,
-          0.108,
-          0.816,
-          0.064,
-          0.037,
-          0.13,
-          0.852,
-          0.07,
-          0.061,
-          0.148,
-          0.835,
-          0.07,
-          0.073,
-          0.126,
-          0.762,
-          0.065,
-          0.041,
-          0.16,
-          0.873,
-          0.16,
-          0.06,
-          0.115,
-          0.742,
-          0.022,
-          0.012,
-          0.328,
-          0.541,
-          0.038
-        ]
       },
-      "after": {
-        "score": 70,
-        "result": {
-          "caseId": "mut-g1-22-healed",
-          "title": "healed",
-          "dimension": "mutations",
-          "verdict": "FAIL",
-          "findings": [
-            {
-              "rule": "warnings",
-              "severity": "WARN",
-              "message": "warnings: conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
-            },
-            {
-              "rule": "word-drop",
-              "severity": "FAIL",
-              "message": "WER 1.00 > 0.25"
-            }
-          ],
-          "status": 200,
-          "latencyMs": 2421,
-          "warnings": [
-            "conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
-          ],
-          "transcript": "अरे यार, 500 रुपीस का बिल आया। क्या करें? इली!",
-          "detectedLanguage": "hi-IN",
-          "metrics": {
-            "durationSec": 12.56,
-            "rms": 0.20127373177401073,
-            "peak": 1,
-            "clippingRatio": 0.0000036107861403584787,
-            "silenceRatio": 0.21496815286624205,
-            "leadingSilenceSec": 0.02,
-            "maxStallSec": 0,
-            "stallCount": 0
-          },
-          "wer": 1,
-          "tagLeak": false,
-          "audioFile": "audio/chaos/immunized-mut-g1-22-after.mp3",
-          "chars": 56,
-          "humanVerdict": null
-        },
-        "peaks": [
-          1,
-          0.775,
-          0.891,
-          0.486,
-          0.299,
-          0.001,
-          0.4,
-          0.879,
-          0.942,
-          0.847,
-          0.727,
-          0.741,
-          0.756,
-          0.795,
-          0.514,
-          0.352,
-          0.043,
-          0,
-          0.914,
-          0.693,
-          0.931,
-          0.634,
-          0.208,
-          0.02,
-          0.177,
-          0.922,
-          0.853,
-          0.84,
-          0.45,
-          0.165,
-          0.382,
-          0.943,
-          0.913,
-          0.828,
-          0.783,
-          0.748,
-          0.573,
-          0.48,
-          0.119,
-          0,
-          0.324,
-          0.372,
-          0.916,
-          0.828,
-          0.788,
-          0.875,
-          0.759,
-          0.676,
-          0.584,
-          0.239,
-          0.001,
-          0.685,
-          0.653,
-          0.91,
-          0.885,
-          0.827,
-          0.813,
-          0.599,
-          0.312,
-          0.009
-        ]
-      }
+      "coveredBy": [
+        "strip-html",
+        "collapse-spaces"
+      ]
     },
     {
       "nodeId": "mut-g2-24",
@@ -5597,7 +5378,11 @@
           0,
           0
         ]
-      }
+      },
+      "coveredBy": [
+        "ssml-break",
+        "strip-html"
+      ]
     },
     {
       "nodeId": "mut-g2-26",
@@ -5818,7 +5603,10 @@
           0,
           0
         ]
-      }
+      },
+      "coveredBy": [
+        "ssml-break"
+      ]
     }
   ]
 }
