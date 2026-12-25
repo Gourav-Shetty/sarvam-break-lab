@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "ssml-break",
+      "type": "regex_replace",
+      "pattern": "<break\\b[^>]*?/?>",
+      "flags": "gi",
+      "replacement": "... ",
+      "description": "Turn SSML <break> tags into a punctuation pause"
+    },
+    {
+      "id": "strip-html",
+      "type": "regex_replace",
+      "pattern": "</?(?!(?:happy|sad|angry|fear|confused|lust|whisper|shout)\\b)[a-zA-Z][^>]*>",
+      "flags": "g",
+      "replacement": " ",
+      "description": "Strip HTML/XML-like tags while keeping the 12 valid tags"
+    },
+    {
+      "id": "markdown-bold",
+      "type": "regex_replace",
+      "pattern": "\\*\\*(.+?)\\*\\*",
+      "flags": "g",
+      "replacement": "$1",
+      "description": "Strip Markdown bold markers"
+    },
+    {
+      "id": "markdown-italic-star",
+      "type": "regex_replace",
+      "pattern": "\\*(.+?)\\*",
+      "flags": "g",
+      "replacement": "$1",
+      "description": "Strip Markdown italic asterisks"
+    },
+    {
+      "id": "markdown-italic-underscore",
+      "type": "regex_replace",
+      "pattern": "(^|\\s)_(.+?)_(?=\\s|$|[.,!?;:])",
+      "flags": "g",
+      "replacement": "$1$2",
+      "description": "Strip Markdown italic underscores"
+    },
+    {
+      "id": "closed-sound-tag",
+      "type": "regex_replace",
+      "pattern": "\\[/[A-Z]+\\]",
+      "flags": "g",
+      "replacement": "",
+      "description": "Remove invalid closed sound tags like [/LAUGH]"
+    },
+    {
+      "id": "strip-unknown-bracket-tags",
+      "type": "regex_replace",
+      "pattern": "\\[(?!(?:LAUGH|CRY|SIGH|COUGH)\\])([^\\]]{1,30})\\]",
+      "flags": "g",
+      "replacement": "",
+      "description": "Remove unknown square-bracket tags like [YAWN]"
+    },
+    {
+      "id": "devanagari-tags",
+      "type": "phonetic_map",
+      "map": {
+        "<खुश>": "<happy>",
+        "<दुखी>": "<sad>",
+        "<गुस्सा>": "<angry>",
+        "<डर>": "<fear>",
+        "<उलझन>": "<confused>",
+        "<फुसफुसाहट>": "<whisper>",
+        "<चिल्लाओ>": "<shout>"
+      },
+      "description": "Map Devanagari tags to the 12 supported English tags"
+    },
+    {
+      "id": "inr-amounts",
+      "type": "verbalize_inr",
+      "description": "Read ₹ / Rs. amounts in Indian numbering (lakh, crore)"
+    },
+    {
+      "id": "phonetic-map",
+      "type": "phonetic_map",
+      "map": {
+        "SQL": "sequel",
+        "GUI": "gooey",
+        "API": "A P I",
+        "URL": "U R L",
+        "JSON": "jason",
+        "OAuth": "oh auth"
+      },
+      "description": "Plain-text respelling for words the model mispronounces"
+    },
+    {
+      "id": "strip-urls",
+      "type": "regex_replace",
+      "pattern": "https?://\\S+",
+      "flags": "g",
+      "replacement": " ",
+      "description": "Remove raw URLs"
+    },
+    {
+      "id": "strip-emoji",
+      "type": "regex_replace",
+      "pattern": "[\\p{Extended_Pictographic}]",
+      "flags": "gu",
+      "replacement": "",
+      "description": "Remove emoji"
+    },
+    {
+      "id": "strip-stray-angles",
+      "type": "strip_stray_angles",
+      "description": "Remove stray < or > characters that are not part of a valid tag"
+    },
+    {
+      "id": "collapse-spaces",
+      "type": "regex_replace",
+      "pattern": "[ \\t]{2,}",
+      "flags": "g",
+      "replacement": " ",
+      "description": "Collapse repeated spaces"
+    }
+  ]
+}

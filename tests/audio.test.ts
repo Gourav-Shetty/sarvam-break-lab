@@ -51,4 +51,23 @@ describe("audio", () => {
     expect(m.rms).toBe(0);
   });
   it("throws on non-WAV bytes", () => expect(() => parseWav(Buffer.from("not a wav"))).toThrow());
+  it("measures leading silence and mid-clip stalls", () => {
+    const silence = (sec: number) => new Int16Array(Math.round(22050 * sec));
+    const parts = [silence(0.5), sine(22050, 440, 0.5), silence(1.0), sine(22050, 440, 0.5)];
+    const all = new Int16Array(parts.reduce((a, p) => a + p.length, 0));
+    let off = 0;
+    for (const p of parts) { all.set(p, off); off += p.length; }
+    const m = computeMetrics(parseWav(makeWav(all)));
+    expect(m.leadingSilenceSec).toBeGreaterThan(0.45);
+    expect(m.leadingSilenceSec).toBeLessThan(0.6);
+    expect(m.stallCount).toBe(1);
+    expect(m.maxStallSec).toBeGreaterThan(0.9);
+    expect(m.maxStallSec).toBeLessThan(1.1);
+  });
+  it("reports no stalls for a continuous tone", () => {
+    const m = computeMetrics(parseWav(makeWav(sine(44100, 440, 0.5))));
+    expect(m.leadingSilenceSec).toBeLessThan(0.05);
+    expect(m.stallCount).toBe(0);
+    expect(m.maxStallSec).toBe(0);
+  });
 });

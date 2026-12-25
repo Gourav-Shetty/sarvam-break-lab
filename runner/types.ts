@@ -59,6 +59,9 @@ export interface AudioMetrics {
   peak: number;
   clippingRatio: number;
   silenceRatio: number;
+  leadingSilenceSec: number;
+  maxStallSec: number;
+  stallCount: number;
 }
 
 export interface Finding {

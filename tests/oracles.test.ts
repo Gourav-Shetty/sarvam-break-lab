@@ -4,7 +4,7 @@ import type { Case, TtsOutcome, SttOutcome, AudioMetrics } from "../runner/types
 
 const base: Case = { id: "t1", dimension: "tag-adherence", title: "happy", text: "<happy>You came back!", language_code: "en-IN", speaker: "aparna_en_companion", tags: ["<happy>"] };
 const okTts: TtsOutcome = { ok: true, status: 200, warnings: [], latencyMs: 1200, audio: Buffer.from("x") };
-const goodMetrics: AudioMetrics = { durationSec: 2, rms: 0.2, peak: 0.8, clippingRatio: 0, silenceRatio: 0.1 };
+const goodMetrics: AudioMetrics = { durationSec: 2, rms: 0.2, peak: 0.8, clippingRatio: 0, silenceRatio: 0.1, leadingSilenceSec: 0, maxStallSec: 0, stallCount: 0 };
 const goodStt: SttOutcome = { ok: true, transcript: "You came back", languageCode: "en-IN" };
 
 describe("evaluateCase", () => {

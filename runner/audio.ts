@@ -49,7 +49,9 @@ export function parseWav(buf: Buffer): WavInfo {
 export function computeMetrics(wav: WavInfo): AudioMetrics {
   const { samples, sampleRate, channels } = wav;
   const n = samples.length;
-  if (n === 0) return { durationSec: 0, rms: 0, peak: 0, clippingRatio: 0, silenceRatio: 1 };
+  if (n === 0) {
+    return { durationSec: 0, rms: 0, peak: 0, clippingRatio: 0, silenceRatio: 1, leadingSilenceSec: 0, maxStallSec: 0, stallCount: 0 };
+  }
 
   let sumSq = 0;
   let peakAbs = 0;
@@ -65,6 +67,10 @@ export function computeMetrics(wav: WavInfo): AudioMetrics {
   const windowLen = Math.max(1, Math.round(sampleRate * 0.02) * channels);
   let windows = 0;
   let silentWindows = 0;
+  let firstVoiced: number | null = null;
+  let lastVoicedEnd: number | null = null;
+  let stallCount = 0;
+  let maxStallSec = 0;
   for (let start = 0; start < n; start += windowLen) {
     const end = Math.min(start + windowLen, n);
     let ws = 0;
@@ -73,16 +79,34 @@ export function computeMetrics(wav: WavInfo): AudioMetrics {
       ws += v * v;
     }
     const wrms = Math.sqrt(ws / (end - start));
-    if (wrms < 0.01) silentWindows++;
+    const voiced = wrms >= 0.01;
+    if (!voiced) silentWindows++;
     windows++;
+    const tStart = start / channels / sampleRate;
+    const tEnd = end / channels / sampleRate;
+    if (voiced) {
+      if (firstVoiced === null) firstVoiced = tStart;
+      if (lastVoicedEnd !== null) {
+        const gap = tStart - lastVoicedEnd;
+        if (gap > 0.8) {
+          stallCount++;
+          if (gap > maxStallSec) maxStallSec = gap;
+        }
+      }
+      lastVoicedEnd = tEnd;
+    }
   }
 
+  const durationSec = n / channels / sampleRate;
   return {
-    durationSec: n / channels / sampleRate,
+    durationSec,
     rms: Math.sqrt(sumSq / n),
     peak: peakAbs / 32768,
     clippingRatio: clipped / n,
     silenceRatio: windows ? silentWindows / windows : 0,
+    leadingSilenceSec: firstVoiced === null ? durationSec : firstVoiced,
+    maxStallSec,
+    stallCount,
   };
 }
 
