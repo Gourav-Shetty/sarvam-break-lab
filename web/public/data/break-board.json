@@ -438,7 +438,8 @@
       "wer": 0.6666666666666666,
       "audioFile": "audio/tag-closed-sound.mp3",
       "chars": 15,
-      "humanVerdict": null
+      "humanVerdict": "confirmed",
+      "reviewedAt": "2026-12-25T04:22:40.605Z"
     },
     {
       "caseId": "tag-ssml",
