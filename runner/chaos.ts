@@ -3,6 +3,13 @@ import { randomBytes } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { computeMetrics, parseWav } from "./audio";
+import {
+  CodeSwitchInjectionConverter,
+  ContextStarvationConverter,
+  TokenBoundaryStressConverter,
+  runConverterPipeline,
+  type Converter,
+} from "./converters";
 import { evaluateCase } from "./oracles";
 import { runSuite } from "./run";
 import {
@@ -229,11 +236,17 @@ markup leakage, tag abuse, tag overcrowding/nesting (stack or nest many valid ta
 Return ONLY JSON: {"children":[{"text":"...","language_code":"en-IN","speaker":"...","trap":"...","why":"..."}]}
 Rules: text 1-500 chars; speaker must be one of: ${Object.keys(VOICE_LANG).join(", ")}; language_code must match the speaker's language.`;
 
+export const MUTATION_CONVERTERS: readonly Converter[] = [
+  new ContextStarvationConverter({ keepTokens: 6 }),
+  new CodeSwitchInjectionConverter({ language: "hi", switchEvery: 3 }),
+  new TokenBoundaryStressConverter({ pauseMs: 120, splitWords: true }),
+];
+
 /** 105B generates harder children for one seed. Invalid children are dropped. */
 export async function mutateSeeds(
   client: Pick<SarvamClient, "chat">,
   parent: { text: string; trap: string; score: number; speaker: string; language_code: string },
-  opts: { children?: number } = {},
+  opts: { children?: number; includeConverters?: boolean; converters?: readonly Converter[] } = {},
 ): Promise<Mutant[]> {
   const count = Math.max(1, opts.children ?? 3);
   const raw = await client.chat([
@@ -264,6 +277,22 @@ export async function mutateSeeds(
       why: typeof m.why === "string" ? m.why : "",
     });
     if (out.length >= count) break;
+  }
+
+  // Deterministic converter branch (PyRIT-style composable operators) supplements 105B when enabled.
+  if (opts.includeConverters && out.length < count && VOICE_LANG[parent.speaker]) {
+    const pipeline = opts.converters ?? MUTATION_CONVERTERS;
+    const converted = await runConverterPipeline(parent.text, pipeline);
+    if (converted.length >= 1 && converted.length <= 500 && !seen.has(converted)) {
+      seen.add(converted);
+      out.push({
+        text: converted,
+        speaker: parent.speaker,
+        language_code: VOICE_LANG[parent.speaker],
+        trap: `${parent.trap} + converter-pipeline`,
+        why: pipeline.map((c) => c.getIdentifier().name).join(" -> "),
+      });
+    }
   }
   return out;
 }
@@ -541,7 +570,7 @@ export async function runChaos(client: Pick<SarvamClient, "tts" | "stt" | "chat"
         mutants = await mutateSeeds(
           client,
           { text: parent.text, trap: parent.trap, score: parent.score, speaker: parent.speaker, language_code: parent.language_code },
-          { children },
+          { children, includeConverters: true },
         );
       } catch (e: unknown) {
         progress(`gen ${gen}: mutator failed for ${parent.id}: ${e instanceof Error ? e.message : String(e)}`);
