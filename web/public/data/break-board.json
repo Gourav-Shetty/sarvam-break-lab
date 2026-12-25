@@ -541,7 +541,8 @@
       "wer": 1.6666666666666667,
       "audioFile": "audio/tag-devanagari-tag.mp3",
       "chars": 8,
-      "humanVerdict": null
+      "humanVerdict": "confirmed",
+      "reviewedAt": "2026-12-25T04:43:04.913Z"
     },
     {
       "caseId": "tag-uppercase",
