@@ -468,7 +468,8 @@
       "wer": 3.3333333333333335,
       "audioFile": "audio/tag-ssml.mp3",
       "chars": 12,
-      "humanVerdict": null
+      "humanVerdict": "confirmed",
+      "reviewedAt": "2026-12-25T04:27:09.743Z"
     },
     {
       "caseId": "tag-markdown",
