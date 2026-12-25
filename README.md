@@ -28,10 +28,10 @@ Then it goes further: the **Ecosystem pass** runs one trap through the rest of t
 
 | Metric | Result |
 |---|---|
-| Attack Tree | **44** nodes · **30** breaks (score ≥ 35) · max score **70** |
-| Pre-immunized fixes | **4** before/after pairs (70 → 20–30) |
+| Attack Tree | **54** nodes · **25** breaks (score ≥ 35) · max score **70** |
+| Pre-immunized fixes | **5** before/after pairs (70 → 30–62) |
 | Break Board | **54 / 6 / 7** PASS / WARN / FAIL of 67 cases |
-| Public baseline (Bulbul v4 Flash) | **38 / 6 / 23** on the same suite |
+| Public baseline (Bulbul v4 Flash) | **38 / 3 / 26** on the same suite |
 | Indian languages | [**10 / 10**](#indian-languages--10--10) work end-to-end |
 | Tests | **162** passing |
 
@@ -128,16 +128,16 @@ Every product below does a real job in ChaosVoice — nothing is a logo on a sli
 
 | Product | What ChaosVoice uses it for | Where to see it | Real result |
 |---|---|---|---|
-| **Sarvam's latest TTS model** *(early access)* | The model under test: every fuzz node, Break Board case, healed clip, multilingual clip and the demo-film narration | Chaos, Break Board, Showcase, Ecosystem | 44 nodes, 30 breaks, max score 70; 54 / 6 / 7 on the 67-case suite |
+| **Sarvam's latest TTS model** *(early access)* | The model under test: every fuzz node, Break Board case, healed clip, multilingual clip and the demo-film narration | Chaos, Break Board, Showcase, Ecosystem | 54 nodes, 25 breaks, max score 70; 54 / 6 / 7 on the 67-case suite |
 | **Saaras** (STT) | The judge: transcript, WER, tag-leak and language checks; take selection in Showcase; round-trip in the multilingual pass; raw side of the Dictate differential | Chaos, Break Board, Showcase, Ecosystem | 10 / 10 languages transcribed back; caught `"Less than break time equals 1 s by greater than"` |
-| **Sarvam 105B** | Mutator (8 seeds → 24 → 6 → 6), healer (proposes JSON rules), Showcase script drafts | Chaos, Showcase | 44 nodes; 4 fixes verified 70 → 20–30 |
-| **Sarvam Prism** | Triage: severity (trivial → critical) + trap category for every node; picks the best Showcase script variant | Chaos (selected node), Showcase | 44 / 44 nodes triaged (major / moderate / minor / trivial) |
+| **Sarvam 105B** | Mutator (9 seeds → 27 → 9 → 9, incl. reserved converter branch), healer (proposes JSON rules), Showcase script drafts | Chaos, Showcase | 54 nodes (15 converter nodes); 5 fixes verified 70 → 30–62 |
+| **Sarvam Prism** | Triage: severity (trivial → critical) + trap category for every node; picks the best Showcase script variant | Chaos (selected node), Showcase | 54 / 54 nodes triaged (major / moderate / minor / trivial) |
 | **Mayura / Sarvam Translate** | Translates one trap into 10 Indian languages before the shield, TTS and Saaras round-trip | [Indian languages](#indian-languages--10--10) | 10 / 10 work: Hindi, Bengali, Tamil, Telugu, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Odia |
-| **Bulbul v4 Flash** *(public baseline)* | Runs the same 67-case suite so the early-access model has a reference point | Break Board → Baseline comparison | 38 / 6 / 23 vs 54 / 6 / 7; Flash is faster, the new model's tag handling is dramatically better |
+| **Bulbul v4 Flash** *(public baseline)* | Runs the same 67-case suite so the early-access model has a reference point | Break Board → Baseline comparison | 38 / 3 / 26 vs 54 / 6 / 7; Flash is faster, the new model's tag handling is dramatically better |
 | **Document AI** (Parse) | Parses a narration-brief PDF into text blocks (tables come back as HTML); the shield preflights the result before TTS | Ecosystem → Document AI preflight | 21 HTML tags, 5 rupee amounts, URL, emoji found; 4 safe chunks; same paragraph **28.0 s → 13.8 s** of audio |
 | **Dictate** | Finished-text layer compared with Saaras on the same clips; the local Lab adds a mic recorder that calls both live | Ecosystem → Dictate differential; Lab → Dictate mic | `100000 → 1 lakh`, fillers removed, Hinglish kept in Latin script; 4 / 5 clips changed |
 | **Content Studio** (Dubbing) | Dubs the 29-second demo-film intro into Hindi and Tamil in one job, voice cloning on | Ecosystem → Content Studio dubbing | Hindi + Tamil audio + SRT, 2 / 2 tracks, 101 s |
-| **Token Factory** | Serves the 105B chat calls and a second model family (**DeepSeek V4.1 Flash**) as a release critic with structured JSON output | Ecosystem → Token Factory critic | Verdict **ship with caveats** — 4 fixes cut 70 → 20–30, but 30 / 44 breaks remain |
+| **Token Factory** | Serves the 105B chat calls and a second model family (**DeepSeek V4.1 Flash**) as a release critic with structured JSON output | Ecosystem → Token Factory critic | Verdict **ship with caveats** — 5 fixes cut 70 → 30–62, two still score 60–62 |
 
 ## Indian languages — 10 / 10
 
@@ -207,7 +207,7 @@ The healer (Sarvam 105B) writes the rules. A different Token Factory model (**De
 
 ![Token Factory critic](docs/assets/ecosystem-critic.png)
 
-> **ship with caveats** — four immunized fixes cut scores from 70 to 20–30, but all target the same markup/SSML family; 30 of 44 breaks remain and top breaks still show 70s on code-switch and currency traps. Coverage is narrow, not systemic.
+> **ship with caveats** — all five immunized fixes cut markup leakage scores substantially (70 → 30–62) via general strip/collapse rules, and the baseline fail rate is unchanged in kind. Residual risk: two fixes still score 60–62, and the `ssml-break` rule may over-strip legitimate pauses.
 
 ## The other tabs
 
@@ -218,7 +218,7 @@ Six dimensions: the 12 emotion and sound tags, tag mechanics (fade, closing tags
 ![Break Board — baseline comparison](docs/assets/break-board.png)
 
 - **54 PASS / 6 WARN / 7 FAIL** of 67 cases; human spot-checks sit beside automated verdicts (4 confirmed, 1 rejected as a transient latency spike that passed on re-run).
-- **Baseline comparison:** the same suite against public **Bulbul v4 Flash** — 38 / 6 / 23. Flash is faster (p50 476 ms vs 677 ms); the early-access model's tag adherence is 11 / 12 vs 1 / 12.
+- **Baseline comparison:** the same suite against public **Bulbul v4 Flash** — 38 / 3 / 26. Flash is faster (p50 576 ms vs 677 ms); the early-access model's tag adherence is 11 / 12 vs 1 / 12.
 
 ### Showcase — "The Last Train Home"
 
@@ -295,8 +295,8 @@ curl -X POST http://localhost:8787/v1/audio/speech \
 
 ## Latest run
 
-- **Attack Tree:** 44 nodes across 4 generations (8 seeds → 24 → 6 → 6), **30 breaks** (score ≥ 35), max score **70**.
-- **Immunized:** 4 pre-cached before/after pairs — 70 → 20, 70 → 30, 70 → 20, 70 → 20 — all covered by baseline rules (`ssml-break`, `strip-html`, `collapse-spaces`); the healer only adds an auto rule when the baseline does not already fix the input.
+- **Attack Tree:** 54 nodes across 4 generations (9 seeds → 27 → 9 → 9, incl. `trap-sound-alike` and 15 converter-pipeline nodes), **25 breaks** (score ≥ 35), max score **70**.
+- **Immunized:** 5 pre-cached before/after pairs — 70 → 30 (`mut-g1-0`), 70 → 30 (`mut-g1-21`), 70 → 62 (`mut-g2-27`), 70 → 60 (`mut-g2-28`), 70 → 30 (`mut-g2-33`) — all covered by baseline rules (`strip-escaped-quotes`, `ssml-break`, `strip-html`, `markdown-bold`, `markdown-italic-underscore`, `inr-amounts`, `collapse-spaces`); the healer only adds an auto rule when the baseline does not already fix the input.
 - **Auto rules:** `data/shield-auto-rules.json` is empty after this run — every top break was already covered by the baseline shield.
 - **Break Board:** 54 PASS / 6 WARN / 7 FAIL of 67 cases (see `web/public/data/break-board.json`).
 
