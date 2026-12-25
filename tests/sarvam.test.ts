@@ -94,6 +94,15 @@ describe("SarvamClient", () => {
     expect(out.ok).toBe(false);
     expect(out.error).toMatch(/abort/i);
   });
+  it("translate posts to /translate with mayura:v1 and returns translated_text", async () => {
+    const fetchImpl = vi.fn(async () => new Response(JSON.stringify({ translated_text: "नमस्ते" }), { status: 200 }));
+    const c = new SarvamClient({ apiKey: "k", ttsModel: "m", outDir: tmp(), fetchImpl: fetchImpl as unknown as typeof fetch });
+    const out = await c.translate("Hello", "hi-IN");
+    expect(out).toEqual({ ok: true, text: "नमस्ते" });
+    const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("https://api.sarvam.ai/translate");
+    expect(JSON.parse(String(init.body)).model).toBe("mayura:v1");
+  });
   it("stt posts multipart and returns transcript + detected language", async () => {
     const fetchImpl = vi.fn(async () => new Response(JSON.stringify({ transcript: "hello", language_code: "en-IN" }), { status: 200 }));
     const c = new SarvamClient({ apiKey: "k", ttsModel: "m", outDir: tmp(), fetchImpl: fetchImpl as unknown as typeof fetch });

@@ -32,6 +32,13 @@ export interface ShowcasePublic {
   }[];
 }
 
+export interface Triage {
+  severity: number;
+  severityLabel: string;
+  category: string;
+  confidence?: number;
+}
+
 export interface ChaosNodePublic {
   id: string;
   parentId: string | null;
@@ -43,6 +50,37 @@ export interface ChaosNodePublic {
   score: number;
   peaks: number[];
   result: CaseResult;
+  triage?: Triage;
+}
+
+export interface MultilingualItemPublic {
+  language_code: string;
+  language: string;
+  voice: string;
+  translated: string;
+  shielded: string;
+  chunks: string[];
+  audioFile?: string;
+  peaks: number[];
+  transcript?: string;
+  detectedLanguage?: string | null;
+  durationSec?: number;
+  latencyMs: number;
+  ok: boolean;
+  reason?: string;
+}
+
+export interface MultilingualPublic {
+  source: string;
+  items: MultilingualItemPublic[];
+}
+
+export interface BaselinePublic {
+  runId: string;
+  startedAt: string;
+  model: string;
+  summary: RunSummary;
+  cases: { caseId: string; title: string; dimension: string; verdict: string; latencyMs: number; findings: { rule: string; severity: string; message: string }[] }[];
 }
 
 export interface ImmunizedPublic {
@@ -89,6 +127,18 @@ export async function loadChaos(): Promise<ChaosPublic | null> {
   const res = await fetch(`${base}data/chaos.json`);
   if (!res.ok) return null;
   return (await res.json()) as ChaosPublic;
+}
+
+export async function loadMultilingual(): Promise<MultilingualPublic | null> {
+  const res = await fetch(`${base}data/multilingual.json`);
+  if (!res.ok) return null;
+  return (await res.json()) as MultilingualPublic;
+}
+
+export async function loadBaseline(): Promise<BaselinePublic | null> {
+  const res = await fetch(`${base}data/baseline.json`);
+  if (!res.ok) return null;
+  return (await res.json()) as BaselinePublic;
 }
 
 export async function loadShieldRules(): Promise<ShieldRule[]> {

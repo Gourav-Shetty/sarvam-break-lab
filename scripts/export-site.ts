@@ -106,12 +106,12 @@ const chaosPath = join("out", "chaos", "latest.json");
 const immunizedPath = join("out", "chaos", "immunized.json");
 const chaosAudioDir = join(publicAudioDir, "chaos");
 mkdirSync(chaosAudioDir, { recursive: true });
-// Prune stale chaos clips from previous runs so the committed set matches the current run.
-for (const f of readdirSync(chaosAudioDir)) {
-  if (f.endsWith(".mp3")) rmSync(join(chaosAudioDir, f), { force: true });
-}
 
 if (existsSync(chaosPath)) {
+  // Prune stale chaos clips from previous runs so the committed set matches the current run.
+  for (const f of readdirSync(chaosAudioDir)) {
+    if (f.endsWith(".mp3")) rmSync(join(chaosAudioDir, f), { force: true });
+  }
   const run = JSON.parse(readFileSync(chaosPath, "utf8")) as ChaosRun;
   let clips = 0;
   const nodes = run.nodes.map((n) => {
@@ -127,7 +127,7 @@ if (existsSync(chaosPath)) {
       }
     }
     const result = scrubCase({ ...n.result, audioFile });
-    return { id: n.id, parentId: n.parentId, generation: n.generation, text: n.text, language_code: n.language_code, speaker: n.speaker, trap: n.trap, score: n.score, peaks, result };
+    return { id: n.id, parentId: n.parentId, generation: n.generation, text: n.text, language_code: n.language_code, speaker: n.speaker, trap: n.trap, score: n.score, peaks, result, triage: n.triage };
   });
 
   const items: unknown[] = [];
@@ -168,6 +168,59 @@ if (existsSync(chaosPath)) {
   console.log(`exported ChaosVoice: ${nodes.length} nodes, ${clips} clips, ${items.length} immunized`);
 } else {
   console.log("no out/chaos/latest.json — skipping chaos export");
+}
+
+// ---- Multilingual expansion (Mayura -> shield -> TTS -> Saaras, 10 Indian languages) ----
+const mlPath = join("out", "multilingual", "latest.json");
+if (existsSync(mlPath)) {
+  const ml = JSON.parse(readFileSync(mlPath, "utf8")) as {
+    source: string;
+    items: { language_code: string; language: string; voice: string; translated: string; shielded: string; chunks: string[]; audioFile?: string; transcript?: string; detectedLanguage?: string | null; durationSec?: number; latencyMs: number; ok: boolean; reason?: string }[];
+  };
+  const mlAudioDir = join(publicAudioDir, "multilingual");
+  mkdirSync(mlAudioDir, { recursive: true });
+  const items = ml.items.map((it) => {
+    let audioFile: string | undefined;
+    let peaks: number[] = [];
+    if (it.audioFile) {
+      const src = join("out", it.audioFile);
+      if (existsSync(src)) {
+        const dest = join(mlAudioDir, `${it.language_code}.mp3`);
+        if (toMp3(src, dest)) {
+          audioFile = `audio/multilingual/${it.language_code}.mp3`;
+          peaks = peaksOf(src);
+        }
+      }
+    }
+    return { ...it, audioFile, peaks };
+  });
+  const mlOut = { source: ml.source, items };
+  assertPublicSafe(mlOut, secrets);
+  writeFileSync(join(publicDataDir, "multilingual.json"), JSON.stringify(mlOut, null, 2));
+  console.log(`exported multilingual: ${items.filter((i) => i.ok).length}/${items.length} languages ok`);
+}
+
+// ---- Baseline comparison (public Bulbul v4 Flash) ----
+const baselinePath = join("out", "baseline", "run.json");
+if (existsSync(baselinePath)) {
+  const b = JSON.parse(readFileSync(baselinePath, "utf8")) as RunResult;
+  const baselineOut = {
+    runId: b.runId,
+    startedAt: b.startedAt,
+    model: "Bulbul v4 Flash (public)",
+    summary: b.summary,
+    cases: b.cases.map((c) => ({
+      caseId: c.caseId,
+      title: c.title,
+      dimension: c.dimension,
+      verdict: c.verdict,
+      latencyMs: c.latencyMs,
+      findings: c.findings.map((f) => ({ rule: f.rule, severity: f.severity, message: redactRequestIds(f.message) })),
+    })),
+  };
+  assertPublicSafe(baselineOut, secrets);
+  writeFileSync(join(publicDataDir, "baseline.json"), JSON.stringify(baselineOut, null, 2));
+  console.log(`exported baseline: ${b.summary.pass} PASS / ${b.summary.warn} WARN / ${b.summary.fail} FAIL`);
 }
 
 // ---- Shield rules (baseline + auto) ----

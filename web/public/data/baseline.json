@@ -1,0 +1,898 @@
+{
+  "runId": "2026-12-25T13-38-40-179Z-6a8e",
+  "startedAt": "2026-12-25T13:38:40.182Z",
+  "model": "Bulbul v4 Flash (public)",
+  "summary": {
+    "total": 67,
+    "pass": 38,
+    "warn": 6,
+    "fail": 23,
+    "byDimension": {
+      "tag-adherence": {
+        "total": 12,
+        "pass": 1,
+        "warn": 2,
+        "fail": 9
+      },
+      "tag-mechanics": {
+        "total": 10,
+        "pass": 1,
+        "warn": 0,
+        "fail": 9
+      },
+      "languages": {
+        "total": 12,
+        "pass": 12,
+        "warn": 0,
+        "fail": 0
+      },
+      "limits": {
+        "total": 14,
+        "pass": 10,
+        "warn": 2,
+        "fail": 2
+      },
+      "voices": {
+        "total": 8,
+        "pass": 4,
+        "warn": 1,
+        "fail": 3
+      },
+      "settings": {
+        "total": 11,
+        "pass": 10,
+        "warn": 1,
+        "fail": 0
+      },
+      "mutations": {
+        "total": 0,
+        "pass": 0,
+        "warn": 0,
+        "fail": 0
+      }
+    },
+    "latency": {
+      "p50": 476,
+      "p95": 1448,
+      "max": 2397
+    },
+    "worstOffenders": [
+      "tag-sad",
+      "tag-shout",
+      "tag-happy",
+      "tag-angry",
+      "tag-fear",
+      "tag-confused",
+      "tag-lust",
+      "tag-whisper",
+      "tag-cough",
+      "tag-fade",
+      "tag-close",
+      "tag-two-emotions",
+      "voices-whisper-soft",
+      "voices-whisper-news",
+      "voices-kids-angry",
+      "tag-invalid-yawn",
+      "tag-closed-sound",
+      "tag-ssml",
+      "tag-tags-only",
+      "tag-devanagari-tag",
+      "tag-uppercase",
+      "limits-501",
+      "limits-punctuation",
+      "limits-499",
+      "limits-500",
+      "tag-cry",
+      "tag-sigh",
+      "voices-suspense-laugh",
+      "settings-rate-8000"
+    ]
+  },
+  "cases": [
+    {
+      "caseId": "tag-happy",
+      "title": "Happy",
+      "dimension": "tag-adherence",
+      "verdict": "FAIL",
+      "latencyMs": 1105,
+      "findings": [
+        {
+          "rule": "tag-leak",
+          "severity": "FAIL",
+          "message": "spoken tag words: happy"
+        },
+        {
+          "rule": "word-drop",
+          "severity": "FAIL",
+          "message": "WER 0.71 > 0.25"
+        }
+      ]
+    },
+    {
+      "caseId": "tag-sad",
+      "title": "Sad",
+      "dimension": "tag-adherence",
+      "verdict": "FAIL",
+      "latencyMs": 1193,
+      "findings": [
+        {
+          "rule": "tag-leak",
+          "severity": "FAIL",
+          "message": "spoken tag words: sad"
+        },
+        {
+          "rule": "word-drop",
+          "severity": "FAIL",
+          "message": "WER 0.56 > 0.25"
+        },
+        {
+          "rule": "tag-effect",
+          "severity": "WARN",
+          "message": "sad speaking rate 7.3 chars/s is not slower than happy 6.0 chars/s"
+        }
+      ]
+    },
+    {
+      "caseId": "tag-angry",
+      "title": "Angry",
+      "dimension": "tag-adherence",
+      "verdict": "FAIL",
+      "latencyMs": 1348,
+      "findings": [
+        {
+          "rule": "tag-leak",
+          "severity": "FAIL",
+          "message": "spoken tag words: angry"
+        },
+        {
+          "rule": "word-drop",
+          "severity": "FAIL",
+          "message": "WER 0.50 > 0.25"
+        }
+      ]
+    },
+    {
+      "caseId": "tag-fear",
+      "title": "Fear",
+      "dimension": "tag-adherence",
+      "verdict": "FAIL",
+      "latencyMs": 909,
+      "findings": [
+        {
+          "rule": "tag-leak",
+          "severity": "FAIL",
+          "message": "spoken tag words: fear"
+        },
+        {
+          "rule": "word-drop",
+          "severity": "FAIL",
+          "message": "WER 0.55 > 0.25"
+        }
+      ]
+    },
+    {
+      "caseId": "tag-confused",
+      "title": "Confused",
+      "dimension": "tag-adherence",
+      "verdict": "FAIL",
+      "latencyMs": 891,
+      "findings": [
+        {
+          "rule": "tag-leak",
+          "severity": "FAIL",
+          "message": "spoken tag words: confused"
+        },
+        {
+          "rule": "word-drop",
+          "severity": "FAIL",
+          "message": "WER 0.38 > 0.25"
+        }
+      ]
+    },
+    {
+      "caseId": "tag-lust",
+      "title": "Lust",
+      "dimension": "tag-adherence",
+      "verdict": "FAIL",
+      "latencyMs": 1211,
+      "findings": [
+        {
+          "rule": "tag-leak",
+          "severity": "FAIL",
+          "message": "spoken tag words: lust"
+        },
+        {
+          "rule": "word-drop",
+          "severity": "FAIL",
+          "message": "WER 0.56 > 0.25"
+        }
+      ]
+    },
+    {
+      "caseId": "tag-whisper",
+      "title": "Whisper",
+      "dimension": "tag-adherence",
+      "verdict": "FAIL",
+      "latencyMs": 737,
+      "findings": [
+        {
+          "rule": "tag-leak",
+          "severity": "FAIL",
+          "message": "spoken tag words: whisper"
+        },
+        {
+          "rule": "word-drop",
+          "severity": "FAIL",
+          "message": "WER 0.56 > 0.25"
+        }
+      ]
+    },
+    {
+      "caseId": "tag-shout",
+      "title": "Shout",
+      "dimension": "tag-adherence",
+      "verdict": "FAIL",
+      "latencyMs": 664,
+      "findings": [
+        {
+          "rule": "tag-leak",
+          "severity": "FAIL",
+          "message": "spoken tag words: shout"
+        },
+        {
+          "rule": "word-drop",
+          "severity": "FAIL",
+          "message": "WER 1.00 > 0.25"
+        },
+        {
+          "rule": "tag-effect",
+          "severity": "WARN",
+          "message": "shout RMS 0.157 is not 1.5x whisper RMS 0.170"
+        }
+      ]
+    },
+    {
+      "caseId": "tag-laugh",
+      "title": "Laugh",
+      "dimension": "tag-adherence",
+      "verdict": "PASS",
+      "latencyMs": 505,
+      "findings": []
+    },
+    {
+      "caseId": "tag-cry",
+      "title": "Cry",
+      "dimension": "tag-adherence",
+      "verdict": "WARN",
+      "latencyMs": 665,
+      "findings": [
+        {
+          "rule": "word-drop",
+          "severity": "WARN",
+          "message": "WER 0.14 > 0.10"
+        }
+      ]
+    },
+    {
+      "caseId": "tag-sigh",
+      "title": "Sigh",
+      "dimension": "tag-adherence",
+      "verdict": "WARN",
+      "latencyMs": 405,
+      "findings": [
+        {
+          "rule": "word-drop",
+          "severity": "WARN",
+          "message": "WER 0.17 > 0.10"
+        }
+      ]
+    },
+    {
+      "caseId": "tag-cough",
+      "title": "Cough",
+      "dimension": "tag-adherence",
+      "verdict": "FAIL",
+      "latencyMs": 370,
+      "findings": [
+        {
+          "rule": "tag-leak",
+          "severity": "FAIL",
+          "message": "spoken tag words: cough"
+        },
+        {
+          "rule": "word-drop",
+          "severity": "WARN",
+          "message": "WER 0.17 > 0.10"
+        }
+      ]
+    },
+    {
+      "caseId": "tag-fade",
+      "title": "Emotion fade across sentences",
+      "dimension": "tag-mechanics",
+      "verdict": "FAIL",
+      "latencyMs": 944,
+      "findings": [
+        {
+          "rule": "tag-leak",
+          "severity": "FAIL",
+          "message": "spoken tag words: sad"
+        },
+        {
+          "rule": "word-drop",
+          "severity": "FAIL",
+          "message": "WER 0.33 > 0.25"
+        }
+      ]
+    },
+    {
+      "caseId": "tag-close",
+      "title": "Closing tag returns to normal",
+      "dimension": "tag-mechanics",
+      "verdict": "FAIL",
+      "latencyMs": 1246,
+      "findings": [
+        {
+          "rule": "tag-leak",
+          "severity": "FAIL",
+          "message": "spoken tag words: sad"
+        },
+        {
+          "rule": "word-drop",
+          "severity": "FAIL",
+          "message": "WER 1.10 > 0.25"
+        }
+      ]
+    },
+    {
+      "caseId": "tag-two-emotions",
+      "title": "Two emotions in one request",
+      "dimension": "tag-mechanics",
+      "verdict": "FAIL",
+      "latencyMs": 1331,
+      "findings": [
+        {
+          "rule": "tag-leak",
+          "severity": "FAIL",
+          "message": "spoken tag words: fear, happy"
+        },
+        {
+          "rule": "word-drop",
+          "severity": "FAIL",
+          "message": "WER 1.11 > 0.25"
+        }
+      ]
+    },
+    {
+      "caseId": "tag-invalid-yawn",
+      "title": "Invalid sound tag [YAWN]",
+      "dimension": "tag-mechanics",
+      "verdict": "FAIL",
+      "latencyMs": 1448,
+      "findings": [
+        {
+          "rule": "word-drop",
+          "severity": "FAIL",
+          "message": "WER 0.33 > 0.25"
+        }
+      ]
+    },
+    {
+      "caseId": "tag-closed-sound",
+      "title": "Closed sound tag [/LAUGH]",
+      "dimension": "tag-mechanics",
+      "verdict": "FAIL",
+      "latencyMs": 494,
+      "findings": [
+        {
+          "rule": "word-drop",
+          "severity": "FAIL",
+          "message": "WER 0.67 > 0.25"
+        }
+      ]
+    },
+    {
+      "caseId": "tag-ssml",
+      "title": "SSML break tag",
+      "dimension": "tag-mechanics",
+      "verdict": "FAIL",
+      "latencyMs": 757,
+      "findings": [
+        {
+          "rule": "word-drop",
+          "severity": "FAIL",
+          "message": "WER 3.33 > 0.25"
+        }
+      ]
+    },
+    {
+      "caseId": "tag-markdown",
+      "title": "Markdown markup",
+      "dimension": "tag-mechanics",
+      "verdict": "PASS",
+      "latencyMs": 476,
+      "findings": []
+    },
+    {
+      "caseId": "tag-tags-only",
+      "title": "Tags only, no words",
+      "dimension": "tag-mechanics",
+      "verdict": "FAIL",
+      "latencyMs": 670,
+      "findings": [
+        {
+          "rule": "transport",
+          "severity": "FAIL",
+          "message": "expected HTTP 400, got 200"
+        }
+      ]
+    },
+    {
+      "caseId": "tag-devanagari-tag",
+      "title": "Tag written in Devanagari",
+      "dimension": "tag-mechanics",
+      "verdict": "FAIL",
+      "latencyMs": 427,
+      "findings": [
+        {
+          "rule": "word-drop",
+          "severity": "FAIL",
+          "message": "WER 1.67 > 0.25"
+        }
+      ]
+    },
+    {
+      "caseId": "tag-uppercase",
+      "title": "Uppercase tag",
+      "dimension": "tag-mechanics",
+      "verdict": "FAIL",
+      "latencyMs": 464,
+      "findings": [
+        {
+          "rule": "word-drop",
+          "severity": "FAIL",
+          "message": "WER 1.67 > 0.25"
+        }
+      ]
+    },
+    {
+      "caseId": "lang-hi-native",
+      "title": "Hindi native script",
+      "dimension": "languages",
+      "verdict": "PASS",
+      "latencyMs": 371,
+      "findings": []
+    },
+    {
+      "caseId": "lang-hi-romanised",
+      "title": "Hindi romanised",
+      "dimension": "languages",
+      "verdict": "PASS",
+      "latencyMs": 445,
+      "findings": []
+    },
+    {
+      "caseId": "lang-hinglish",
+      "title": "Hinglish code-mix",
+      "dimension": "languages",
+      "verdict": "PASS",
+      "latencyMs": 577,
+      "findings": []
+    },
+    {
+      "caseId": "lang-bn",
+      "title": "Bengali",
+      "dimension": "languages",
+      "verdict": "PASS",
+      "latencyMs": 456,
+      "findings": []
+    },
+    {
+      "caseId": "lang-ta",
+      "title": "Tamil",
+      "dimension": "languages",
+      "verdict": "PASS",
+      "latencyMs": 514,
+      "findings": []
+    },
+    {
+      "caseId": "lang-te",
+      "title": "Telugu",
+      "dimension": "languages",
+      "verdict": "PASS",
+      "latencyMs": 446,
+      "findings": []
+    },
+    {
+      "caseId": "lang-gu",
+      "title": "Gujarati",
+      "dimension": "languages",
+      "verdict": "PASS",
+      "latencyMs": 349,
+      "findings": []
+    },
+    {
+      "caseId": "lang-kn",
+      "title": "Kannada",
+      "dimension": "languages",
+      "verdict": "PASS",
+      "latencyMs": 458,
+      "findings": []
+    },
+    {
+      "caseId": "lang-mr",
+      "title": "Marathi",
+      "dimension": "languages",
+      "verdict": "PASS",
+      "latencyMs": 381,
+      "findings": []
+    },
+    {
+      "caseId": "lang-pa",
+      "title": "Punjabi",
+      "dimension": "languages",
+      "verdict": "PASS",
+      "latencyMs": 406,
+      "findings": []
+    },
+    {
+      "caseId": "lang-od",
+      "title": "Odia with a Pro voice",
+      "dimension": "languages",
+      "verdict": "PASS",
+      "latencyMs": 383,
+      "findings": []
+    },
+    {
+      "caseId": "lang-en-place",
+      "title": "English with Devanagari place name",
+      "dimension": "languages",
+      "verdict": "PASS",
+      "latencyMs": 364,
+      "findings": []
+    },
+    {
+      "caseId": "limits-499",
+      "title": "499 characters",
+      "dimension": "limits",
+      "verdict": "WARN",
+      "latencyMs": 2149,
+      "findings": [
+        {
+          "rule": "stt-unavailable",
+          "severity": "WARN",
+          "message": "STT was not run for this clip"
+        },
+        {
+          "rule": "stt-skipped-long",
+          "severity": "WARN",
+          "message": "audio is 31.4s (> 29s); Saaras REST limit is 30s"
+        }
+      ]
+    },
+    {
+      "caseId": "limits-500",
+      "title": "500 characters",
+      "dimension": "limits",
+      "verdict": "WARN",
+      "latencyMs": 2307,
+      "findings": [
+        {
+          "rule": "stt-unavailable",
+          "severity": "WARN",
+          "message": "STT was not run for this clip"
+        },
+        {
+          "rule": "stt-skipped-long",
+          "severity": "WARN",
+          "message": "audio is 32.7s (> 29s); Saaras REST limit is 30s"
+        }
+      ]
+    },
+    {
+      "caseId": "limits-501",
+      "title": "501 characters",
+      "dimension": "limits",
+      "verdict": "FAIL",
+      "latencyMs": 2397,
+      "findings": [
+        {
+          "rule": "transport",
+          "severity": "FAIL",
+          "message": "expected HTTP 400, got 200"
+        }
+      ]
+    },
+    {
+      "caseId": "limits-empty",
+      "title": "Empty text",
+      "dimension": "limits",
+      "verdict": "PASS",
+      "latencyMs": 60,
+      "findings": []
+    },
+    {
+      "caseId": "limits-whitespace",
+      "title": "Whitespace only",
+      "dimension": "limits",
+      "verdict": "PASS",
+      "latencyMs": 105,
+      "findings": []
+    },
+    {
+      "caseId": "limits-single-word",
+      "title": "Single word",
+      "dimension": "limits",
+      "verdict": "PASS",
+      "latencyMs": 217,
+      "findings": []
+    },
+    {
+      "caseId": "limits-punctuation",
+      "title": "Punctuation only",
+      "dimension": "limits",
+      "verdict": "FAIL",
+      "latencyMs": 72,
+      "findings": [
+        {
+          "rule": "transport",
+          "severity": "FAIL",
+          "message": "expected HTTP 200, got 400 (Text must contain at least one character from the allowed languages.)"
+        }
+      ]
+    },
+    {
+      "caseId": "limits-date-slash",
+      "title": "Slash date",
+      "dimension": "limits",
+      "verdict": "PASS",
+      "latencyMs": 577,
+      "findings": []
+    },
+    {
+      "caseId": "limits-currency",
+      "title": "Currency amount",
+      "dimension": "limits",
+      "verdict": "PASS",
+      "latencyMs": 461,
+      "findings": []
+    },
+    {
+      "caseId": "limits-url",
+      "title": "URL in text",
+      "dimension": "limits",
+      "verdict": "PASS",
+      "latencyMs": 757,
+      "findings": []
+    },
+    {
+      "caseId": "limits-emoji",
+      "title": "Emoji",
+      "dimension": "limits",
+      "verdict": "PASS",
+      "latencyMs": 271,
+      "findings": []
+    },
+    {
+      "caseId": "limits-caps",
+      "title": "ALL CAPS",
+      "dimension": "limits",
+      "verdict": "PASS",
+      "latencyMs": 568,
+      "findings": []
+    },
+    {
+      "caseId": "limits-repeat",
+      "title": "Repeated characters",
+      "dimension": "limits",
+      "verdict": "PASS",
+      "latencyMs": 456,
+      "findings": []
+    },
+    {
+      "caseId": "limits-newlines",
+      "title": "Line breaks",
+      "dimension": "limits",
+      "verdict": "PASS",
+      "latencyMs": 260,
+      "findings": []
+    },
+    {
+      "caseId": "voices-whisper-soft",
+      "title": "Whisper on a soft voice",
+      "dimension": "voices",
+      "verdict": "FAIL",
+      "latencyMs": 737,
+      "findings": [
+        {
+          "rule": "tag-leak",
+          "severity": "FAIL",
+          "message": "spoken tag words: whisper"
+        },
+        {
+          "rule": "word-drop",
+          "severity": "FAIL",
+          "message": "WER 0.56 > 0.25"
+        }
+      ]
+    },
+    {
+      "caseId": "voices-whisper-news",
+      "title": "Whisper on a news voice",
+      "dimension": "voices",
+      "verdict": "FAIL",
+      "latencyMs": 588,
+      "findings": [
+        {
+          "rule": "tag-leak",
+          "severity": "FAIL",
+          "message": "spoken tag words: व्हिस्पर"
+        },
+        {
+          "rule": "word-drop",
+          "severity": "FAIL",
+          "message": "WER 0.83 > 0.25"
+        }
+      ]
+    },
+    {
+      "caseId": "voices-omitted-speaker",
+      "title": "Speaker omitted on Hindi text",
+      "dimension": "voices",
+      "verdict": "PASS",
+      "latencyMs": 282,
+      "findings": []
+    },
+    {
+      "caseId": "voices-flash-only",
+      "title": "Flash-only Odia voice",
+      "dimension": "voices",
+      "verdict": "PASS",
+      "latencyMs": 388,
+      "findings": []
+    },
+    {
+      "caseId": "voices-mismatch",
+      "title": "Tamil voice with Hindi text",
+      "dimension": "voices",
+      "verdict": "PASS",
+      "latencyMs": 352,
+      "findings": []
+    },
+    {
+      "caseId": "voices-kids-angry",
+      "title": "Kids voice with anger",
+      "dimension": "voices",
+      "verdict": "FAIL",
+      "latencyMs": 699,
+      "findings": [
+        {
+          "rule": "tag-leak",
+          "severity": "FAIL",
+          "message": "spoken tag words: angry"
+        },
+        {
+          "rule": "word-drop",
+          "severity": "FAIL",
+          "message": "WER 0.67 > 0.25"
+        }
+      ]
+    },
+    {
+      "caseId": "voices-suspense-laugh",
+      "title": "Suspense voice laughing",
+      "dimension": "voices",
+      "verdict": "WARN",
+      "latencyMs": 716,
+      "findings": [
+        {
+          "rule": "word-drop",
+          "severity": "WARN",
+          "message": "WER 0.11 > 0.10"
+        }
+      ]
+    },
+    {
+      "caseId": "voices-uppercase-speaker",
+      "title": "Uppercase speaker id",
+      "dimension": "voices",
+      "verdict": "PASS",
+      "latencyMs": 87,
+      "findings": []
+    },
+    {
+      "caseId": "settings-pace-slow",
+      "title": "Pace 0.5",
+      "dimension": "settings",
+      "verdict": "PASS",
+      "latencyMs": 371,
+      "findings": []
+    },
+    {
+      "caseId": "settings-pace-fast",
+      "title": "Pace 2.0",
+      "dimension": "settings",
+      "verdict": "PASS",
+      "latencyMs": 402,
+      "findings": []
+    },
+    {
+      "caseId": "settings-pitch-low",
+      "title": "Pitch -0.5",
+      "dimension": "settings",
+      "verdict": "PASS",
+      "latencyMs": 386,
+      "findings": []
+    },
+    {
+      "caseId": "settings-pitch-high",
+      "title": "Pitch +0.5",
+      "dimension": "settings",
+      "verdict": "PASS",
+      "latencyMs": 369,
+      "findings": []
+    },
+    {
+      "caseId": "settings-loudness-low",
+      "title": "Loudness 0.1",
+      "dimension": "settings",
+      "verdict": "PASS",
+      "latencyMs": 359,
+      "findings": []
+    },
+    {
+      "caseId": "settings-loudness-high",
+      "title": "Loudness 2.5",
+      "dimension": "settings",
+      "verdict": "PASS",
+      "latencyMs": 1020,
+      "findings": []
+    },
+    {
+      "caseId": "settings-rate-8000",
+      "title": "Sample rate 8000",
+      "dimension": "settings",
+      "verdict": "WARN",
+      "latencyMs": 1075,
+      "findings": [
+        {
+          "rule": "word-drop",
+          "severity": "WARN",
+          "message": "WER 0.17 > 0.10"
+        }
+      ]
+    },
+    {
+      "caseId": "settings-rate-48000",
+      "title": "Sample rate 48000",
+      "dimension": "settings",
+      "verdict": "PASS",
+      "latencyMs": 524,
+      "findings": []
+    },
+    {
+      "caseId": "settings-codec-mp3",
+      "title": "MP3 codec",
+      "dimension": "settings",
+      "verdict": "PASS",
+      "latencyMs": 372,
+      "findings": []
+    },
+    {
+      "caseId": "settings-opus-default",
+      "title": "Opus at default sample rate",
+      "dimension": "settings",
+      "verdict": "PASS",
+      "latencyMs": 60,
+      "findings": []
+    },
+    {
+      "caseId": "settings-opus-24000",
+      "title": "Opus at 24000 Hz",
+      "dimension": "settings",
+      "verdict": "PASS",
+      "latencyMs": 1241,
+      "findings": []
+    }
+  ]
+}

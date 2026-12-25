@@ -59,6 +59,18 @@ jobs:
           TTS_MODEL: ${{ secrets.TTS_MODEL }}
           PREVIEW_HOST: ${{ secrets.PREVIEW_HOST }}
           IMMUNIZE_TOP: ${{ inputs.immunizeTop }}
+      - name: Multilingual expansion (Mayura, 10 Indian languages)
+        run: npm run multilingual
+        env:
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+          TTS_MODEL: ${{ secrets.TTS_MODEL }}
+          PREVIEW_HOST: ${{ secrets.PREVIEW_HOST }}
+      - name: Baseline comparison (public Bulbul v4 Flash)
+        run: npm run baseline
+        env:
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+          TTS_MODEL: ${{ secrets.TTS_MODEL }}
+          PREVIEW_HOST: ${{ secrets.PREVIEW_HOST }}
       - name: Export static data and clips
         run: npm run export:site
         env:

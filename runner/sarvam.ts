@@ -198,6 +198,33 @@ export class SarvamClient {
     }
   }
 
+  async translate(
+    input: string,
+    targetLanguageCode: string,
+    sourceLanguageCode = "en-IN",
+  ): Promise<{ ok: boolean; text?: string; error?: string }> {
+    try {
+      const res = await this.fetchImpl(`${API_BASE}/translate`, {
+        method: "POST",
+        headers: { "api-subscription-key": this.apiKey, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          input,
+          source_language_code: sourceLanguageCode,
+          target_language_code: targetLanguageCode,
+          model: "mayura:v1",
+        }),
+      });
+      const json = (await res.json().catch(() => ({}))) as { translated_text?: string; error?: { message?: string } };
+      const out = res.ok
+        ? { ok: true, text: json.translated_text ?? "" }
+        : { ok: false, error: json.error?.message ?? `HTTP ${res.status}` };
+      this.log({ kind: "translate", status: res.status, ok: out.ok, target: targetLanguageCode });
+      return out;
+    } catch (e: unknown) {
+      return { ok: false, error: e instanceof Error ? e.message : String(e) };
+    }
+  }
+
   async chat(messages: { role: "system" | "user" | "assistant"; content: string }[]): Promise<string> {
     const res = await this.fetchImpl(`${API_BASE}/v2/chat/completions`, {
       method: "POST",

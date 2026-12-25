@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import type { BoardData } from "../lib/data";
-import { audioUrl, loadBoard } from "../lib/data";
+import type { BaselinePublic, BoardData } from "../lib/data";
+import { audioUrl, loadBaseline, loadBoard } from "../lib/data";
 import { formatDate, formatMs, formatPct, verdictClass } from "../lib/format";
 import type { CaseResult, Dimension } from "../../../runner/types";
 
@@ -53,6 +53,7 @@ function CaseCard({ c }: { c: CaseResult }) {
 
 export function Board() {
   const [data, setData] = useState<BoardData | null>(null);
+  const [baseline, setBaseline] = useState<BaselinePublic | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [dim, setDim] = useState<string>("all");
   const [verdict, setVerdict] = useState<string>("all");
@@ -61,6 +62,7 @@ export function Board() {
     loadBoard()
       .then(setData)
       .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
+    loadBaseline().then(setBaseline).catch(() => setBaseline(null));
   }, []);
 
   const filtered = useMemo(() => {
@@ -146,6 +148,46 @@ export function Board() {
         <div><span className="label">max</span><strong>{formatMs(s.latency.max)}</strong></div>
         <div className="latency-note">Latency is the TTS call only; cached clips keep their original timing.</div>
       </section>
+
+      {baseline && (
+        <section className="section">
+          <h2>Baseline comparison <span className="count">Sarvam's latest TTS model vs {baseline.model}</span></h2>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Metric</th><th>Sarvam's latest TTS model</th><th>{baseline.model}</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Pass / Warn / Fail</td>
+                  <td>{s.pass} / {s.warn} / {s.fail}</td>
+                  <td>{baseline.summary.pass} / {baseline.summary.warn} / {baseline.summary.fail}</td>
+                </tr>
+                <tr>
+                  <td>Latency p50 / p95 / max</td>
+                  <td>{formatMs(s.latency.p50)} / {formatMs(s.latency.p95)} / {formatMs(s.latency.max)}</td>
+                  <td>{formatMs(baseline.summary.latency.p50)} / {formatMs(baseline.summary.latency.p95)} / {formatMs(baseline.summary.latency.max)}</td>
+                </tr>
+                {DIMENSIONS.map((d) => {
+                  const a = s.byDimension[d] ?? { total: 0, pass: 0 };
+                  const b = baseline.summary.byDimension[d] ?? { total: 0, pass: 0 };
+                  return (
+                    <tr key={d}>
+                      <td>{DIM_LABEL[d]}</td>
+                      <td>{a.pass}/{a.total} pass</td>
+                      <td>{b.pass}/{b.total} pass</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p className="muted">
+            Same 67-case suite, same voices, same judge. The early-access model's tag handling is dramatically better; the
+            public Flash baseline is faster.
+          </p>
+        </section>
+      )}
 
       <section className="filters" aria-label="Filters">
         <label>

@@ -59,6 +59,25 @@ export const SEEDS: Case[] = [
   TAG_OVERCROWD,
 ];
 
+export interface Triage {
+  severity: number;
+  severityLabel: string;
+  category: string;
+  confidence?: number;
+}
+
+export const SEVERITY_LABELS = ["trivial", "minor", "moderate", "major", "critical"];
+
+export const TRIAGE_CATEGORIES: Record<string, string> = {
+  markup: "Unsupported markup (SSML, HTML, Markdown, URLs, emoji) read aloud",
+  tag_abuse: "Invalid, closed, non-English or overcrowded/nested tags",
+  code_switch: "Code-switching, currency or numerals",
+  homograph: "Homographs or context starvation",
+  phonetic: "Phonetic collisions or mispronunciations",
+  length: "Length limits or latency",
+  other: "Anything else",
+};
+
 export interface ChaosNode {
   id: string;
   parentId: string | null;
@@ -69,6 +88,33 @@ export interface ChaosNode {
   trap: string;
   score: number;
   result: CaseResult;
+  triage?: Triage;
+}
+
+/** Prism (44ms decisions) classifies a break's severity and trap category. */
+export async function triageNode(
+  client: Pick<SarvamClient, "prism">,
+  node: { text: string; result: CaseResult },
+): Promise<Triage | null> {
+  if (typeof client.prism !== "function") return null;
+  try {
+    const state = `TTS input: ${node.text}\nTranscript: ${node.result.transcript ?? "(none)"}\nFindings: ${node.result.findings.map((f) => f.rule).join(", ") || "none"}\nVerdict: ${node.result.verdict}`;
+    const answers = await client.prism(state, {
+      severity: { type: "score", instructions: "How severe is this TTS failure for a production batch?", criteria: SEVERITY_LABELS },
+      category: { type: "choice", instructions: "Which trap category best describes this failure?", criteria: TRIAGE_CATEGORIES },
+    });
+    const sev = answers.severity as { score?: number; confidence?: number } | undefined;
+    const cat = answers.category as { choice?: string; confidence?: number } | undefined;
+    if (!sev || typeof sev.score !== "number" || !cat || typeof cat.choice !== "string") return null;
+    return {
+      severity: sev.score,
+      severityLabel: SEVERITY_LABELS[sev.score] ?? String(sev.score),
+      category: cat.choice,
+      confidence: cat.confidence,
+    };
+  } catch {
+    return null;
+  }
 }
 
 export interface ChaosRun {
@@ -454,7 +500,7 @@ export async function healFailure(
 }
 
 /** Runs the 3-generation evolutionary loop and writes out/chaos/latest.json. */
-export async function runChaos(client: Pick<SarvamClient, "tts" | "stt" | "chat">, opts: ChaosOptions = {}): Promise<ChaosRun> {
+export async function runChaos(client: Pick<SarvamClient, "tts" | "stt" | "chat" | "prism">, opts: ChaosOptions = {}): Promise<ChaosRun> {
   const outDir = opts.outDir ?? "out";
   const workDir = join(outDir, "chaos");
   const seeds = opts.seeds ?? SEEDS;
@@ -531,6 +577,12 @@ export async function runChaos(client: Pick<SarvamClient, "tts" | "stt" | "chat"
     nodes.push(...newNodes);
     frontier = newNodes;
     if (newNodes.length === 0) break;
+  }
+
+  // Prism triage: severity + trap category for every node (44ms decisions, cheap).
+  for (const node of nodes) {
+    const t = await triageNode(client, node);
+    if (t) node.triage = t;
   }
 
   const byGeneration = [...new Set(nodes.map((n) => n.generation))].sort((a, b) => a - b).map((generation) => {

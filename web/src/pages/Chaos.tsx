@@ -1,12 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
-import type { ChaosPublic, ImmunizedPublic } from "../lib/data";
-import { audioUrl, loadChaos, loadShieldRules } from "../lib/data";
+import type { ChaosPublic, ImmunizedPublic, MultilingualPublic } from "../lib/data";
+import { audioUrl, loadChaos, loadMultilingual, loadShieldRules } from "../lib/data";
 import { runShield } from "../lib/shield-client";
 import type { ShieldRule } from "../../../runner/shield-core";
 import { Waveform } from "../components/Waveform";
 import { formatMs, verdictClass } from "../lib/format";
 
 const DEFAULT_SHIELD_TEXT = '<break time="1s"/>**Listen** to ₹1,50,000 on SQL.';
+
+const SHIELD_EXAMPLES = [
+  { label: "SSML + Markdown + INR + SQL", text: '<break time="1s"/>**Listen** to ₹1,50,000 on SQL.' },
+  { label: "Closed sound tag", text: "[/LAUGH] That was close." },
+  { label: "Devanagari tag", text: "<खुश>आप आ गए!" },
+  { label: "Long text → chunks", text: "The last train leaves the station at midnight and the platform is quiet. ".repeat(8).trim() },
+];
 
 function scoreTone(score: number): "bad" | "mid" | "good" {
   return score >= 35 ? "bad" : score >= 15 ? "mid" : "good";
@@ -32,6 +39,7 @@ function WaveBadges({ result }: { result: ChaosPublic["nodes"][number]["result"]
 
 export function Chaos() {
   const [chaos, setChaos] = useState<ChaosPublic | null | undefined>(undefined);
+  const [multilingual, setMultilingual] = useState<MultilingualPublic | null>(null);
   const [rules, setRules] = useState<ShieldRule[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [shieldText, setShieldText] = useState(DEFAULT_SHIELD_TEXT);
@@ -41,6 +49,7 @@ export function Chaos() {
 
   useEffect(() => {
     loadChaos().then(setChaos).catch(() => setChaos(null));
+    loadMultilingual().then(setMultilingual).catch(() => setMultilingual(null));
     loadShieldRules().then(setRules).catch(() => setRules([]));
   }, []);
 
@@ -113,6 +122,25 @@ export function Chaos() {
         <div className="stat"><span className="stat-num">{generations.length}</span><span className="stat-label">generations</span></div>
       </section>
 
+      <section className="why-grid">
+        <div className="why-card">
+          <h3>Why it matters</h3>
+          <p>
+            Recorded audio ships in batches — audiobooks, IVR prompts, e-learning modules. One clip that reads markup
+            aloud, drops a word or stalls can ruin a batch of five hundred. ChaosVoice finds those breaks offline and
+            compiles a deterministic fix that runs before synthesis.
+          </p>
+        </div>
+        <div className="why-card">
+          <h3>How to use it in 3 steps</h3>
+          <ol>
+            <li><strong>Pick a red node</strong> in the Attack Tree — that's a break the fuzzer found.</li>
+            <li><strong>Hear the break</strong> — the unshielded clip, transcript and findings.</li>
+            <li><strong>See the shield heal it</strong> — before/after waveforms, the rules applied, and the score drop.</li>
+          </ol>
+        </div>
+      </section>
+
       <section className="section">
         <h2>Attack Tree <span className="count">click a node to inspect</span></h2>
         <div className="tree">
@@ -157,6 +185,15 @@ export function Chaos() {
               <span className="case-title">{selected.trap}</span>
               <span className="case-meta">score {selected.score} · {formatMs(selected.result.latencyMs)} · {selected.speaker}</span>
             </div>
+            {selected.triage && (
+              <div className="triage-row">
+                <span className="badge">Prism triage</span>
+                <span className={`chip ${selected.triage.severity >= 3 ? "red" : selected.triage.severity >= 2 ? "amber" : "green"}`}>
+                  {selected.triage.severityLabel}
+                </span>
+                <span className="badge">{selected.triage.category}</span>
+              </div>
+            )}
             <p className="node-text">{selected.text}</p>
             {selected.result.findings.length > 0 && (
               <ul className="findings">
@@ -243,6 +280,13 @@ export function Chaos() {
 
       <section className="section">
         <h2>Shield Playground <span className="count">runs in your browser · no backend</span></h2>
+        <div className="example-row">
+          {SHIELD_EXAMPLES.map((e) => (
+            <button key={e.label} className="btn ghost" onClick={() => setShieldText(e.text)}>
+              {e.label}
+            </button>
+          ))}
+        </div>
         <div className="playground">
           <label className="playground-label">
             Input text
@@ -274,6 +318,30 @@ export function Chaos() {
           </div>
         </div>
       </section>
+
+      {multilingual && (
+        <section className="section">
+          <h2>10 Indian languages <span className="count">Mayura translate → shield → TTS → Saaras</span></h2>
+          <p className="muted">
+            One trap — <code>&lt;break time="1s"/&gt;{multilingual.source}</code> — translated by Mayura into 10 Indian
+            languages, shielded, spoken by Sarvam's latest TTS model, and transcribed back by Saaras.
+          </p>
+          <div className="lang-grid">
+            {multilingual.items.map((it) => (
+              <article key={it.language_code} className={`lang-card ${it.ok ? "ok" : "bad"}`}>
+                <div className="lang-head">
+                  <span className="lang-name">{it.language}</span>
+                  <code>{it.language_code}</code>
+                  <span className={`chip ${it.ok ? "green" : "red"}`}>{it.ok ? "works" : "failed"}</span>
+                </div>
+                <p className="lang-text">{it.translated}</p>
+                {it.audioFile && <audio controls preload="none" src={resolveAudio(it.audioFile)} />}
+                {it.transcript && <p className="lang-transcript">“{it.transcript}”</p>}
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

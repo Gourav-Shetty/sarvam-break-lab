@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { breakScore, mutateSeeds, healFailure, runChaos, SEEDS } from "../runner/chaos";
+import { breakScore, mutateSeeds, healFailure, runChaos, triageNode, SEEDS } from "../runner/chaos";
 import { stripTags } from "../runner/text";
 import type { Case, CaseResult } from "../runner/types";
 
@@ -186,6 +186,18 @@ describe("healFailure", () => {
     const res = await healFailure(client, input, autoPath, { outDir: tmp() });
     expect(chat).toHaveBeenCalledTimes(2);
     expect(res.rule).not.toBeNull();
+  });
+});
+
+describe("triageNode", () => {
+  it("classifies severity and category with Prism", async () => {
+    const client = { prism: async () => ({ severity: { type: "score", score: 3, confidence: 0.8 }, category: { type: "choice", choice: "markup", confidence: 0.9 } }) } as never;
+    const t = await triageNode(client, { text: "<break/>Hi", result: baseResult });
+    expect(t).toEqual({ severity: 3, severityLabel: "major", category: "markup", confidence: 0.9 });
+  });
+  it("returns null when Prism fails", async () => {
+    const client = { prism: async () => { throw new Error("boom"); } } as never;
+    expect(await triageNode(client, { text: "x", result: baseResult })).toBeNull();
   });
 });
 
