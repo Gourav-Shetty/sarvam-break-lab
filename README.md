@@ -15,7 +15,10 @@
 
 ## Latest run
 
-See `web/public/data/chaos.json` for the current Attack Tree (nodes, scores, immunized before/after pairs). The Break Board's latest suite run is in `web/public/data/break-board.json`.
+- **Attack Tree:** 45 nodes across 4 generations (8 seeds → 23 → 5 → 9), **27 breaks** (score ≥ 35), max score **80**.
+- **Immunized:** 4 pre-cached before/after pairs — 70 → 10, 70 → 30, 80 → 69, 70 → 50 — each with a compiled `auto-*` rule, verified audio and 60-bar waveform peaks.
+- **Auto rules:** 4 compiled rules in `data/shield-auto-rules.json` (SSML `<break>`, `<laugh>…</laugh>`, `[/LAUGH]`, and a compound `<break>`/`<i>` rule).
+- **Break Board:** 54 PASS / 6 WARN / 7 FAIL of 67 cases (see `web/public/data/break-board.json`).
 
 ## Repo layout
 

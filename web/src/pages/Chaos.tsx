@@ -48,7 +48,10 @@ export function Chaos() {
   }
 
   const generations = [...new Set(chaos.nodes.map((n) => n.generation))].sort((a, b) => a - b);
-  const selected = chaos.nodes.find((n) => n.id === selectedId) ?? [...chaos.nodes].sort((a, b) => b.score - a.score)[0];
+  const immunizedIds = new Set(chaos.immunized.map((i) => i.nodeId));
+  const sortedNodes = [...chaos.nodes].sort((a, b) => b.score - a.score);
+  const defaultNode = sortedNodes.find((n) => immunizedIds.has(n.id)) ?? sortedNodes[0];
+  const selected = chaos.nodes.find((n) => n.id === selectedId) ?? defaultNode;
   const immunized = liveItem ?? chaos.immunized.find((i) => i.nodeId === selected?.id) ?? null;
 
   const immunizeLive = async () => {
@@ -112,7 +115,10 @@ export function Chaos() {
                   >
                     <span className="tree-score">{n.score}</span>
                     <span className="tree-body">
-                      <span className="tree-trap">{n.trap}</span>
+                      <span className="tree-trap">
+                        {immunizedIds.has(n.id) ? "⚡ " : ""}
+                        {n.trap}
+                      </span>
                       <span className="tree-text">{n.text}</span>
                     </span>
                   </button>
