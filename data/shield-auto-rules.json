@@ -3,27 +3,35 @@
   "rules": [
     {
       "type": "regex_replace",
-      "pattern": "</?b>",
-      "flags": "gi",
+      "pattern": "<break time='1s'/>|<i style='red'>|< /i>",
+      "flags": "g",
       "replacement": "",
-      "description": "Remove stray bold HTML tags before synthesis to prevent TTS angle-bracket verbalization errors.",
-      "id": "auto-mut-g1-6-2"
+      "description": "Strip unsupported <break> and <i> markup to prevent verbalization of tags",
+      "id": "auto-mut-g3-30-1"
     },
     {
       "type": "regex_replace",
-      "pattern": "<break[^>]*>",
+      "pattern": "<break[^>]*/>",
       "flags": "g",
-      "replacement": " ",
-      "description": "Strip unsupported SSML break tag to prevent verbalization and word-drop",
-      "id": "auto-mut-g2-24-2"
+      "replacement": "",
+      "description": "Strip unsupported SSML break tag to prevent verbalization",
+      "id": "auto-mut-g1-0-1"
     },
     {
       "type": "regex_replace",
-      "pattern": "<speak>.*?</speak>|<b[^>]*>",
+      "pattern": "<laugh>.*?</laugh>",
       "flags": "g",
       "replacement": "",
-      "description": "Strip unsupported <speak> and broken <b> tags before synthesis",
-      "id": "auto-mut-g2-28-1"
+      "description": "Strip unsupported <laugh> markup to prevent angle brackets from being verbalized",
+      "id": "auto-mut-g1-4-1"
+    },
+    {
+      "type": "regex_replace",
+      "pattern": "\\[/LAUGH\\]",
+      "flags": "g",
+      "replacement": "",
+      "description": "Strip invalid closed laugh tag before synthesis",
+      "id": "auto-mut-g1-8-2"
     }
   ]
 }
