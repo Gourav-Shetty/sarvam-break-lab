@@ -9,7 +9,7 @@ export function Waveform({
   durationSec?: number;
   tone: "bad" | "good";
 }) {
-  const bars = peaks.length > 0 ? peaks : new Array(60).fill(0);
+  const bars = peaks && peaks.length > 0 ? peaks : new Array(60).fill(0);
   const leadPct =
     durationSec && leadingSilenceSec && durationSec > 0 ? Math.min(100, (leadingSilenceSec / durationSec) * 100) : 0;
 

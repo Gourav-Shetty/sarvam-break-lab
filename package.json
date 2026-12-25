@@ -1,9 +1,9 @@
 {
-  "name": "sarvam-year-end",
+  "name": "chaosvoice",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Sarvam Break Lab — a stress-test lab and Showcase Studio for Sarvam's latest TTS model (Sarvam Year-End Hackathon, Beta Testers track).",
+  "description": "ChaosVoice — an autonomous red-teaming fuzzer and sub-millisecond deterministic preflight shield for Sarvam's latest TTS model (Sarvam Year-End Hackathon, Beta Testers track).",
   "scripts": {
     "dev": "tsx watch server/index.ts",
     "start": "tsx server/index.ts",

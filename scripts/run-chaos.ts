@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { writeFileSync } from "node:fs";
+import { rmSync, writeFileSync } from "node:fs";
 import { SarvamClient } from "../runner/sarvam";
 import { runChaos } from "../runner/chaos";
 import { AUTO_RULES_PATH } from "../runner/shield";
@@ -15,6 +15,7 @@ if (process.env.CHAOS_RESET_RULES !== "false") {
   writeFileSync(AUTO_RULES_PATH, JSON.stringify({ version: 1, rules: [] }, null, 2) + "\n");
   console.log("Reset data/shield-auto-rules.json — fresh auto rules for this run");
 }
+rmSync("out/chaos/immunized.json", { force: true });
 
 const client = new SarvamClient({ apiKey, ttsModel, outDir: "out" });
 console.log("ChaosVoice fuzzer: 8 seeds -> gen 1 (all seeds) -> gen 2 (top 3) -> gen 3 (top 3)");

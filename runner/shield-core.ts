@@ -65,7 +65,7 @@ function escapeRegex(s: string): string {
 }
 
 function verbalizeInr(text: string): string {
-  return text.replace(/(?:₹|Rs\.?|INR)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)(?:\/-)?/gi, (_m, raw: string) => {
+  return text.replace(/(?<![A-Za-z])(?:₹|Rs\.?|INR)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)(?:\/-)?/gi, (_m, raw: string) => {
     const cleaned = raw.replace(/,/g, "");
     const [whole, frac] = cleaned.split(".");
     const rupees = indianNumberWords(Number(whole));
@@ -96,8 +96,32 @@ function stripStrayAngles(text: string): string {
   return out.replace(/\u0000(\d+)\u0000/g, (_m, i: string) => protectedTags[Number(i)]);
 }
 
-const NESTED_QUANTIFIER = /\([^)]*(?:[+*]|\{[\d,]+\})[^)]*\)\s*(?:[+*{]|\{[\d,]+\})/;
 const STACKED_QUANTIFIER = /(?:\+|\*|\{[\d,]+\})\s*(?:\+|\*|\{[\d,]+\})/;
+const QUANTIFIER = /(?:\+|\*|\{[\d,]+\})/;
+const Q_MARK = "\u0001";
+const A_MARK = "\u0002";
+
+/**
+ * Conservative ReDoS guard: rejects any group that is quantified while containing
+ * a quantifier (through any depth of nesting) or an alternation (overlapping branches).
+ */
+function hasNestedQuantifier(pattern: string): boolean {
+  let s = pattern.replace(/\\./g, "x").replace(/\[[^\]]*\]/g, "x");
+  let flagged = false;
+  const groupRe = /\(([^()]*)\)(\s*(?:\+|\*|\{[\d,]+\}))?/g;
+  for (let pass = 0; pass < 25; pass++) {
+    let changed = false;
+    s = s.replace(groupRe, (_m, inner: string, quant: string | undefined) => {
+      changed = true;
+      const innerHasQuant = QUANTIFIER.test(inner) || inner.includes(Q_MARK);
+      const innerHasAlt = inner.includes("|") || inner.includes(A_MARK);
+      if (quant && (innerHasQuant || innerHasAlt)) flagged = true;
+      return quant || innerHasQuant ? Q_MARK : innerHasAlt ? A_MARK : "x";
+    });
+    if (!changed) break;
+  }
+  return flagged;
+}
 
 /** Returns problems with a rule; empty means valid. */
 export function validateRule(rule: unknown): string[] {
@@ -109,7 +133,7 @@ export function validateRule(rule: unknown): string[] {
     if (typeof r.pattern !== "string" || r.pattern.length === 0) problems.push("pattern is required");
     else if (r.pattern.length > 300) problems.push("pattern is longer than 300 chars");
     else {
-      if (NESTED_QUANTIFIER.test(r.pattern) || STACKED_QUANTIFIER.test(r.pattern)) {
+      if (hasNestedQuantifier(r.pattern) || STACKED_QUANTIFIER.test(r.pattern)) {
         problems.push("pattern may backtrack catastrophically (nested or stacked quantifiers)");
       }
       try {
@@ -163,64 +187,81 @@ function openPrefix(open: string[]): string {
   return open.map((t) => `<${t}>`).join("");
 }
 
-function splitLongPiece(piece: string, budget: number): string[] {
-  if (piece.length <= budget) return [piece];
-  const parts: string[] = [];
-  let rest = piece;
-  while (rest.length > budget) {
-    let cut = -1;
-    for (let i = Math.min(budget, rest.length - 1); i > 0; i--) {
-      if (/[,\s;:]/.test(rest[i])) {
-        cut = i + 1;
-        break;
-      }
-    }
-    if (cut <= 0) cut = budget;
-    parts.push(rest.slice(0, cut).trim());
-    rest = rest.slice(cut).trim();
+const TOKEN_RE = /<[^>]*>|\[[^\]]*\]/g;
+
+/** Finds a cut index in 1..available, preferring whitespace / sentence ends, then commas, then a hard cut. */
+function splitTextAt(text: string, available: number): number {
+  const limit = Math.min(available - 1, text.length - 1);
+  for (let i = limit; i > 0; i--) {
+    const ch = text[i];
+    if (/\s/.test(ch)) return i + 1;
+    if (/[.!?।]/.test(ch) && (i + 1 >= text.length || /\s/.test(text[i + 1]))) return i + 1;
   }
-  if (rest) parts.push(rest);
-  return parts;
+  for (let i = limit; i > 0; i--) {
+    if (/[,;:]/.test(text[i])) return i + 1;
+  }
+  return Math.max(1, available);
 }
 
 /**
- * Splits text into chunks of at most `max` characters at sentence boundaries.
- * If a split lands inside an open emotion tag, the tag is closed on chunk N and
- * reopened on chunk N+1 so no chunk contains a malformed or stray tag.
+ * Splits text into chunks of at most `max` characters. Tags are atomic tokens, so a
+ * cut never lands inside a tag. If a split happens while an emotion tag is open, the
+ * tag is closed on chunk N and reopened on chunk N+1. Text characters are preserved.
  */
 export function splitForTts(text: string, max = 500): string[] {
   const trimmed = text.trim();
   if (!trimmed) return [];
   if (trimmed.length <= max) return [trimmed];
 
-  const sentences = (trimmed.match(/[^.!?।\n]+[.!?।]*\s*|\n+/g) ?? [trimmed]).map((s) => s.trim()).filter(Boolean);
+  const tokens: { tag: boolean; value: string }[] = [];
+  let last = 0;
+  for (const m of trimmed.matchAll(TOKEN_RE)) {
+    const idx = m.index ?? 0;
+    if (idx > last) tokens.push({ tag: false, value: trimmed.slice(last, idx) });
+    tokens.push({ tag: true, value: m[0] });
+    last = idx + m[0].length;
+  }
+  if (last < trimmed.length) tokens.push({ tag: false, value: trimmed.slice(last) });
+
   const chunks: string[] = [];
   let current = "";
   let open: string[] = [];
 
-  for (const sentence of sentences) {
-    const prefixLen = openPrefix(open).length;
-    const suffixLen = closeSuffix(open).length;
-    const budget = Math.max(1, max - prefixLen - suffixLen);
-    const pieces = sentence.length <= budget ? [sentence] : splitLongPiece(sentence, budget);
+  const flush = () => {
+    if (current.length > openPrefix(open).length) chunks.push(current + closeSuffix(open));
+    current = openPrefix(open);
+  };
 
-    for (const piece of pieces) {
-      const after = updateOpenTags(open, piece);
-      const closingLen = closeSuffix(after).length;
-      const sep = current && !current.endsWith(" ") && !piece.startsWith(" ") ? " " : "";
-      const candidate = current + sep + piece;
-
-      if (current && candidate.length + closingLen > max) {
-        chunks.push((current + closeSuffix(open)).trim());
-        current = openPrefix(open) + piece;
-      } else {
-        current = candidate;
+  for (const token of tokens) {
+    if (token.tag) {
+      const after = updateOpenTags(open, token.value);
+      if (current.length + token.value.length + closeSuffix(after).length > max && current.length > openPrefix(open).length) {
+        flush();
       }
+      current += token.value;
       open = after;
+      continue;
+    }
+    let rest = token.value;
+    while (rest.length > 0) {
+      let available = max - current.length - closeSuffix(open).length;
+      if (available <= 0) {
+        flush();
+        available = max - current.length - closeSuffix(open).length;
+      }
+      if (rest.length <= available) {
+        current += rest;
+        rest = "";
+      } else {
+        const cut = splitTextAt(rest, Math.max(1, available));
+        current += rest.slice(0, cut);
+        rest = rest.slice(cut);
+        flush();
+      }
     }
   }
-  if (current) chunks.push((current + closeSuffix(open)).trim());
-  return chunks.filter(Boolean);
+  if (current.length > openPrefix(open).length) chunks.push(current + closeSuffix(open));
+  return chunks;
 }
 
 /** Deterministic preflight: applies every rule in order, records changes, and chunks for the 500-char limit. */
@@ -241,7 +282,7 @@ export function shield(text: string, rules: ShieldRule[]): ShieldResult {
   return { original: text, text: current, chunks, applied, elapsedMs };
 }
 
-/** Ten clean sentences (two with valid tags) that no auto rule may change. */
+/** Clean sentences (including all 12 valid tags) that no auto rule may change. */
 export const GOLDEN_SET: string[] = [
   "The last train leaves the station at midnight.",
   "Please confirm your appointment for tomorrow morning.",
@@ -253,6 +294,8 @@ export const GOLDEN_SET: string[] = [
   "<fear>Who's there? <happy>Oh, it's you! Come in.",
   "Please listen carefully to the following instructions.",
   "The total is due at the end of the month.",
+  "<sad>Goodbye.</sad> <angry>No!</angry> <confused>Wait?</confused> <lust>Stay.</lust> <whisper>Shh.</whisper> <shout>Run!</shout>",
+  "[LAUGH] [CRY] [SIGH] [COUGH]",
 ];
 
 /** Rejects a candidate rule that changes any golden sentence or runs slowly (ReDoS guard). */
@@ -269,6 +312,9 @@ export function checkGoldenSet(
     const after = shield(g, [...existing, candidate]).text;
     if (before !== after) return { ok: false, reason: `rule changes a golden sentence: "${g.slice(0, 60)}"` };
   }
+  // Worst-case probe: a long run of one character followed by a non-match.
+  const probe = "a".repeat(24) + "!";
+  shield(probe, [...existing, candidate]);
   const elapsed = performance.now() - started;
   if (elapsed >= 5) return { ok: false, reason: `golden-set check took ${elapsed.toFixed(1)}ms (>= 5ms)` };
   return { ok: true };
@@ -279,4 +325,13 @@ export function validTagCounts(text: string): Record<string, number> {
   const counts: Record<string, number> = {};
   for (const m of text.matchAll(VALID_TAG_RE)) counts[m[0]] = (counts[m[0]] ?? 0) + 1;
   return counts;
+}
+
+/** Order-independent signature of the valid-tag multiset. */
+export function validTagSignature(text: string): string {
+  const counts = validTagCounts(text);
+  return Object.keys(counts)
+    .sort()
+    .map((k) => `${k}:${counts[k]}`)
+    .join("|");
 }

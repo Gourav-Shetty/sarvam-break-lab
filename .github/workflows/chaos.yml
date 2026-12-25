@@ -33,6 +33,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Run tests and typecheck
+        run: |
+          npm test
+          npm run typecheck
       - name: Ensure ffmpeg
         run: |
           if ! command -v ffmpeg >/dev/null 2>&1; then
@@ -70,5 +74,6 @@ jobs:
             echo "no changes to commit"
           else
             git commit -m "chore: chaos run $(date -u +%Y-%m-%dT%H:%MZ)"
+            git pull --rebase origin main
             git push
           fi

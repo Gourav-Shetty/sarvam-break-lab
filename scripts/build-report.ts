@@ -20,7 +20,7 @@ const meta = {
   name: process.env.REPORT_NAME,
   email: process.env.REPORT_EMAIL,
   team: process.env.REPORT_TEAM,
-  project: process.env.REPORT_PROJECT ?? "Sarvam Break Lab",
+  project: process.env.REPORT_PROJECT ?? "ChaosVoice",
   repoUrl: process.env.REPORT_REPO,
 };
 

@@ -1,6 +1,6 @@
 import "dotenv/config";
 import { execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { computePeaks, parseWav } from "../runner/audio";
 import { assertPublicSafe, redactRequestIds, scrubRun, type Secrets } from "../runner/scrub";
@@ -106,6 +106,10 @@ const chaosPath = join("out", "chaos", "latest.json");
 const immunizedPath = join("out", "chaos", "immunized.json");
 const chaosAudioDir = join(publicAudioDir, "chaos");
 mkdirSync(chaosAudioDir, { recursive: true });
+// Prune stale chaos clips from previous runs so the committed set matches the current run.
+for (const f of readdirSync(chaosAudioDir)) {
+  if (f.endsWith(".mp3")) rmSync(join(chaosAudioDir, f), { force: true });
+}
 
 if (existsSync(chaosPath)) {
   const run = JSON.parse(readFileSync(chaosPath, "utf8")) as ChaosRun;

@@ -44,7 +44,7 @@ npm install
 # copy .env.example to .env and fill in SARVAM_API_KEY, TTS_MODEL, PREVIEW_HOST
 npm run smoke          # one test call to confirm access
 npm run chaos          # run the 3-generation fuzzer (writes out/chaos/latest.json)
-npm run immunize       # pre-immunize the top 3 distinct breaks (writes out/chaos/immunized.json)
+npm run immunize       # pre-immunize the top 5 distinct breaks (writes out/chaos/immunized.json)
 npm run export:site    # scrub + copy public data and clips into web/public
 npm run web:build      # build the static site into web/dist
 npm run dev            # local server on http://localhost:8787/sarvam-break-lab/

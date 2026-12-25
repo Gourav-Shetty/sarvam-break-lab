@@ -10,9 +10,10 @@ import {
   checkGoldenSet,
   loadRules,
   shield,
-  validTagCounts,
+  validTagSignature,
   validateRule,
   type AppliedRule,
+  type ShieldResult,
   type ShieldRule,
 } from "./shield";
 import { SUITE } from "./suite";
@@ -103,6 +104,7 @@ export interface HealInput {
 
 export interface HealResult {
   rule: ShieldRule | null;
+  coveredBy?: string[];
   shielded?: string;
   chunks?: string[];
   applied?: AppliedRule[];
@@ -114,7 +116,8 @@ export interface HealResult {
 
 export interface ImmunizedItem {
   nodeId: string;
-  rule: ShieldRule;
+  rule: ShieldRule | null;
+  coveredBy?: string[];
   shielded: string;
   chunks: string[];
   applied: AppliedRule[];
@@ -226,7 +229,7 @@ Allowed rule types:
 - {"type":"verbalize_inr","description":"..."}
 - {"type":"strip_stray_angles","description":"..."}
 Return ONLY JSON: {"rule": {...}} or {"rule": null} if no safe rule exists.
-Constraints: pattern <= 200 chars; flags only g, i, u; replacement plain text; never remove the valid tags <happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout> [LAUGH] [CRY] [SIGH] [COUGH]; the rule must change the original text and must not change normal clean sentences.`;
+Constraints: pattern <= 300 chars; flags only g, i, u; replacement plain text; never remove the valid tags <happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout> [LAUGH] [CRY] [SIGH] [COUGH]; the rule must change the original text and must not change normal clean sentences.`;
 
 async function synthesizeChunks(
   client: Pick<SarvamClient, "tts">,
@@ -286,73 +289,33 @@ export async function healFailure(
   const maxAttempts = opts.maxAttempts ?? 2;
   const existing = loadRules(autoRulesPath).rules;
   const baseline = loadRules(baselinePath).rules;
+  const productionRules = [...baseline, ...existing];
+  const productionBefore = shield(input.text, productionRules);
+  const baseName = `${input.caseId}-healed`;
   let lastReason = "no attempt";
 
-  const existingSummary = existing.length
-    ? existing
-        .map((r) => (r.type === "regex_replace" ? `${r.id}: /${r.pattern}/${r.flags ?? "g"} -> "${r.replacement}"` : `${r.id}: ${r.type}`))
-        .join("\n")
-    : "(none)";
+  type Judged = { ok: true; score: number; result: CaseResult; audioFile: string } | { ok: false; reason: string };
 
-  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    const raw = await client.chat([
-      { role: "system", content: HEALER_SYSTEM },
-      {
-        role: "user",
-        content: `Original text:\n${input.text}\n\nTranscript:\n${input.transcript ?? "(none)"}\n\nFindings:\n${(input.findings ?? []).map((f) => `${f.rule}: ${f.message}`).join("\n") || "(none)"}\n\nRules already compiled (do NOT duplicate; your rule must still change the text after these are applied):\n${existingSummary}\n\n${attempt > 1 ? `Previous candidate was rejected: ${lastReason}. Propose a different rule.` : ""}`,
-      },
-    ]);
-    let parsed: Record<string, unknown>;
-    try {
-      parsed = parseJsonObject(raw);
-    } catch (e: unknown) {
-      lastReason = `invalid JSON: ${e instanceof Error ? e.message : String(e)}`;
-      continue;
-    }
-    if (!parsed.rule) {
-      lastReason = "model returned no rule";
-      continue;
-    }
-    const rawRule = parsed.rule as Partial<ShieldRule>;
-    const candidate = {
-      ...rawRule,
-      id: typeof rawRule.id === "string" && rawRule.id.startsWith("auto-") ? rawRule.id : `auto-${input.caseId}-${attempt}`,
-    } as ShieldRule;
-
-    const shape = validateRule(candidate);
-    if (shape.length > 0) {
-      lastReason = shape.join("; ");
-      continue;
-    }
-    const golden = checkGoldenSet(candidate, existing);
-    if (!golden.ok) {
-      lastReason = golden.reason ?? "golden set rejected the rule";
-      continue;
-    }
-    const beforeAuto = shield(input.text, existing).text;
-    const afterAuto = shield(input.text, [...existing, candidate]).text;
-    if (afterAuto === beforeAuto) {
-      lastReason = "rule does not change the original text";
-      continue;
-    }
-    const tagsBefore = JSON.stringify(validTagCounts(beforeAuto));
-    const tagsAfter = JSON.stringify(validTagCounts(afterAuto));
-    if (tagsBefore !== tagsAfter) {
-      lastReason = "rule removes or changes valid tags";
-      continue;
-    }
-
-    const production = shield(input.text, [...baseline, ...existing, candidate]);
-    const baseName = `${input.caseId}-healed`;
+  const judgeShielded = async (production: ShieldResult): Promise<Judged> => {
     let synth: { wav: Buffer; warnings: string[]; latencyMs: number; requestId?: string };
     try {
       synth = await synthesizeChunks(client, production.chunks, input.speaker, input.language_code, join(outDir, "chaos", "immunized"), baseName);
     } catch (e: unknown) {
-      lastReason = `TTS failed: ${e instanceof Error ? e.message : String(e)}`;
-      continue;
+      return { ok: false, reason: `TTS failed: ${e instanceof Error ? e.message : String(e)}` };
     }
-    const metrics = computeMetrics(parseWav(synth.wav));
+    let metrics;
+    try {
+      metrics = computeMetrics(parseWav(synth.wav));
+    } catch (e: unknown) {
+      return { ok: false, reason: `healed audio could not be parsed: ${e instanceof Error ? e.message : String(e)}` };
+    }
+    if (metrics.durationSec > 29) {
+      return { ok: false, reason: `healed clip is ${metrics.durationSec.toFixed(1)}s (> 29s STT limit)` };
+    }
     const stt = await client.stt(synth.wav, `${baseName}.wav`);
+    if (!stt.ok || !stt.transcript || stt.transcript.trim().length === 0) {
+      return { ok: false, reason: `STT failed: ${stt.error ?? "empty transcript"}` };
+    }
     const healedCase: Case = {
       id: baseName,
       dimension: "mutations",
@@ -392,20 +355,96 @@ export async function healFailure(
       chars: stripTags(production.text).length,
       humanVerdict: null,
     };
-    const afterScore = breakScore(afterResult);
-    if (afterScore >= input.before.score) {
-      lastReason = `after score ${afterScore} is not lower than before ${input.before.score}`;
+    return { ok: true, score: breakScore(afterResult), result: afterResult, audioFile: afterResult.audioFile! };
+  };
+
+  // If baseline + auto rules already change the input, the break is covered — no dead auto rule.
+  if (productionBefore.text !== input.text) {
+    const judged = await judgeShielded(productionBefore);
+    if (!judged.ok) return { rule: null, before: input.before, reason: judged.reason };
+    return {
+      rule: null,
+      coveredBy: productionBefore.applied.map((a) => a.ruleId),
+      shielded: productionBefore.text,
+      chunks: productionBefore.chunks,
+      applied: productionBefore.applied,
+      elapsedMs: productionBefore.elapsedMs,
+      before: input.before,
+      after: { score: judged.score, result: judged.result, audioFile: judged.audioFile },
+    };
+  }
+
+  const existingSummary = existing.length
+    ? existing
+        .map((r) => (r.type === "regex_replace" ? `${r.id}: /${r.pattern}/${r.flags ?? "g"} -> "${r.replacement}"` : `${r.id}: ${r.type}`))
+        .join("\n")
+    : "(none)";
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const raw = await client.chat([
+      { role: "system", content: HEALER_SYSTEM },
+      {
+        role: "user",
+        content: `Original text:\n${input.text}\n\nTranscript:\n${input.transcript ?? "(none)"}\n\nFindings:\n${(input.findings ?? []).map((f) => `${f.rule}: ${f.message}`).join("\n") || "(none)"}\n\nRules already compiled (do NOT duplicate; your rule must still change the text after these are applied):\n${existingSummary}\n\n${attempt > 1 ? `Previous candidate was rejected: ${lastReason}. Propose a different rule.` : ""}`,
+      },
+    ]);
+    let parsed: Record<string, unknown>;
+    try {
+      parsed = parseJsonObject(raw);
+    } catch (e: unknown) {
+      lastReason = `invalid JSON: ${e instanceof Error ? e.message : String(e)}`;
+      continue;
+    }
+    if (!parsed.rule) {
+      lastReason = "model returned no rule";
+      continue;
+    }
+    const rawRule = parsed.rule as Partial<ShieldRule>;
+    let n = attempt;
+    let id = `auto-${input.caseId}-${n}`;
+    while (existing.some((r) => r.id === id)) {
+      n++;
+      id = `auto-${input.caseId}-${n}`;
+    }
+    const candidate = { ...rawRule, id } as ShieldRule;
+
+    const shape = validateRule(candidate);
+    if (shape.length > 0) {
+      lastReason = shape.join("; ");
+      continue;
+    }
+    const golden = checkGoldenSet(candidate, productionRules);
+    if (!golden.ok) {
+      lastReason = golden.reason ?? "golden set rejected the rule";
+      continue;
+    }
+    const productionAfter = shield(input.text, [...productionRules, candidate]);
+    if (productionAfter.text === productionBefore.text) {
+      lastReason = "rule does not change the production-shielded text";
+      continue;
+    }
+    if (validTagSignature(productionBefore.text) !== validTagSignature(productionAfter.text)) {
+      lastReason = "rule removes or changes valid tags";
+      continue;
+    }
+    const judged = await judgeShielded(productionAfter);
+    if (!judged.ok) {
+      lastReason = judged.reason;
+      continue;
+    }
+    if (judged.score >= input.before.score) {
+      lastReason = `after score ${judged.score} is not lower than before ${input.before.score}`;
       continue;
     }
     appendRule(autoRulesPath, candidate);
     return {
       rule: candidate,
-      shielded: production.text,
-      chunks: production.chunks,
-      applied: production.applied,
-      elapsedMs: production.elapsedMs,
+      shielded: productionAfter.text,
+      chunks: productionAfter.chunks,
+      applied: productionAfter.applied,
+      elapsedMs: productionAfter.elapsedMs,
       before: input.before,
-      after: { score: afterScore, result: afterResult, audioFile: afterResult.audioFile },
+      after: { score: judged.score, result: judged.result, audioFile: judged.audioFile },
     };
   }
   return { rule: null, before: input.before, reason: lastReason };
@@ -435,7 +474,7 @@ export async function runChaos(client: Pick<SarvamClient, "tts" | "stt" | "chat"
       text: c.text,
       language_code: c.language_code,
       speaker: c.speaker ?? "",
-      trap: "seed",
+      trap: c.title,
       score: breakScore(result),
       result,
     });

@@ -11,14 +11,19 @@ if (!apiKey || !ttsModel) {
   process.exit(1);
 }
 
+const num = (v: string | undefined, fallback: number) => {
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : fallback;
+};
+
 const latestPath = "out/chaos/latest.json";
 if (!existsSync(latestPath)) {
   console.error("No out/chaos/latest.json — run `npm run chaos` first.");
   process.exit(1);
 }
 
-const topN = Math.max(1, Number(process.env.IMMUNIZE_TOP ?? 5));
-const healAttempts = Math.max(1, Number(process.env.HEAL_ATTEMPTS ?? 3));
+const topN = num(process.env.IMMUNIZE_TOP, 5);
+const healAttempts = num(process.env.HEAL_ATTEMPTS, 3);
 const run = JSON.parse(readFileSync(latestPath, "utf8")) as ChaosRun;
 const sorted = [...run.nodes].filter((n) => n.score >= 35).sort((a, b) => b.score - a.score);
 const picked: ChaosNode[] = [];
@@ -32,8 +37,10 @@ for (const node of sorted) {
 }
 
 if (picked.length === 0) {
-  console.error("No break nodes with score >= 35 — nothing to immunize.");
-  process.exit(1);
+  console.log("No break nodes with score >= 35 — writing an empty immunized set.");
+  mkdirSync("out/chaos", { recursive: true });
+  writeFileSync("out/chaos/immunized.json", JSON.stringify({ items: [] }, null, 2));
+  process.exit(0);
 }
 
 const client = new SarvamClient({ apiKey, ttsModel, outDir: "out" });
@@ -55,10 +62,11 @@ for (const node of picked) {
     AUTO_RULES_PATH,
     { outDir: "out", maxAttempts: healAttempts },
   );
-  if (res.rule && res.after && res.shielded && res.chunks && res.applied && res.elapsedMs !== undefined) {
+  if (res.after && res.shielded && res.chunks && res.applied && res.elapsedMs !== undefined) {
     items.push({
       nodeId: node.id,
       rule: res.rule,
+      coveredBy: res.coveredBy,
       shielded: res.shielded,
       chunks: res.chunks,
       applied: res.applied,
@@ -66,7 +74,11 @@ for (const node of picked) {
       before: res.before,
       after: res.after,
     });
-    console.log(`  healed: ${res.before.score} -> ${res.after.score} with ${res.rule.id} (${res.elapsedMs.toFixed(2)}ms)`);
+    if (res.rule) {
+      console.log(`  healed: ${res.before.score} -> ${res.after.score} with ${res.rule.id} (${res.elapsedMs.toFixed(2)}ms)`);
+    } else {
+      console.log(`  covered by baseline: ${res.before.score} -> ${res.after.score} (${(res.coveredBy ?? []).join(", ")})`);
+    }
   } else {
     console.log(`  skipped: ${res.reason}`);
   }

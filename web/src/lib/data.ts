@@ -47,7 +47,8 @@ export interface ChaosNodePublic {
 
 export interface ImmunizedPublic {
   nodeId: string;
-  rule: ShieldRule;
+  rule: ShieldRule | null;
+  coveredBy?: string[];
   shielded: string;
   chunks: string[];
   applied: AppliedRule[];

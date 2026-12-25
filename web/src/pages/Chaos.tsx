@@ -12,6 +12,24 @@ function scoreTone(score: number): "bad" | "mid" | "good" {
   return score >= 35 ? "bad" : score >= 15 ? "mid" : "good";
 }
 
+function resolveAudio(src: string): string {
+  return src.startsWith("/") || src.startsWith("http") ? src : audioUrl(src);
+}
+
+function WaveBadges({ result }: { result: ChaosPublic["nodes"][number]["result"] }) {
+  return (
+    <div className="wave-badges">
+      <span className={`chip ${verdictClass(result.verdict)}`}>{result.verdict}</span>
+      {result.wer !== undefined && <span className="badge">WER {result.wer.toFixed(2)}</span>}
+      {result.metrics && result.metrics.maxStallSec > 0.8 && <span className="badge">stall {result.metrics.maxStallSec.toFixed(1)}s</span>}
+      {result.metrics && result.metrics.clippingRatio > 0.001 && <span className="badge">clipping</span>}
+      {result.findings.slice(0, 2).map((f, i) => (
+        <span key={i} className="badge">{f.rule}</span>
+      ))}
+    </div>
+  );
+}
+
 export function Chaos() {
   const [chaos, setChaos] = useState<ChaosPublic | null | undefined>(undefined);
   const [rules, setRules] = useState<ShieldRule[]>([]);
@@ -154,35 +172,56 @@ export function Chaos() {
               </blockquote>
             )}
             <div className="case-foot">
-              {selected.result.audioFile && <audio controls preload="none" src={audioUrl(selected.result.audioFile)} />}
+              {selected.result.audioFile && <audio controls preload="none" src={resolveAudio(selected.result.audioFile)} />}
             </div>
           </article>
 
           <div className="immunize-panel">
             {immunized ? (
-              <>
-                <div className="immunize-head">
-                  <h3>⚡ Immunized <span className="count">{immunized.rule.id}</span></h3>
-                  <span className="immunize-score">{immunized.before.score} → {immunized.after.score}</span>
-                </div>
-                <pre className="rule-json">{JSON.stringify(immunized.rule, null, 2)}</pre>
-                <p className="meta">
-                  shield() ran in {immunized.elapsedMs.toFixed(2)}ms · {immunized.chunks.length} chunk(s) ·{" "}
-                  {immunized.applied.map((a) => a.ruleId).join(", ") || "no rules applied"}
-                </p>
-                <div className="dual-wave">
-                  <div className="wave-card bad">
-                    <div className="wave-title">Unshielded <span>score {immunized.before.score}</span></div>
-                    <Waveform peaks={immunized.before.peaks} leadingSilenceSec={immunized.before.result.metrics?.leadingSilenceSec} durationSec={immunized.before.result.metrics?.durationSec} tone="bad" />
-                    {immunized.before.result.audioFile && <audio controls preload="none" src={audioUrl(immunized.before.result.audioFile)} />}
-                  </div>
-                  <div className="wave-card good">
-                    <div className="wave-title">Shielded <span>score {immunized.after.score}</span></div>
-                    <Waveform peaks={immunized.after.peaks} leadingSilenceSec={immunized.after.result.metrics?.leadingSilenceSec} durationSec={immunized.after.result.metrics?.durationSec} tone="good" />
-                    {immunized.after.result.audioFile && <audio controls preload="none" src={audioUrl(immunized.after.result.audioFile)} />}
-                  </div>
-                </div>
-              </>
+              (() => {
+                const afterVerdict = immunized.after.result.verdict;
+                const afterTone = afterVerdict === "PASS" ? "good" : afterVerdict === "WARN" ? "mid" : "bad";
+                return (
+                  <>
+                    <div className="immunize-head">
+                      <h3>
+                        {immunized.rule ? (
+                          <>⚡ Immunized <span className="count">{immunized.rule.id}</span></>
+                        ) : (
+                          <>✓ Covered by baseline shield <span className="count">{(immunized.coveredBy ?? []).join(", ")}</span></>
+                        )}
+                      </h3>
+                      <span className={`immunize-score ${afterTone}`}>{immunized.before.score} → {immunized.after.score}</span>
+                    </div>
+                    {immunized.rule ? (
+                      <pre className="rule-json">{JSON.stringify(immunized.rule, null, 2)}</pre>
+                    ) : (
+                      <p className="meta">
+                        The baseline shield already fixes this break — no new auto rule was needed. Rules applied:{" "}
+                        {(immunized.coveredBy ?? []).join(", ") || "none"}.
+                      </p>
+                    )}
+                    <p className="meta">
+                      shield() ran in {immunized.elapsedMs.toFixed(2)}ms · {immunized.chunks.length} chunk(s) ·{" "}
+                      {immunized.applied.map((a) => a.ruleId).join(", ") || "no rules applied"}
+                    </p>
+                    <div className="dual-wave">
+                      <div className="wave-card bad">
+                        <div className="wave-title">Unshielded <span>score {immunized.before.score}</span></div>
+                        <WaveBadges result={immunized.before.result} />
+                        <Waveform peaks={immunized.before.peaks} leadingSilenceSec={immunized.before.result.metrics?.leadingSilenceSec} durationSec={immunized.before.result.metrics?.durationSec} tone="bad" />
+                        {immunized.before.result.audioFile && <audio controls preload="none" src={resolveAudio(immunized.before.result.audioFile)} />}
+                      </div>
+                      <div className={`wave-card ${afterTone}`}>
+                        <div className="wave-title">Shielded <span>score {immunized.after.score}</span></div>
+                        <WaveBadges result={immunized.after.result} />
+                        <Waveform peaks={immunized.after.peaks} leadingSilenceSec={immunized.after.result.metrics?.leadingSilenceSec} durationSec={immunized.after.result.metrics?.durationSec} tone={afterTone === "good" ? "good" : "bad"} />
+                        {immunized.after.result.audioFile && <audio controls preload="none" src={resolveAudio(immunized.after.result.audioFile)} />}
+                      </div>
+                    </div>
+                  </>
+                );
+              })()
             ) : (
               <>
                 <div className="immunize-head">

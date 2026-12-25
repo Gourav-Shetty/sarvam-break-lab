@@ -27,7 +27,7 @@ export function buildFeedbackReport(run: RunResult, meta: ReportMeta = {}): { ma
   const delighted = run.cases.filter((c) => c.verdict === "PASS" && ["tag-adherence", "languages", "settings"].includes(c.dimension));
 
   const lines: string[] = [];
-  lines.push("# Sarvam Break Lab — Feedback Report");
+  lines.push("# ChaosVoice — Feedback Report");
   lines.push("");
   lines.push(`Run: ${run.runId} · Suite v${run.suiteVersion} · ${run.startedAt}`);
   lines.push("");
@@ -37,7 +37,7 @@ export function buildFeedbackReport(run: RunResult, meta: ReportMeta = {}): { ma
   lines.push(`- **Email Address:** ${meta.email ?? ""}`);
   lines.push(`- **Team Name:** ${meta.team ?? ""}`);
   lines.push("- **Hackathon Name:** Sarvam Year-End Hackathon 2026");
-  lines.push(`- **Project Name:** ${meta.project ?? "Sarvam Break Lab"}`);
+  lines.push(`- **Project Name:** ${meta.project ?? "ChaosVoice"}`);
   lines.push(`- **Project Description / GitHub or Demo URL:** ${meta.repoUrl ?? ""}`);
   lines.push("");
   lines.push(

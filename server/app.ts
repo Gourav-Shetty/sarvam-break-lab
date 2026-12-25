@@ -76,6 +76,26 @@ export function createApp(deps: AppDeps): express.Express {
     res.json({ status: entry.status, done: entry.done, total: entry.total, run: entry.run, error: entry.error });
   });
 
+  app.get("/api/audio/immunized/:file", (req, res) => {
+    const { file } = req.params;
+    if (!SAFE_NAME.test(file) || file.includes("..")) return res.status(400).json({ error: "invalid path" });
+    const base = resolve(deps.outDir, "chaos", "immunized");
+    const full = resolve(base, file);
+    if (!full.startsWith(base + sep) || !existsSync(full)) return res.status(404).json({ error: "audio not found" });
+    res.sendFile(full);
+  });
+
+  app.get("/api/chaos-audio/:runId/:file", (req, res) => {
+    const { runId, file } = req.params;
+    if (!SAFE_NAME.test(runId) || !SAFE_NAME.test(file) || runId.includes("..") || file.includes("..")) {
+      return res.status(400).json({ error: "invalid path" });
+    }
+    const base = resolve(deps.outDir, "chaos", "audio");
+    const full = resolve(base, runId, file);
+    if (!full.startsWith(base + sep) || !existsSync(full)) return res.status(404).json({ error: "audio not found" });
+    res.sendFile(full);
+  });
+
   app.get("/api/audio/:runId/:file", (req, res) => {
     const { runId, file } = req.params;
     if (!SAFE_NAME.test(runId) || !SAFE_NAME.test(file) || runId.includes("..") || file.includes("..")) {
@@ -137,7 +157,7 @@ export function createApp(deps: AppDeps): express.Express {
       name: process.env.REPORT_NAME,
       email: process.env.REPORT_EMAIL,
       team: process.env.REPORT_TEAM,
-      project: process.env.REPORT_PROJECT ?? "Sarvam Break Lab",
+      project: process.env.REPORT_PROJECT ?? "ChaosVoice",
       repoUrl: process.env.REPORT_REPO,
     });
     mkdirSync(deps.outDir, { recursive: true });

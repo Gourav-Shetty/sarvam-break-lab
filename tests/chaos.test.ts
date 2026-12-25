@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { breakScore, mutateSeeds, healFailure, runChaos, SEEDS } from "../runner/chaos";
@@ -66,20 +66,21 @@ describe("mutateSeeds", () => {
 describe("healFailure", () => {
   const before = {
     score: 50,
-    result: { ...baseResult, caseId: "tag-ssml", verdict: "FAIL" as const },
+    result: { ...baseResult, caseId: "phonetic", verdict: "FAIL" as const },
   };
+  // Not covered by baseline rules: a homograph the model mispronounces.
   const input = {
-    caseId: "tag-ssml",
-    text: '<break time="1s"/>Wait for it.',
-    transcript: "Less than break time equals 1 s by greater than wait for it.",
-    findings: [{ rule: "word-drop", severity: "FAIL" as const, message: "WER 3.33 > 0.25" }],
+    caseId: "phonetic",
+    text: "The lead singer will read the lead.",
+    transcript: "The leed singer will reed the leed.",
+    findings: [{ rule: "word-drop", severity: "FAIL" as const, message: "WER 0.43 > 0.25" }],
     language_code: "en-IN",
     speaker: "aparna_en_companion",
     before,
   };
-  const goodRule = { type: "regex_replace", pattern: "<break[^>]*>", flags: "gi", replacement: "... ", description: "strip break" };
+  const goodRule = { type: "phonetic_map", map: { lead: "led" }, description: "respelling" };
   const fakeTts = async () => ({ ok: true, status: 200, warnings: [], latencyMs: 100, audio: wavSine(), codec: "wav", requestId: "r1" });
-  const fakeStt = async () => ({ ok: true, transcript: "Wait for it.", languageCode: "en-IN" });
+  const fakeStt = async () => ({ ok: true, transcript: "The led singer will read the led.", languageCode: "en-IN" });
 
   it("appends a verified auto rule and returns before/after scores", async () => {
     const autoPath = join(tmp(), "auto.json");
@@ -93,6 +94,23 @@ describe("healFailure", () => {
     expect(existsSync(join(outDir, res.after!.audioFile!))).toBe(true);
     const saved = JSON.parse(readFileSync(autoPath, "utf8"));
     expect(saved.rules).toHaveLength(1);
+  });
+
+  it("marks a baseline-covered break as covered instead of appending a dead auto rule", async () => {
+    const autoPath = join(tmp(), "auto.json");
+    const outDir = tmp();
+    const coveredInput = {
+      ...input,
+      caseId: "tag-ssml",
+      text: '<break time="1s"/>Wait for it.',
+      transcript: "Less than break time equals 1 s by greater than wait for it.",
+    };
+    const client = { chat: async () => JSON.stringify({ rule: { type: "regex_replace", pattern: "<break[^>]*>", flags: "gi", replacement: "... " } }), tts: fakeTts, stt: async () => ({ ok: true, transcript: "Wait for it.", languageCode: "en-IN" }) } as never;
+    const res = await healFailure(client, coveredInput, autoPath, { outDir });
+    expect(res.rule).toBeNull();
+    expect(res.coveredBy).toContain("ssml-break");
+    expect(res.after?.score).toBeLessThan(before.score);
+    expect(existsSync(autoPath)).toBe(false);
   });
 
   it("rejects a rule that changes a golden sentence", async () => {
@@ -109,10 +127,10 @@ describe("healFailure", () => {
     const client = { chat: async () => JSON.stringify({ rule: { type: "regex_replace", pattern: "<whisper>", flags: "g", replacement: "" } }), tts: fakeTts, stt: fakeStt } as never;
     const res = await healFailure(client, { ...input, caseId: "w", text: "<whisper>Don't make a sound. They're right outside." }, autoPath, { outDir: tmp(), maxAttempts: 1 });
     expect(res.rule).toBeNull();
-    expect(res.reason).toMatch(/valid tags/i);
+    expect(res.reason).toMatch(/golden|valid tags/i);
   });
 
-  it("rejects a rule that does not change the original text", async () => {
+  it("rejects a rule that does not change the production-shielded text", async () => {
     const autoPath = join(tmp(), "auto.json");
     const client = { chat: async () => JSON.stringify({ rule: { type: "regex_replace", pattern: "zzzz", flags: "g", replacement: "y" } }), tts: fakeTts, stt: fakeStt } as never;
     const res = await healFailure(client, input, autoPath, { outDir: tmp(), maxAttempts: 1 });
@@ -126,6 +144,39 @@ describe("healFailure", () => {
     const res = await healFailure(client, { ...input, before: { score: 0, result: before.result } }, autoPath, { outDir: tmp(), maxAttempts: 1 });
     expect(res.rule).toBeNull();
     expect(res.reason).toMatch(/not lower/i);
+  });
+
+  it("rejects a rule when STT fails or returns an empty transcript", async () => {
+    const autoPath = join(tmp(), "auto.json");
+    const failing = { chat: async () => JSON.stringify({ rule: goodRule }), tts: fakeTts, stt: async () => ({ ok: false, error: "HTTP 500" }) } as never;
+    const res = await healFailure(failing, input, autoPath, { outDir: tmp(), maxAttempts: 1 });
+    expect(res.rule).toBeNull();
+    expect(res.reason).toMatch(/STT failed/i);
+    expect(existsSync(autoPath)).toBe(false);
+    const empty = { chat: async () => JSON.stringify({ rule: goodRule }), tts: fakeTts, stt: async () => ({ ok: true, transcript: "   ", languageCode: "en-IN" }) } as never;
+    const res2 = await healFailure(empty, input, autoPath, { outDir: tmp(), maxAttempts: 1 });
+    expect(res2.rule).toBeNull();
+    expect(res2.reason).toMatch(/STT failed/i);
+  });
+
+  it("rejects a healed clip longer than 29s", async () => {
+    const autoPath = join(tmp(), "auto.json");
+    const longTts = async () => ({ ok: true, status: 200, warnings: [], latencyMs: 100, audio: wavSine(22050 * 30), codec: "wav", requestId: "r1" });
+    const client = { chat: async () => JSON.stringify({ rule: goodRule }), tts: longTts, stt: fakeStt } as never;
+    const res = await healFailure(client, input, autoPath, { outDir: tmp(), maxAttempts: 1 });
+    expect(res.rule).toBeNull();
+    expect(res.reason).toMatch(/29s/i);
+  });
+
+  it("ignores a model-supplied id that would overwrite an existing rule", async () => {
+    const autoPath = join(tmp(), "auto.json");
+    writeFileSync(autoPath, JSON.stringify({ version: 1, rules: [{ id: "auto-keep-me", type: "verbalize_inr" }] }));
+    const client = { chat: async () => JSON.stringify({ rule: { ...goodRule, id: "auto-keep-me" } }), tts: fakeTts, stt: fakeStt } as never;
+    const res = await healFailure(client, input, autoPath, { outDir: tmp() });
+    expect(res.rule?.id).not.toBe("auto-keep-me");
+    const saved = JSON.parse(readFileSync(autoPath, "utf8"));
+    expect(saved.rules.find((r: { id: string }) => r.id === "auto-keep-me").type).toBe("verbalize_inr");
+    expect(saved.rules).toHaveLength(2);
   });
 
   it("retries once after invalid JSON", async () => {

@@ -133,6 +133,19 @@ describe("API", () => {
     expect(missing.status).toBe(404);
   });
 
+  it("serves immunized and chaos audio through the API with traversal protection", async () => {
+    const dir = tmp();
+    mkdirSync(join(dir, "chaos", "immunized"), { recursive: true });
+    mkdirSync(join(dir, "chaos", "audio", "run1"), { recursive: true });
+    writeFileSync(join(dir, "chaos", "immunized", "healed.wav"), "RIFF....");
+    writeFileSync(join(dir, "chaos", "audio", "run1", "node1.wav"), "RIFF....");
+    const app = makeApp({ outDir: dir });
+    expect((await request(app).get("/api/audio/immunized/healed.wav")).status).toBe(200);
+    expect((await request(app).get("/api/chaos-audio/run1/node1.wav")).status).toBe(200);
+    expect([400, 404]).toContain((await request(app).get("/api/audio/immunized/..%2F..%2F.env")).status);
+    expect((await request(app).get("/api/chaos-audio/run1/missing.wav")).status).toBe(404);
+  });
+
   it("export report writes markdown and json after a run", async () => {
     const dir = tmp();
     const app = makeApp({ outDir: dir });

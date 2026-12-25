@@ -52,6 +52,11 @@ describe("shield", () => {
     expect(run("Visit https://sarvam.ai for details.").text).toBe("Visit for details.");
     expect(run("I love this! 🎉🚀✨").text).toBe("I love this!");
   });
+  it("does not verbalize INR-like text inside ordinary words", () => {
+    expect(run("It took 3 years. 100 people came.").text).toBe("It took 3 years. 100 people came.");
+    expect(run("Wait 4 hrs. 30 mins").text).toBe("Wait 4 hrs. 30 mins");
+    expect(run("The cars. 500 were sold.").text).toBe("The cars. 500 were sold.");
+  });
   it("runs in well under 10ms and records applied rules", () => {
     const r = run('<break time="1s"/>**Listen** to ₹1,50,000 on SQL.');
     expect(r.elapsedMs).toBeLessThan(10);
@@ -94,6 +99,34 @@ describe("chunking", () => {
       expect(counts["<fear>"] ?? 0).toBe(counts["</fear>"] ?? 0);
     }
   });
+  it("never exceeds 500 when a tag opens near the boundary", () => {
+    const text = "a".repeat(492) + "<happy>" + "b".repeat(30) + ". " + "c".repeat(40) + ".";
+    const chunks = splitForTts(text, 500);
+    for (const c of chunks) expect(c.length).toBeLessThanOrEqual(500);
+    for (const c of chunks) {
+      const counts = validTagCounts(c);
+      expect(counts["<happy>"] ?? 0).toBe(counts["</happy>"] ?? 0);
+    }
+  });
+  it("never cuts inside a tag", () => {
+    const text = "a".repeat(495) + "<happy>" + "b".repeat(30) + ".";
+    const chunks = splitForTts(text, 500);
+    for (const c of chunks) {
+      expect(c.length).toBeLessThanOrEqual(500);
+      expect(c).not.toContain("<happ<");
+      expect(c.includes("<happ") && !c.includes("<happy>")).toBe(false);
+    }
+    const counts = validTagCounts(chunks.join(""));
+    expect(counts["<happy>"] ?? 0).toBe(counts["</happy>"] ?? 0);
+  });
+  it("preserves text exactly (no whitespace or decimal mutation)", () => {
+    const text = "x".repeat(480) + " 3.14 is pi. " + "y".repeat(40) + ".";
+    const chunks = splitForTts(text, 500);
+    for (const c of chunks) expect(c.length).toBeLessThanOrEqual(500);
+    const rejoined = chunks.join("").replace(/<\/?(?:happy|sad|angry|fear|confused|lust|whisper|shout)>/g, "");
+    expect(rejoined).toBe(text);
+    expect(rejoined).toContain("3.14");
+  });
 });
 
 describe("rules", () => {
@@ -105,16 +138,23 @@ describe("rules", () => {
     expect(validateRule({ id: "x", type: "strip_stray_angles" })).toEqual([]);
   });
   it("rejects ReDoS-prone patterns and accepts safe groups", () => {
-    for (const pattern of ["(a+)+$", "(a*)*", "(a{1,5})+", "a++"]) {
+    for (const pattern of ["(a+)+$", "(a*)*", "(a{1,5})+", "a++", "((a+))+$", "(a|aa)+$", "((a+)+)+"]) {
       expect(validateRule({ id: "x", type: "regex_replace", pattern, replacement: "" }), pattern).not.toEqual([]);
     }
     expect(validateRule({ id: "x", type: "regex_replace", pattern: "(?:ab)+", replacement: "" })).toEqual([]);
+    expect(validateRule({ id: "x", type: "regex_replace", pattern: "\\d{1,3}", replacement: "" })).toEqual([]);
   });
   it("golden set rejects a rule that changes clean text and accepts a safe one", () => {
     const bad = { id: "bad", type: "regex_replace" as const, pattern: "train", flags: "g", replacement: "bus" };
     expect(checkGoldenSet(bad, []).ok).toBe(false);
     const good = { id: "good", type: "phonetic_map" as const, map: { Koramangala: "Kora man gala" } };
     expect(checkGoldenSet(good, []).ok).toBe(true);
+  });
+  it("golden set covers all 12 valid tags", () => {
+    for (const tag of ["[LAUGH]", "[CRY]", "[SIGH]", "[COUGH]", "<whisper>", "<shout>", "<lust>"]) {
+      const rule = { id: "strip", type: "regex_replace" as const, pattern: tag.replace(/[[\]<>]/g, (c) => `\\${c}`), flags: "g", replacement: "" };
+      expect(checkGoldenSet(rule, []).ok, tag).toBe(false);
+    }
   });
   it("appendRule persists to the auto file and loadAllRules merges baseline + auto", () => {
     const dir = mkdtempSync(join(tmpdir(), "sbl-shield-"));

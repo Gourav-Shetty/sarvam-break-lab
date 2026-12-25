@@ -1,4 +1,4 @@
-name: Deploy Break Board
+name: Deploy ChaosVoice
 
 on:
   push:
