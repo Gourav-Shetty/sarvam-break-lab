@@ -18,6 +18,15 @@
   --flow-fail: #d32f2f;
   --flow-pass: #2e7d32;
   --flow-mid: #8884d8;
+  --coval-bg: #121212;
+  --coval-surface: #242427;
+  --coval-line: #353535;
+  --coval-text: #e4e4e7;
+  --coval-muted: #a1a1aa;
+  --coval-wave: #c8c8c8;
+  --coval-playhead: #646464;
+  --coval-pass: #7b9a5f;
+  --coval-fail: #a03a00;
   --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, "Liberation Mono", monospace;
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --radius: 10px;
@@ -216,6 +225,43 @@ button:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visi
 .flow-link { transition: fill-opacity 0.15s ease; }
 .flow-link:hover { fill-opacity: 0.65; }
 .tree-empty { font-size: 12px; margin: 4px 0; }
+
+/* ---- Coval run table ---- */
+.coval-wrap { overflow-x: auto; background: var(--coval-bg); border: 1px solid var(--coval-line); border-radius: var(--radius); }
+.coval-table { width: 100%; border-collapse: collapse; font-size: 13.5px; color: var(--coval-text); background: var(--coval-bg); }
+.coval-table thead th {
+  background: var(--coval-bg); color: var(--coval-text); font-weight: 600; font-size: 12.5px;
+  text-transform: none; letter-spacing: 0; border-bottom: 1px solid var(--coval-line);
+  padding: 10px 10px; line-height: 1.25; vertical-align: middle;
+}
+.coval-table th.col-pill, .coval-table td.col-pill { text-align: center; }
+.coval-table th.col-num, .coval-table td.col-num { width: 38px; text-align: right; color: var(--coval-muted); padding-right: 6px; }
+.coval-table th.col-status, .coval-table td.col-status { width: 32px; text-align: center; padding: 0 4px; }
+.coval-table th.col-id, .coval-table td.col-id { white-space: nowrap; color: var(--coval-muted); }
+.coval-table td.col-id code { color: var(--coval-muted); font-size: 12.5px; }
+.coval-row { height: 46.5px; cursor: pointer; background: var(--coval-bg); transition: background 0.12s ease; }
+.coval-row td { padding: 0 10px; height: 46.5px; border-bottom: 1px solid var(--coval-line); vertical-align: middle; }
+.coval-row:last-child td { border-bottom: none; }
+.coval-row:hover { background: #1a1b1e; }
+.coval-row.selected { background: #20232b; }
+.coval-row:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
+.coval-result-cell { display: flex; align-items: center; gap: 6px; }
+.coval-play {
+  width: 28px; height: 28px; display: grid; place-items: center; border-radius: 6px;
+  background: transparent; border: 0; color: var(--coval-wave); cursor: pointer; flex-shrink: 0;
+}
+.coval-play:hover:not(:disabled) { color: #fff; background: rgba(255, 255, 255, 0.08); }
+.coval-play:disabled { opacity: 0.3; cursor: not-allowed; }
+.mini-wave { display: block; flex-shrink: 0; }
+.coval-pill {
+  display: inline-flex; align-items: center; justify-content: center; height: 26px; padding: 0 10px;
+  border-radius: 6px; font-size: 13px; font-weight: 600; color: #fff; white-space: nowrap;
+}
+.coval-pill.muted { background: var(--coval-surface); color: var(--coval-text); font-weight: 500; }
+.coval-pill.trap { max-width: 150px; overflow: hidden; text-overflow: ellipsis; display: inline-block; line-height: 26px; }
+.coval-pill.pass { background: var(--coval-pass); }
+.coval-pill.fail { background: var(--coval-fail); }
+.coval-pill.mono { font-family: var(--mono); font-variant-numeric: tabular-nums slashed-zero; min-width: 72px; }
 
 /* ---- ChaosVoice ---- */
 .tree { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; align-items: start; }

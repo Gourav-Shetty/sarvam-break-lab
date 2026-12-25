@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import type { BaselinePublic, BoardData } from "../lib/data";
-import { audioUrl, loadBaseline, loadBoard } from "../lib/data";
+import type { BaselinePublic, BoardData, ChaosPublic } from "../lib/data";
+import { audioUrl, loadBaseline, loadBoard, loadChaos } from "../lib/data";
 import { formatDate, formatMs, formatPct, verdictClass } from "../lib/format";
+import { RunTable } from "../components/RunTable";
 import type { CaseResult, Dimension } from "../../../runner/types";
 
 const DIMENSIONS: Dimension[] = ["tag-adherence", "tag-mechanics", "languages", "limits", "voices", "settings"];
@@ -54,6 +55,8 @@ function CaseCard({ c }: { c: CaseResult }) {
 export function Board() {
   const [data, setData] = useState<BoardData | null>(null);
   const [baseline, setBaseline] = useState<BaselinePublic | null>(null);
+  const [chaos, setChaos] = useState<ChaosPublic | null>(null);
+  const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [dim, setDim] = useState<string>("all");
   const [verdict, setVerdict] = useState<string>("all");
@@ -63,6 +66,7 @@ export function Board() {
       .then(setData)
       .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
     loadBaseline().then(setBaseline).catch(() => setBaseline(null));
+    loadChaos().then(setChaos).catch(() => setChaos(null));
   }, []);
 
   const filtered = useMemo(() => {
@@ -186,6 +190,17 @@ export function Board() {
             Same 67-case suite, same voices, same judge. The early-access model's tag handling is dramatically better; the
             public Flash baseline is faster.
           </p>
+        </section>
+      )}
+
+      {chaos && chaos.nodes.length > 0 && (
+        <section className="section">
+          <h2>Runs <span className="count">{chaos.nodes.length} chaos probes · click play to audition</span></h2>
+          <RunTable
+            nodes={[...chaos.nodes].sort((a, b) => b.score - a.score)}
+            selectedId={selectedRunId}
+            onSelect={(id) => setSelectedRunId(id)}
+          />
         </section>
       )}
 
