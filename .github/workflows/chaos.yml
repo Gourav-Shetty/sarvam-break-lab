@@ -16,9 +16,9 @@ on:
         required: false
         default: "3"
       immunizeTop:
-        description: "How many break nodes to pre-immunize (default 3)"
+        description: "How many break nodes to pre-immunize (default 5)"
         required: false
-        default: "3"
+        default: "5"
 
 permissions:
   contents: write
@@ -33,6 +33,12 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Ensure ffmpeg
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+          ffmpeg -version | head -1
       - name: Run the evolutionary fuzzer
         run: npm run chaos
         env:

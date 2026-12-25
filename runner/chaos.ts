@@ -219,6 +219,7 @@ export async function mutateSeeds(
 }
 
 const HEALER_SYSTEM = `You are the auto-immunizer for ChaosVoice. A TTS request broke. Propose ONE safe deterministic preflight rule that fixes the problematic span before synthesis.
+The rule's pattern MUST match the original text below and change it. Prefer stripping unsupported markup (SSML/HTML tags such as <break ...>, <b>, <i>, <p>, <speak>, <excited>, closed sound tags like [/LAUGH]) or mapping/verbalizing the problematic span.
 Allowed rule types:
 - {"type":"regex_replace","pattern":"...","flags":"g","replacement":"...","description":"..."}
 - {"type":"phonetic_map","map":{"from":"to"},"description":"..."}

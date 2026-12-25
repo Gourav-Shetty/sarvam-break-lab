@@ -17,7 +17,8 @@ if (!existsSync(latestPath)) {
   process.exit(1);
 }
 
-const topN = Math.max(1, Number(process.env.IMMUNIZE_TOP ?? 3));
+const topN = Math.max(1, Number(process.env.IMMUNIZE_TOP ?? 5));
+const healAttempts = Math.max(1, Number(process.env.HEAL_ATTEMPTS ?? 3));
 const run = JSON.parse(readFileSync(latestPath, "utf8")) as ChaosRun;
 const sorted = [...run.nodes].filter((n) => n.score >= 35).sort((a, b) => b.score - a.score);
 const picked: ChaosNode[] = [];
@@ -52,7 +53,7 @@ for (const node of picked) {
       before: { score: node.score, result: node.result },
     },
     AUTO_RULES_PATH,
-    { outDir: "out" },
+    { outDir: "out", maxAttempts: healAttempts },
   );
   if (res.rule && res.after && res.shielded && res.chunks && res.applied && res.elapsedMs !== undefined) {
     items.push({
