@@ -59,11 +59,22 @@ export const TAG_OVERCROWD: Case = {
   notes: "Ten valid tags stacked in one line.",
 };
 
+export const SOUND_ALIKE_SEED: Case = {
+  id: "trap-sound-alike",
+  dimension: "mutations",
+  title: "Sound-Alike & Disambiguation",
+  text: 'Says "Celexa", means "Celebrex". Confirm the refill for Mrs. Rao.',
+  language_code: "en-IN",
+  speaker: "aparna_en_companion",
+  notes: "Confusable pair testing acoustic disambiguation and read-back before action.",
+};
+
 const SEED_IDS = ["tag-ssml", "tag-markdown", "tag-closed-sound", "tag-devanagari-tag", "limits-currency", "lang-hinglish", "tag-whisper"];
 
 export const SEEDS: Case[] = [
   ...SEED_IDS.map((id) => SUITE.find((c) => c.id === id)).filter((c): c is Case => Boolean(c)),
   TAG_OVERCROWD,
+  SOUND_ALIKE_SEED,
 ];
 
 export interface Triage {
@@ -81,6 +92,7 @@ export const TRIAGE_CATEGORIES: Record<string, string> = {
   code_switch: "Code-switching, currency or numerals",
   homograph: "Homographs or context starvation",
   phonetic: "Phonetic collisions or mispronunciations",
+  sound_alike: "Sound-alike / phonetic collisions",
   length: "Length limits or latency",
   other: "Anything else",
 };

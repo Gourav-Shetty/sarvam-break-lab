@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { breakScore, mutateSeeds, healFailure, runChaos, triageNode, SEEDS } from "../runner/chaos";
+import { breakScore, mutateSeeds, healFailure, runChaos, triageNode, SEEDS, TRIAGE_CATEGORIES } from "../runner/chaos";
 import { stripTags } from "../runner/text";
 import type { Case, CaseResult } from "../runner/types";
 
@@ -224,6 +224,14 @@ describe("runChaos", () => {
     expect(run.nodes.filter((x) => x.generation === 2)).toHaveLength(2);
     expect(run.nodes.find((x) => x.generation === 1)?.parentId).toMatch(/^s[12]$/);
     expect(existsSync(join(dir, "chaos", "latest.json"))).toBe(true);
-    expect(SEEDS).toHaveLength(8);
+    expect(SEEDS).toHaveLength(9);
+  });
+
+  it("includes the Sound-Alike & Disambiguation seed and triage category", () => {
+    const soundAlike = SEEDS.find((s) => s.id === "trap-sound-alike");
+    expect(soundAlike).toBeDefined();
+    expect(soundAlike?.title).toBe("Sound-Alike & Disambiguation");
+    expect(soundAlike?.dimension).toBe("mutations");
+    expect(TRIAGE_CATEGORIES.sound_alike).toBe("Sound-alike / phonetic collisions");
   });
 });

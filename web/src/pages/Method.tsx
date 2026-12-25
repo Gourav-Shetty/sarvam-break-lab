@@ -13,9 +13,36 @@ export function Method() {
 
       <section className="section">
         <h2>The loop</h2>
+        <div className="stage-grid">
+          <article className="stage-card" style={{ ["--stage-color" as string]: "var(--stage-chaos)" }}>
+            <p className="stage-eyebrow">Fuzzing</p>
+            <h2 className="stage-name">ChaosLoop</h2>
+            <p className="stage-desc">
+              Evolves seed traps — including markup leakage, tag overcrowding and Sound-Alike &amp; Disambiguation pairs —
+              with Sarvam 105B and deterministic mutation converters.
+            </p>
+            <p className="stage-caption">Fig. 1 · Attack Tree</p>
+          </article>
+          <article className="stage-card" style={{ ["--stage-color" as string]: "var(--stage-heal)" }}>
+            <p className="stage-eyebrow">Immunizing</p>
+            <h2 className="stage-name">HealSwarm</h2>
+            <p className="stage-desc">
+              Compiles safe JSON rules and proves each fix drops the break score on a fresh TTS + Saaras pass before writing it.
+            </p>
+            <p className="stage-caption">Fig. 2 · Before/after</p>
+          </article>
+          <article className="stage-card" style={{ ["--stage-color" as string]: "var(--stage-shield)" }}>
+            <p className="stage-eyebrow">Shielding</p>
+            <h2 className="stage-name">ShieldTrace</h2>
+            <p className="stage-desc">
+              Applies compiled deterministic rules in under a millisecond with tag-balanced ≤500-char chunking before synthesis.
+            </p>
+            <p className="stage-caption">Fig. 3 · Preflight shield</p>
+          </article>
+        </div>
         <ol className="limits-list">
-          <li><strong>Seeds:</strong> 8 trap prompts (markup leakage, tag abuse, tag overcrowding, code-switch + currency, limits, phonetic collisions).</li>
-          <li><strong>Mutator:</strong> Sarvam 105B turns the worst prompts into harder children over 3 generations (gen 1 expands all 8 seeds; gens 2–3 expand the top 3).</li>
+          <li><strong>Seeds:</strong> 9 trap prompts (markup leakage, tag abuse, tag overcrowding, code-switch + currency, limits, phonetic collisions, Sound-Alike &amp; Disambiguation).</li>
+          <li><strong>Mutator:</strong> Sarvam 105B turns the worst prompts into harder children over 3 generations (gen 1 expands all seeds; gens 2–3 expand the top 3), supplemented by deterministic PyRIT-style mutation converters.</li>
           <li><strong>Judge:</strong> Saaras STT + ffmpeg audio metrics produce a 0–100 break score (verdict, WER, tag leak, warnings, latency, leading-silence tax, stalls, clipping, duration drift).</li>
           <li><strong>Healer:</strong> 105B proposes one safe JSON rule; it must pass the golden set, must-change, valid-tag preservation, and a before/after TTS + Saaras proof that the break score dropped.</li>
           <li><strong>Shield:</strong> the compiled rules run deterministically in under a millisecond before text hits the TTS REST API — no LLM in the hot path.</li>

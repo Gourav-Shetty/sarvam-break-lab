@@ -122,6 +122,11 @@ export function Chaos() {
           <strong>Sarvam's latest TTS model</strong>. Offline, 105B mutates the worst prompts; Saaras + ffmpeg judge every clip;
           the healer compiles a safe JSON rule and proves the break score drops.
         </p>
+        <div className="lifecycle-strip" aria-label="ChaosVoice lifecycle">
+          <span className="lifecycle-chip"><i style={{ background: "var(--stage-chaos)" }} />Fuzzing · <strong>ChaosLoop</strong></span>
+          <span className="lifecycle-chip"><i style={{ background: "var(--stage-heal)" }} />Immunizing · <strong>HealSwarm</strong></span>
+          <span className="lifecycle-chip"><i style={{ background: "var(--stage-shield)" }} />Shielding · <strong>ShieldTrace</strong></span>
+        </div>
         <p className="meta">
           Run {chaos.runId} · {chaos.nodes.length} nodes · {chaos.summary.breaks} breaks (score ≥ 35) ·{" "}
           <a href="#/ecosystem">Ecosystem pass: Document AI, Dictate, dubbing, critic →</a>

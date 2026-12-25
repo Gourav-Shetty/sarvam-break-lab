@@ -35,6 +35,9 @@
   --pk-ink: #dee2e3;
   --pk-muted: #9ea2a3;
   --pk-accent: #0891b2;
+  --stage-chaos: #ff3535;
+  --stage-heal: #f2b544;
+  --stage-shield: #1fa463;
   --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, "Liberation Mono", monospace;
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --radius: 10px;
@@ -405,6 +408,31 @@ button:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visi
 .pk-latency { font-family: var(--mono); font-size: 13.5px; font-weight: 600; color: var(--pk-accent); white-space: nowrap; }
 .pk-foot { margin-top: 12px; font-size: 12px; color: var(--pk-muted); }
 
+/* ---- Hamming 3-stage lifecycle naming ---- */
+.lifecycle-strip { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 14px 0 12px; }
+.lifecycle-chip {
+  display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: #d6d3c9;
+  padding: 5px 12px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line);
+}
+.lifecycle-chip i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+.lifecycle-chip strong { color: var(--text); font-weight: 600; }
+
+.stage-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 24px; }
+.stage-card {
+  background: var(--ink-2); border: 1px solid var(--line); border-top: 2px solid var(--stage-color);
+  border-radius: var(--radius); padding: 22px 20px; display: flex; flex-direction: column; gap: 10px;
+}
+.stage-eyebrow {
+  margin: 0; display: flex; align-items: center; gap: 10px; font-size: 15px; line-height: 1.4; color: #d6d3c9;
+}
+.stage-eyebrow::before { content: ""; width: 10px; height: 10px; background: var(--stage-color); flex-shrink: 0; }
+.stage-name {
+  margin: 6px 0 2px; font-family: var(--serif); font-size: clamp(32px, 3.6vw, 49px);
+  line-height: 1.04; letter-spacing: -0.035em; font-weight: 400; color: var(--text);
+}
+.stage-desc { margin: 0; color: #cfccc2; font-size: 13px; line-height: 1.55; flex: 1; }
+.stage-caption { margin: 6px 0 0; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
 /* ---- ChaosVoice ---- */
 .tree { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; align-items: start; }
 .tree-col { background: var(--ink-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
@@ -534,6 +562,7 @@ button:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visi
 
 @media (max-width: 860px) {
   .sev-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stage-grid { grid-template-columns: 1fr; }
   .why-grid { grid-template-columns: 1fr; }
   .dual-wave, .playground, .eco-text-grid, .eco-dictate-grid, .eco-dub-grid, .eco-dub-source, .eco-critic-cols { grid-template-columns: 1fr; }
   .caption { grid-template-columns: 1fr; gap: 2px; }
