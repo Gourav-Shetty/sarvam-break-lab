@@ -10,8 +10,11 @@
 - **Healer:** 105B proposes one safe JSON rule (`regex_replace`, `verbalize_inr`, `phonetic_map`, `strip_stray_angles`); it must pass a 10-sentence golden set, must-change (vs auto rules), valid-tag preservation, and a before/after TTS + Saaras proof that the break score dropped. Only then is it appended to `data/shield-auto-rules.json`.
 - **Shield:** `shield(text)` applies baseline + auto rules deterministically in **under a millisecond**, then chunks the result to ≤500 characters at sentence boundaries — closing and reopening any open emotion tag across a split. No LLM in the hot path.
 - **UI:** Chaos home with **Attack Tree**, **dual waveform diff** (unshielded vs shielded, leading silence shaded), **⚡ Immunize**, and a **Shield Playground** that runs entirely in the browser.
-- **Cloud runner:** `.github/workflows/chaos.yml` (`workflow_dispatch`) runs fuzzing + healing + export on GitHub's Ubuntu runner and commits the cached data and clips; `deploy.yml` redeploys via `workflow_run`.
-- **Kept from Break Lab:** Break Board (67-case suite + human verdicts), Showcase ("The Last Train Home"), local Lab, Method.
+- **10 Indian languages:** Mayura translates one trap into Hindi, Bengali, Tamil, Telugu, Gujarati, Kannada, Malayalam, Marathi, Punjabi and Odia; the shield cleans it, the early-access model speaks it, Saaras transcribes it back — 10/10 work.
+- **Prism triage:** Sarvam Prism (44ms decisions) classifies every node's severity (trivial → critical) and trap category.
+- **Baseline comparison:** the same 67-case suite run against the public **Bulbul v4 Flash** — 38 PASS / 6 WARN / 23 FAIL vs the early-access model's 54 / 6 / 7; Flash is faster, the new model's tag handling is dramatically better.
+- **Cloud runner:** `.github/workflows/chaos.yml` (`workflow_dispatch`) runs fuzzing + healing + multilingual + baseline + export on GitHub's Ubuntu runner and commits the cached data and clips; `deploy.yml` redeploys via `workflow_run`.
+- **Kept from Break Lab:** Break Board (67-case suite + human verdicts + baseline comparison), Showcase ("The Last Train Home"), local Lab, Method.
 
 ## Latest run
 
@@ -45,6 +48,8 @@ npm install
 npm run smoke          # one test call to confirm access
 npm run chaos          # run the 3-generation fuzzer (writes out/chaos/latest.json)
 npm run immunize       # pre-immunize the top 5 distinct breaks (writes out/chaos/immunized.json)
+npm run multilingual   # Mayura -> shield -> TTS -> Saaras across 10 Indian languages
+npm run baseline       # run the same 67-case suite against public Bulbul v4 Flash
 npm run export:site    # scrub + copy public data and clips into web/public
 npm run web:build      # build the static site into web/dist
 npm run dev            # local server on http://localhost:8787/sarvam-break-lab/
@@ -74,4 +79,4 @@ This repository intentionally does **not** name the early-access model or link t
 
 - Event: Sarvam Year-End Hackathon, Dec 25–30, 2026 (online)
 - Track: Beta Testers — early access to an unreleased model; push it to the limit, build creative apps or test harnesses, share hands-on feedback
-- Built with: Sarvam's latest TTS model (early access), Saaras (STT judge), Sarvam 105B (mutator + healer), Sarvam Prism (script-variant choice)
+- Built with: Sarvam's latest TTS model (early access), Saaras (STT judge), Sarvam 105B (mutator + healer), Sarvam Prism (triage + script-variant choice), Mayura / Sarvam Translate (10-language expansion), Bulbul v4 Flash (public baseline)
