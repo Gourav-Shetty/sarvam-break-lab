@@ -1,6 +1,8 @@
 import express from "express";
+import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve, sep } from "node:path";
 import { applyHumanVerdict, runSuite } from "../runner/run";
 import { buildFeedbackReport } from "../runner/report";
@@ -53,6 +55,38 @@ const PROXY_FORMAT_MAP: Record<string, { codec: "mp3" | "opus" | "linear16" | "w
 const PROXY_MODEL_ALIASES: Record<string, () => string | undefined> = {
   "sarvam-tts": () => process.env.TTS_MODEL,
 };
+
+function concatProxyAudio(buffers: Buffer[], fmtKey: string): Buffer {
+  if (buffers.length === 1) return buffers[0];
+  if (fmtKey === "pcm") return Buffer.concat(buffers);
+  const dir = mkdtempSync(join(tmpdir(), "cv-proxy-"));
+  try {
+    const inputs: string[] = [];
+    const parts: string[] = [];
+    buffers.forEach((buf, i) => {
+      const file = join(dir, `chunk-${i}.${fmtKey}`);
+      writeFileSync(file, buf);
+      inputs.push("-i", file);
+      parts.push(`[${i}:a]`);
+    });
+    const outFile = join(dir, `out.${fmtKey}`);
+    const codecArgs =
+      fmtKey === "mp3"
+        ? ["-c:a", "libmp3lame", "-q:a", "4"]
+        : fmtKey === "opus"
+          ? ["-c:a", "libopus"]
+          : ["-c:a", "pcm_s16le"];
+    execFileSync("ffmpeg", [
+      "-hide_banner", "-loglevel", "error", "-y",
+      ...inputs,
+      "-filter_complex", `${parts.join("")}concat=n=${buffers.length}:v=0:a=1[out]`,
+      "-map", "[out]", ...codecArgs, outFile,
+    ]);
+    return readFileSync(outFile);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
 
 export function createApp(deps: AppDeps): express.Express {
   const app = express();
@@ -238,9 +272,12 @@ export function createApp(deps: AppDeps): express.Express {
       return res.status(400).json({ error: { message: `unsupported response_format: ${fmtKey}`, type: "invalid_request_error" } });
     }
 
-    const buildReq = (speaker: string, language_code: string): TtsRequest =>
+    const shielded = shield(body.input, loadAllRules());
+    const chunks = shielded.chunks.length > 0 ? shielded.chunks : [shielded.text || body.input];
+
+    const buildReq = (text: string, speaker: string, language_code: string): TtsRequest =>
       ({
-        text: body.input,
+        text,
         language_code,
         speaker,
         output_audio_codec: fmt.codec,
@@ -248,21 +285,32 @@ export function createApp(deps: AppDeps): express.Express {
       }) as TtsRequest;
 
     try {
-      let attempt = await deps.client.tts(buildReq(primarySpeaker, primaryLang));
+      const chunkBuffers: Buffer[] = [];
       let fallbacks = 0;
-      if (!attempt.ok || !attempt.audio) {
-        fallbacks = 1;
-        attempt = await deps.client.tts(buildReq(fallbackSpeaker, fallbackLang));
+      for (const chunk of chunks) {
+        let attempt = await deps.client.tts(buildReq(chunk, primarySpeaker, primaryLang));
+        if (!attempt.ok || !attempt.audio) {
+          fallbacks += 1;
+          attempt = await deps.client.tts(buildReq(chunk, fallbackSpeaker, fallbackLang));
+        }
+        if (!attempt.ok || !attempt.audio) {
+          res.setHeader("x-litellm-attempted-fallbacks", String(fallbacks));
+          res.setHeader("x-litellm-model-id", alias);
+          res.setHeader("x-chaosvoice-rules-applied", String(shielded.applied.length));
+          res.setHeader("x-chaosvoice-shield-ms", shielded.elapsedMs.toFixed(2));
+          res.setHeader("x-chaosvoice-chunks", String(chunks.length));
+          return res.status(502).json({ error: { message: attempt.error ?? "TTS proxy failed", type: "api_error" } });
+        }
+        chunkBuffers.push(attempt.audio);
       }
-      if (!attempt.ok || !attempt.audio) {
-        res.setHeader("x-litellm-attempted-fallbacks", String(fallbacks));
-        res.setHeader("x-litellm-model-id", alias);
-        return res.status(502).json({ error: { message: attempt.error ?? "TTS proxy failed", type: "api_error" } });
-      }
+      const audio = concatProxyAudio(chunkBuffers, fmtKey);
       res.setHeader("Content-Type", fmt.contentType);
       res.setHeader("x-litellm-attempted-fallbacks", String(fallbacks));
       res.setHeader("x-litellm-model-id", alias);
-      return res.status(200).send(attempt.audio);
+      res.setHeader("x-chaosvoice-rules-applied", String(shielded.applied.length));
+      res.setHeader("x-chaosvoice-shield-ms", shielded.elapsedMs.toFixed(2));
+      res.setHeader("x-chaosvoice-chunks", String(chunks.length));
+      return res.status(200).send(audio);
     } catch (e: unknown) {
       res.setHeader("x-litellm-model-id", alias);
       return res.status(500).json({ error: { message: e instanceof Error ? e.message : String(e), type: "api_error" } });

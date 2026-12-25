@@ -61,6 +61,27 @@ describe("mutateSeeds", () => {
     expect(out).toHaveLength(2);
     expect(out.map((m) => m.trap)).toEqual(["compound", "phonetic"]);
   });
+
+  it("reserves 1 slot for the deterministic converter pipeline when includeConverters is true", async () => {
+    const client = {
+      chat: async () =>
+        JSON.stringify({
+          children: [
+            { text: "LLM child one", language_code: "en-IN", speaker: "aparna_en_companion", trap: "a", why: "" },
+            { text: "LLM child two", language_code: "en-IN", speaker: "aparna_en_companion", trap: "b", why: "" },
+            { text: "LLM child three", language_code: "en-IN", speaker: "aparna_en_companion", trap: "c", why: "" },
+          ],
+        }),
+    } as never;
+    const out = await mutateSeeds(
+      client,
+      { text: "Please listen carefully today", trap: "seed", score: 50, speaker: "aparna_en_companion", language_code: "en-IN" },
+      { children: 3, includeConverters: true },
+    );
+    expect(out).toHaveLength(3);
+    expect(out.filter((m) => m.trap.includes("converter-pipeline"))).toHaveLength(1);
+    expect(out.filter((m) => !m.trap.includes("converter-pipeline"))).toHaveLength(2);
+  });
 });
 
 describe("healFailure", () => {

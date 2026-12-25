@@ -49,7 +49,7 @@ export function Chaos() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [severityFilter, setSeverityFilter] = useState<Severity | null>(null);
   const [shieldText, setShieldText] = useState(DEFAULT_SHIELD_TEXT);
-  const [disabledChecks, setDisabledChecks] = useState<Record<string, boolean>>({});
+  const [disabledRuleIds, setDisabledRuleIds] = useState<Record<string, boolean>>({});
   const [liveItem, setLiveItem] = useState<ImmunizedPublic | null>(null);
   const [liveStatus, setLiveStatus] = useState<string | null>(null);
   const [liveBusy, setLiveBusy] = useState(false);
@@ -60,7 +60,15 @@ export function Chaos() {
     loadShieldRules().then(setRules).catch(() => setRules([]));
   }, []);
 
-  const shieldResult = useMemo(() => runShield(shieldText, rules), [shieldText, rules]);
+  const activeRules = useMemo(
+    () => rules.filter((r) => !disabledRuleIds[r.id]),
+    [rules, disabledRuleIds],
+  );
+  const disabledList = useMemo(
+    () => Object.entries(disabledRuleIds).filter(([, off]) => off).map(([id]) => id),
+    [disabledRuleIds],
+  );
+  const shieldResult = useMemo(() => runShield(shieldText, activeRules), [shieldText, activeRules]);
 
   if (chaos === undefined) {
     return (
@@ -288,14 +296,14 @@ export function Chaos() {
                     </p>
                     <div className="pk-list">
                       {immunized.rule && (() => {
-                        const key = `${immunized.nodeId}:${immunized.rule!.id}`;
-                        const enabled = !disabledChecks[key];
+                        const ruleId = immunized.rule!.id;
+                        const enabled = !disabledRuleIds[ruleId];
                         return (
                           <PreRequestCheckCard
-                            key={key}
+                            key={`${immunized.nodeId}:auto:${ruleId}`}
                             rule={immunized.rule}
                             enabled={enabled}
-                            onToggle={() => setDisabledChecks((prev) => ({ ...prev, [key]: enabled }))}
+                            onToggle={() => setDisabledRuleIds((prev) => ({ ...prev, [ruleId]: enabled }))}
                             latencyMs={immunized.elapsedMs}
                             fallback="baseline shield"
                             tier="PRO"
@@ -303,19 +311,19 @@ export function Chaos() {
                         );
                       })()}
                       {immunized.applied.map((a, i) => {
-                        const key = `${immunized.nodeId}:applied:${a.ruleId}:${i}`;
-                        const enabled = !disabledChecks[key];
-                        const fullRule = rules.find((r) => r.id === a.ruleId) ?? a;
+                        const ruleId = a.ruleId;
+                        const enabled = !disabledRuleIds[ruleId];
+                        const fullRule = rules.find((r) => r.id === ruleId) ?? a;
                         const nextFallback =
                           i + 1 < immunized.applied.length
                             ? immunized.applied[i + 1].ruleId
                             : "Sarvam's latest TTS model";
                         return (
                           <PreRequestCheckCard
-                            key={key}
+                            key={`${immunized.nodeId}:applied:${ruleId}:${i}`}
                             rule={fullRule}
                             enabled={enabled}
-                            onToggle={() => setDisabledChecks((prev) => ({ ...prev, [key]: enabled }))}
+                            onToggle={() => setDisabledRuleIds((prev) => ({ ...prev, [ruleId]: enabled }))}
                             latencyMs={immunized.elapsedMs}
                             fallback={nextFallback}
                             tier="BASIC"
@@ -361,6 +369,15 @@ export function Chaos() {
 
       <section className="section">
         <h2>Shield Playground <span className="count">runs in your browser · no backend</span></h2>
+        {disabledList.length > 0 && (
+          <div className="triage-row" style={{ marginBottom: 12 }}>
+            <span className="chip warn">{disabledList.length} rule(s) disabled</span>
+            <span className="meta">{disabledList.join(", ")}</span>
+            <button type="button" className="btn ghost btn-xs" onClick={() => setDisabledRuleIds({})}>
+              Re-enable all
+            </button>
+          </div>
+        )}
         <div className="example-row">
           {SHIELD_EXAMPLES.map((e) => (
             <button key={e.label} className="btn ghost" onClick={() => setShieldText(e.text)}>

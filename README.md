@@ -3,7 +3,7 @@
 **Break it, then heal it.** An autonomous red-teaming fuzzer and a sub-millisecond deterministic preflight shield for **Sarvam's latest TTS model** — built for the **Sarvam Year-End Hackathon 2026**, Beta Testers track.
 
 [![Live site](https://img.shields.io/badge/live-gourav--shetty.github.io%2Fsarvam--break--lab-f2b544?style=flat-square)](https://gourav-shetty.github.io/sarvam-break-lab/)
-[![Tests](https://img.shields.io/badge/tests-159%20passing-5fd38d?style=flat-square)](#quick-start)
+[![Tests](https://img.shields.io/badge/tests-161%20passing-5fd38d?style=flat-square)](#quick-start)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178c6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Node](https://img.shields.io/badge/Node-24-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Hackathon](https://img.shields.io/badge/Sarvam%20Year--End%20Hackathon-2026%20%C2%B7%20Beta%20Testers-ff6b5e?style=flat-square)](https://www.sarvam.ai/year-end-hackathon)
@@ -33,7 +33,7 @@ Then it goes further: the **Ecosystem pass** runs one trap through the rest of t
 | Break Board | **54 / 6 / 7** PASS / WARN / FAIL of 67 cases |
 | Public baseline (Bulbul v4 Flash) | **38 / 6 / 23** on the same suite |
 | Indian languages | [**10 / 10**](#indian-languages--10--10) work end-to-end |
-| Tests | **159** passing |
+| Tests | **161** passing |
 
 ## Quick tour
 
@@ -252,7 +252,7 @@ npm run export:site    # scrub + copy public data and clips into web/public
 npm run web:build      # build the static site into web/dist
 npm run dev            # local server on http://localhost:8787/sarvam-break-lab/
 npm run web:dev        # Vite dev server on http://localhost:5173/sarvam-break-lab/
-npm test               # vitest (159 tests)
+npm test               # vitest (161 tests)
 npm run check:secrets  # scan tracked files + git history for secrets
 ```
 
@@ -260,7 +260,7 @@ Or trigger the cloud runner: **Actions → ChaosVoice fuzz → Run workflow** (n
 
 ### Local OpenAI-compatible TTS proxy (`/v1/audio/speech`)
 
-When running the local server (`npm run dev`), ChaosVoice also exposes a drop-in OpenAI-shaped speech endpoint on `http://localhost:8787/v1/audio/speech`. It maps the logical alias `sarvam-tts` to `TTS_MODEL` from `.env`, translates OpenAI voice names (`alloy`, `amber`, `ash`, `coral`, `echo`, `fable`, `nova`, `onyx`, `sage`, `shimmer`) and formats (`mp3`, `opus`, `pcm`, `wav`), and retries once on a fallback speaker (`x-litellm-attempted-fallbacks: 1`, `x-litellm-model-id: sarvam-tts`).
+When running the local server (`npm run dev`), ChaosVoice also exposes a self-healing OpenAI-shaped speech endpoint on `http://localhost:8787/v1/audio/speech`. It runs `shield(input)` before synthesis (concatenating `<=500`-char chunks automatically via `ffmpeg` for `mp3`/`opus`/`wav`, or byte concat for `pcm`), maps the logical alias `sarvam-tts` to `TTS_MODEL` from `.env`, translates OpenAI voice names (`alloy`, `amber`, `ash`, `coral`, `echo`, `fable`, `nova`, `onyx`, `sage`, `shimmer`) and formats (`mp3`, `opus`, `pcm`, `wav`), retries once on a fallback speaker, and returns safe telemetry headers (`x-chaosvoice-rules-applied`, `x-chaosvoice-shield-ms`, `x-chaosvoice-chunks`, `x-litellm-attempted-fallbacks`, `x-litellm-model-id: sarvam-tts`).
 
 ```bash
 curl -X POST http://localhost:8787/v1/audio/speech \

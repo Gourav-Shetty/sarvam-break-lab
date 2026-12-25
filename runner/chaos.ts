@@ -261,11 +261,13 @@ export async function mutateSeeds(
   opts: { children?: number; includeConverters?: boolean; converters?: readonly Converter[] } = {},
 ): Promise<Mutant[]> {
   const count = Math.max(1, opts.children ?? 3);
+  const reserveConverterSlot = Boolean(opts.includeConverters && count >= 2);
+  const llmLimit = reserveConverterSlot ? count - 1 : count;
   const raw = await client.chat([
     { role: "system", content: MUTATOR_SYSTEM },
     {
       role: "user",
-      content: `Seed trap: ${parent.trap}\nSeed score: ${parent.score}\nSeed speaker: ${parent.speaker}\nSeed language: ${parent.language_code}\nSeed text:\n${parent.text}\n\nProduce ${count} harder child prompts.`,
+      content: `Seed trap: ${parent.trap}\nSeed score: ${parent.score}\nSeed speaker: ${parent.speaker}\nSeed language: ${parent.language_code}\nSeed text:\n${parent.text}\n\nProduce ${llmLimit} harder child prompts.`,
     },
   ]);
   const parsed = parseJsonObject(raw);
@@ -288,10 +290,10 @@ export async function mutateSeeds(
       trap: typeof m.trap === "string" ? m.trap : "mutation",
       why: typeof m.why === "string" ? m.why : "",
     });
-    if (out.length >= count) break;
+    if (out.length >= llmLimit) break;
   }
 
-  // Deterministic converter branch (PyRIT-style composable operators) supplements 105B when enabled.
+  // Deterministic converter branch (PyRIT-style composable operators) gets a reserved slot without growing the TTS budget.
   if (opts.includeConverters && out.length < count && VOICE_LANG[parent.speaker]) {
     const pipeline = opts.converters ?? MUTATION_CONVERTERS;
     const converted = await runConverterPipeline(parent.text, pipeline);

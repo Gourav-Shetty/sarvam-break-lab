@@ -173,7 +173,7 @@ describe("API", () => {
     expect((await request(app).post("/api/dictate").set("Content-Type", "audio/webm").send(Buffer.alloc(0))).status).toBe(400);
   });
 
-  it("POST /v1/audio/speech proxies OpenAI-shaped requests with safe alias headers", async () => {
+  it("POST /v1/audio/speech shields input, proxies OpenAI-shaped requests, and emits safe headers", async () => {
     const seen: Record<string, unknown>[] = [];
     const client = {
       tts: async (req: Record<string, unknown>) => {
@@ -184,14 +184,39 @@ describe("API", () => {
     const app = makeApp({ client });
     const res = await request(app)
       .post("/v1/audio/speech")
-      .send({ model: "sarvam-tts", input: "hello", voice: "alloy", response_format: "mp3" });
+      .send({ model: "sarvam-tts", input: '<break time="1s"/>**Listen** now.', voice: "alloy", response_format: "mp3" });
     expect(res.status).toBe(200);
     expect(res.headers["content-type"]).toMatch(/audio\/mpeg/);
     expect(res.headers["x-litellm-attempted-fallbacks"]).toBe("0");
     expect(res.headers["x-litellm-model-id"]).toBe("sarvam-tts");
+    expect(Number(res.headers["x-chaosvoice-rules-applied"])).toBeGreaterThanOrEqual(2);
+    expect(Number(res.headers["x-chaosvoice-shield-ms"])).toBeGreaterThanOrEqual(0);
+    expect(res.headers["x-chaosvoice-chunks"]).toBe("1");
+    expect(seen[0].text).toBe("... Listen now.");
     expect(seen[0].speaker).toBe("aparna_en_companion");
     expect(seen[0].output_audio_codec).toBe("mp3");
     expect((await request(app).post("/v1/audio/speech").send({ model: "sarvam-tts", input: "" })).status).toBe(400);
+  });
+
+  it("POST /v1/audio/speech splits long input into <=500-char chunks and concatenates audio", async () => {
+    const seen: string[] = [];
+    const client = {
+      tts: async (req: Record<string, unknown>) => {
+        seen.push(String(req.text));
+        return { ok: true, status: 200, warnings: [], latencyMs: 30, audio: Buffer.from([seen.length, seen.length]) };
+      },
+    } as never;
+    const app = makeApp({ client });
+    const longInput = "The last train leaves at midnight and the platform is quiet. ".repeat(11).trim();
+    const res = await request(app)
+      .post("/v1/audio/speech")
+      .send({ model: "sarvam-tts", input: longInput, voice: "alloy", response_format: "pcm" });
+    expect(res.status).toBe(200);
+    expect(seen.length).toBeGreaterThan(1);
+    expect(seen.every((c) => c.length <= 500)).toBe(true);
+    expect(res.headers["x-chaosvoice-chunks"]).toBe(String(seen.length));
+    expect(res.headers["content-type"]).toMatch(/audio\/pcm/);
+    expect(res.body.length).toBe(seen.length * 2);
   });
 
   it("POST /v1/audio/speech retries once with a fallback speaker when the primary call fails", async () => {
