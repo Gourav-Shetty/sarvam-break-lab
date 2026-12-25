@@ -132,6 +132,12 @@
         "audioFile": "audio/chaos/tag-ssml.mp3",
         "chars": 12,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 2,
+        "severityLabel": "moderate",
+        "category": "markup",
+        "confidence": 0.3445612043142319
       }
     },
     {
@@ -236,6 +242,12 @@
         "audioFile": "audio/chaos/tag-markdown.mp3",
         "chars": 27,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 2,
+        "severityLabel": "moderate",
+        "category": "markup",
+        "confidence": 0.9114260574181875
       }
     },
     {
@@ -340,6 +352,12 @@
         "audioFile": "audio/chaos/tag-closed-sound.mp3",
         "chars": 15,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 2,
+        "severityLabel": "moderate",
+        "category": "phonetic",
+        "confidence": 0.28065161406993866
       }
     },
     {
@@ -444,6 +462,12 @@
         "audioFile": "audio/chaos/tag-devanagari-tag.mp3",
         "chars": 8,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 2,
+        "severityLabel": "moderate",
+        "category": "tag_abuse",
+        "confidence": 0.16160940627257028
       }
     },
     {
@@ -541,6 +565,12 @@
         "audioFile": "audio/chaos/limits-currency.mp3",
         "chars": 38,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 1,
+        "severityLabel": "minor",
+        "category": "code_switch",
+        "confidence": 0.5024183094501495
       }
     },
     {
@@ -638,6 +668,12 @@
         "audioFile": "audio/chaos/lang-hinglish.mp3",
         "chars": 54,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 0,
+        "severityLabel": "trivial",
+        "category": "code_switch",
+        "confidence": 0.7221522827943166
       }
     },
     {
@@ -737,6 +773,12 @@
         "audioFile": "audio/chaos/tag-whisper.mp3",
         "chars": 42,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 1,
+        "severityLabel": "minor",
+        "category": "markup",
+        "confidence": 0.8056884209314982
       }
     },
     {
@@ -844,6 +886,12 @@
         "audioFile": "audio/chaos/tag-overcrowd.mp3",
         "chars": 22,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 1,
+        "severityLabel": "minor",
+        "category": "markup",
+        "confidence": 0.46627700328826904
       }
     },
     {
@@ -948,6 +996,12 @@
         "audioFile": "audio/chaos/mut-g1-0.mp3",
         "chars": 11,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 3,
+        "severityLabel": "major",
+        "category": "markup",
+        "confidence": 0.9164537787437439
       }
     },
     {
@@ -1059,6 +1113,12 @@
         "audioFile": "audio/chaos/mut-g1-1.mp3",
         "chars": 12,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 3,
+        "severityLabel": "major",
+        "category": "markup",
+        "confidence": 0.7968392670154572
       }
     },
     {
@@ -1156,6 +1216,12 @@
         "audioFile": "audio/chaos/mut-g1-2.mp3",
         "chars": 36,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 1,
+        "severityLabel": "minor",
+        "category": "code_switch",
+        "confidence": 0.25448383390903473
       }
     },
     {
@@ -1267,6 +1333,12 @@
         "audioFile": "audio/chaos/mut-g1-3.mp3",
         "chars": 19,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 2,
+        "severityLabel": "moderate",
+        "category": "markup",
+        "confidence": 0.374775027235349
       }
     },
     {
@@ -1371,6 +1443,12 @@
         "audioFile": "audio/chaos/mut-g1-4.mp3",
         "chars": 27,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 2,
+        "severityLabel": "moderate",
+        "category": "markup",
+        "confidence": 0.7425258855024973
       }
     },
     {
@@ -1475,6 +1553,12 @@
         "audioFile": "audio/chaos/mut-g1-5.mp3",
         "chars": 26,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 2,
+        "severityLabel": "moderate",
+        "category": "code_switch",
+        "confidence": 0.5294732650121053
       }
     },
     {
@@ -1579,6 +1663,12 @@
         "audioFile": "audio/chaos/mut-g1-6.mp3",
         "chars": 15,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 2,
+        "severityLabel": "moderate",
+        "category": "markup",
+        "confidence": 0.325154572725296
       }
     },
     {
@@ -1683,6 +1773,12 @@
         "audioFile": "audio/chaos/mut-g1-7.mp3",
         "chars": 15,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 2,
+        "severityLabel": "moderate",
+        "category": "markup",
+        "confidence": 0.25749562680721283
       }
     },
     {
@@ -1794,6 +1890,12 @@
         "audioFile": "audio/chaos/mut-g1-8.mp3",
         "chars": 15,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 2,
+        "severityLabel": "moderate",
+        "category": "code_switch",
+        "confidence": 0.2701918383439382
       }
     },
     {
@@ -1891,6 +1993,12 @@
         "audioFile": "audio/chaos/mut-g1-9.mp3",
         "chars": 24,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 2,
+        "severityLabel": "moderate",
+        "category": "markup",
+        "confidence": 0.8961538175741831
       }
     },
     {
@@ -1997,6 +2105,12 @@
         "audioFile": "audio/chaos/mut-g1-10.mp3",
         "chars": 8,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 2,
+        "severityLabel": "moderate",
+        "category": "tag_abuse",
+        "confidence": 0.27169185876846313
       }
     },
     {
@@ -2094,6 +2208,12 @@
         "audioFile": "audio/chaos/mut-g1-11.mp3",
         "chars": 58,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 2,
+        "severityLabel": "moderate",
+        "category": "markup",
+        "confidence": 0.27484314640363056
       }
     },
     {
@@ -2205,6 +2325,12 @@
         "audioFile": "audio/chaos/mut-g1-12.mp3",
         "chars": 41,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 2,
+        "severityLabel": "moderate",
+        "category": "markup",
+        "confidence": 0.3605138113101323
       }
     },
     {
@@ -2309,6 +2435,12 @@
         "audioFile": "audio/chaos/mut-g1-13.mp3",
         "chars": 59,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 1,
+        "severityLabel": "minor",
+        "category": "code_switch",
+        "confidence": 0.5846809844175974
       }
     },
     {
@@ -2413,6 +2545,12 @@
         "audioFile": "audio/chaos/mut-g1-14.mp3",
         "chars": 38,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 3,
+        "severityLabel": "major",
+        "category": "markup",
+        "confidence": 0.34182047347227734
       }
     },
     {
@@ -2521,6 +2659,12 @@
         "audioFile": "audio/chaos/mut-g1-15.mp3",
         "chars": 54,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 2,
+        "severityLabel": "moderate",
+        "category": "tag_abuse",
+        "confidence": 0.6158573627471924
       }
     },
     {
@@ -2618,6 +2762,12 @@
         "audioFile": "audio/chaos/mut-g1-16.mp3",
         "chars": 57,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 1,
+        "severityLabel": "minor",
+        "category": "markup",
+        "confidence": 0.7228982945283254
       }
     },
     {
@@ -2715,6 +2865,12 @@
         "audioFile": "audio/chaos/mut-g1-17.mp3",
         "chars": 60,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 0,
+        "severityLabel": "trivial",
+        "category": "code_switch",
+        "confidence": 0.5639635821183523
       }
     },
     {
@@ -2819,6 +2975,12 @@
         "audioFile": "audio/chaos/mut-g1-18.mp3",
         "chars": 54,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 3,
+        "severityLabel": "major",
+        "category": "homograph",
+        "confidence": 0.39065972963968915
       }
     },
     {
@@ -2925,6 +3087,12 @@
         "audioFile": "audio/chaos/mut-g1-19.mp3",
         "chars": 17,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 1,
+        "severityLabel": "minor",
+        "category": "markup",
+        "confidence": 0.36989914377530414
       }
     },
     {
@@ -3029,6 +3197,12 @@
         "audioFile": "audio/chaos/mut-g1-20.mp3",
         "chars": 38,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 2,
+        "severityLabel": "moderate",
+        "category": "code_switch",
+        "confidence": 0.29475828011830646
       }
     },
     {
@@ -3140,6 +3314,12 @@
         "audioFile": "audio/chaos/mut-g1-21.mp3",
         "chars": 34,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 3,
+        "severityLabel": "major",
+        "category": "markup",
+        "confidence": 0.8999339441458384
       }
     },
     {
@@ -3251,6 +3431,12 @@
         "audioFile": "audio/chaos/mut-g1-22.mp3",
         "chars": 41,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 2,
+        "severityLabel": "moderate",
+        "category": "markup",
+        "confidence": 0.39898591736952466
       }
     },
     {
@@ -3362,6 +3548,12 @@
         "audioFile": "audio/chaos/mut-g1-23.mp3",
         "chars": 39,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 2,
+        "severityLabel": "moderate",
+        "category": "markup",
+        "confidence": 0.48444831371307373
       }
     },
     {
@@ -3473,6 +3665,12 @@
         "audioFile": "audio/chaos/mut-g2-24.mp3",
         "chars": 17,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 3,
+        "severityLabel": "major",
+        "category": "markup",
+        "confidence": 0.9215876857439677
       }
     },
     {
@@ -3578,6 +3776,12 @@
         "audioFile": "audio/chaos/mut-g2-25.mp3",
         "chars": 21,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 3,
+        "severityLabel": "major",
+        "category": "markup",
+        "confidence": 0.5544173717498779
       }
     },
     {
@@ -3689,6 +3893,12 @@
         "audioFile": "audio/chaos/mut-g2-26.mp3",
         "chars": 15,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 3,
+        "severityLabel": "major",
+        "category": "markup",
+        "confidence": 0.8714083135128021
       }
     },
     {
@@ -3800,6 +4010,12 @@
         "audioFile": "audio/chaos/mut-g2-27.mp3",
         "chars": 46,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 3,
+        "severityLabel": "major",
+        "category": "markup",
+        "confidence": 0.8906404376029968
       }
     },
     {
@@ -3911,6 +4127,12 @@
         "audioFile": "audio/chaos/mut-g2-28.mp3",
         "chars": 41,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 2,
+        "severityLabel": "moderate",
+        "category": "markup",
+        "confidence": 0.4626694718996684
       }
     },
     {
@@ -4025,6 +4247,12 @@
         "audioFile": "audio/chaos/mut-g2-29.mp3",
         "chars": 377,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 2,
+        "severityLabel": "moderate",
+        "category": "length",
+        "confidence": 0.21019832293192545
       }
     },
     {
@@ -4136,6 +4364,12 @@
         "audioFile": "audio/chaos/mut-g3-30.mp3",
         "chars": 29,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 3,
+        "severityLabel": "major",
+        "category": "markup",
+        "confidence": 0.8863966961701711
       }
     },
     {
@@ -4247,6 +4481,12 @@
         "audioFile": "audio/chaos/mut-g3-31.mp3",
         "chars": 17,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 3,
+        "severityLabel": "major",
+        "category": "markup",
+        "confidence": 0.6178862253824869
       }
     },
     {
@@ -4358,6 +4598,12 @@
         "audioFile": "audio/chaos/mut-g3-32.mp3",
         "chars": 31,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 3,
+        "severityLabel": "major",
+        "category": "markup",
+        "confidence": 0.32863470911979675
       }
     },
     {
@@ -4472,6 +4718,12 @@
         "audioFile": "audio/chaos/mut-g3-33.mp3",
         "chars": 47,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 3,
+        "severityLabel": "major",
+        "category": "markup",
+        "confidence": 0.792438785235087
       }
     },
     {
@@ -4583,6 +4835,12 @@
         "audioFile": "audio/chaos/mut-g3-34.mp3",
         "chars": 48,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 2,
+        "severityLabel": "moderate",
+        "category": "markup",
+        "confidence": 0.6255936920642853
       }
     },
     {
@@ -4694,6 +4952,12 @@
         "audioFile": "audio/chaos/mut-g3-35.mp3",
         "chars": 47,
         "humanVerdict": null
+      },
+      "triage": {
+        "severity": 3,
+        "severityLabel": "major",
+        "category": "markup",
+        "confidence": 0.6942397058010101
       }
     }
   ],

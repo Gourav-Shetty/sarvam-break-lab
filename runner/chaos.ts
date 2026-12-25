@@ -106,9 +106,10 @@ export async function triageNode(
     const sev = answers.severity as { score?: number; confidence?: number } | undefined;
     const cat = answers.category as { choice?: string; confidence?: number } | undefined;
     if (!sev || typeof sev.score !== "number" || !cat || typeof cat.choice !== "string") return null;
+    const idx = Math.max(0, Math.min(SEVERITY_LABELS.length - 1, Math.round(sev.score)));
     return {
-      severity: sev.score,
-      severityLabel: SEVERITY_LABELS[sev.score] ?? String(sev.score),
+      severity: idx,
+      severityLabel: SEVERITY_LABELS[idx],
       category: cat.choice,
       confidence: cat.confidence,
     };
