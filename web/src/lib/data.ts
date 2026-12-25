@@ -110,33 +110,35 @@ export interface ChaosPublic {
 }
 
 const base = import.meta.env.BASE_URL;
+// Data files change on every deploy; revalidate instead of trusting the HTTP cache.
+const fresh: RequestInit = { cache: "no-cache" };
 
 export async function loadBoard(): Promise<BoardData> {
-  const res = await fetch(`${base}data/break-board.json`);
+  const res = await fetch(`${base}data/break-board.json`, fresh);
   if (!res.ok) throw new Error(`Could not load break-board.json (HTTP ${res.status})`);
   return (await res.json()) as BoardData;
 }
 
 export async function loadShowcase(): Promise<ShowcasePublic | null> {
-  const res = await fetch(`${base}data/showcase.json`);
+  const res = await fetch(`${base}data/showcase.json`, fresh);
   if (!res.ok) return null;
   return (await res.json()) as ShowcasePublic;
 }
 
 export async function loadChaos(): Promise<ChaosPublic | null> {
-  const res = await fetch(`${base}data/chaos.json`);
+  const res = await fetch(`${base}data/chaos.json`, fresh);
   if (!res.ok) return null;
   return (await res.json()) as ChaosPublic;
 }
 
 export async function loadMultilingual(): Promise<MultilingualPublic | null> {
-  const res = await fetch(`${base}data/multilingual.json`);
+  const res = await fetch(`${base}data/multilingual.json`, fresh);
   if (!res.ok) return null;
   return (await res.json()) as MultilingualPublic;
 }
 
 export async function loadBaseline(): Promise<BaselinePublic | null> {
-  const res = await fetch(`${base}data/baseline.json`);
+  const res = await fetch(`${base}data/baseline.json`, fresh);
   if (!res.ok) return null;
   return (await res.json()) as BaselinePublic;
 }
@@ -145,7 +147,7 @@ export async function loadShieldRules(): Promise<ShieldRule[]> {
   const rules: ShieldRule[] = [];
   for (const name of ["shield-rules.json", "shield-auto-rules.json"]) {
     try {
-      const res = await fetch(`${base}data/${name}`);
+      const res = await fetch(`${base}data/${name}`, fresh);
       if (!res.ok) continue;
       const json = (await res.json()) as { rules?: ShieldRule[] };
       if (Array.isArray(json.rules)) rules.push(...json.rules);
