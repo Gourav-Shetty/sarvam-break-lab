@@ -7,6 +7,7 @@ import { Waveform } from "../components/Waveform";
 import { SeverityCards, nodeSeverity, type Severity } from "../components/SeverityCards";
 import { AttackFlow } from "../components/AttackFlow";
 import { NodeDrawer } from "../components/NodeDrawer";
+import { PreRequestCheckCard } from "../components/PreRequestCheckCard";
 import { formatMs, verdictClass } from "../lib/format";
 
 const DEFAULT_SHIELD_TEXT = '<break time="1s"/>**Listen** to ₹1,50,000 on SQL.';
@@ -48,6 +49,7 @@ export function Chaos() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [severityFilter, setSeverityFilter] = useState<Severity | null>(null);
   const [shieldText, setShieldText] = useState(DEFAULT_SHIELD_TEXT);
+  const [disabledChecks, setDisabledChecks] = useState<Record<string, boolean>>({});
   const [liveItem, setLiveItem] = useState<ImmunizedPublic | null>(null);
   const [liveStatus, setLiveStatus] = useState<string | null>(null);
   const [liveBusy, setLiveBusy] = useState(false);
@@ -279,6 +281,43 @@ export function Chaos() {
                       shield() ran in {immunized.elapsedMs.toFixed(2)}ms · {immunized.chunks.length} chunk(s) ·{" "}
                       {immunized.applied.map((a) => a.ruleId).join(", ") || "no rules applied"}
                     </p>
+                    <div className="pk-list">
+                      {immunized.rule && (() => {
+                        const key = `${immunized.nodeId}:${immunized.rule!.id}`;
+                        const enabled = !disabledChecks[key];
+                        return (
+                          <PreRequestCheckCard
+                            key={key}
+                            rule={immunized.rule}
+                            enabled={enabled}
+                            onToggle={() => setDisabledChecks((prev) => ({ ...prev, [key]: enabled }))}
+                            latencyMs={immunized.elapsedMs}
+                            fallback="baseline shield"
+                            tier="PRO"
+                          />
+                        );
+                      })()}
+                      {immunized.applied.map((a, i) => {
+                        const key = `${immunized.nodeId}:applied:${a.ruleId}:${i}`;
+                        const enabled = !disabledChecks[key];
+                        const fullRule = rules.find((r) => r.id === a.ruleId) ?? a;
+                        const nextFallback =
+                          i + 1 < immunized.applied.length
+                            ? immunized.applied[i + 1].ruleId
+                            : "Sarvam's latest TTS model";
+                        return (
+                          <PreRequestCheckCard
+                            key={key}
+                            rule={fullRule}
+                            enabled={enabled}
+                            onToggle={() => setDisabledChecks((prev) => ({ ...prev, [key]: enabled }))}
+                            latencyMs={immunized.elapsedMs}
+                            fallback={nextFallback}
+                            tier="BASIC"
+                          />
+                        );
+                      })}
+                    </div>
                     <div className="dual-wave">
                       <div className="wave-card bad">
                         <div className="wave-title">Unshielded <span>score {immunized.before.score}</span></div>
