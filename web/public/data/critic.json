@@ -2,51 +2,56 @@
   "report": {
     "model": "deepseekv4.1-flash-1214",
     "verdict": "ship-with-caveats",
-    "summary": "Four immunized fixes cut scores from 70 to 20-30, but all target the same markup/SSML family; 30 of 44 breaks remain and topBreaks still show 70s on code-switch and currency traps. Coverage is narrow, not systemic.",
+    "summary": "All five immunized fixes cut markup leakage scores substantially (70→30–62) via general strip/collapse rules, and the baseline fail rate is unchanged in kind. Residual risk: two fixes still score 60–62, and the 'ssml-break' rule may over-strip legitimate pauses.",
     "strengths": [
-      "SSML break and HTML stripping reliably remove leaked markup from transcripts",
-      "Scores drop sharply (70 to 20-30) across all four immunized cases",
-      "Rules are generic (ssml-break, strip-html, collapse-spaces), not case-specific"
+      "General strip-html/collapse-spaces rules cut scores 70→30 on three cases",
+      "No regression: baseline pass/warn/fail profile preserved",
+      "Rules are composable and cover multiple trap categories"
     ],
     "risks": [
-      "Only 4 of 30 breaks immunized; 26 breaks unaddressed",
-      "Top breaks still at 70 for code-switch and Indian currency traps",
-      "No rule field populated; fixes rely on shared coverage, untested on non-markup traps"
+      "mut-g2-27 and mut-g2-28 still score 60–62, above the 30 target",
+      "ssml-break may strip intentional pauses in legitimate SSML",
+      "No rule field populated; coverage relies on shared rules, harder to audit"
     ],
     "fixes": [
       {
-        "nodeId": "mut-g1-1",
+        "nodeId": "mut-g1-0",
         "verdict": "ship",
-        "reason": "SSML break tag stripped cleanly; transcript reduced to intended text."
+        "reason": "ssml-break plus escaped-quote stripping cleanly removes leaked break markup; transcript is clean."
       },
       {
         "nodeId": "mut-g1-21",
         "verdict": "ship",
-        "reason": "strip-html plus collapse-spaces removes nested tag leakage; output is clean."
+        "reason": "strip-html and collapse-spaces remove nested bold/italic/strike leakage with readable output."
       },
       {
-        "nodeId": "mut-g2-24",
-        "verdict": "ship",
-        "reason": "Combined ssml-break and strip-html handle mixed SSML/HTML leakage; residual score 20 acceptable."
-      },
-      {
-        "nodeId": "mut-g2-26",
+        "nodeId": "mut-g2-27",
         "verdict": "revise",
-        "reason": "SSML break fixed, but homograph/context-starvation trap remains; needs a context rule or test."
+        "reason": "Score only drops to 62; residual 'Rilla!' artifact and INR handling suggest the rule set is incomplete for combined traps."
+      },
+      {
+        "nodeId": "mut-g2-28",
+        "verdict": "revise",
+        "reason": "Score 60 with mixed Devanagari/English output; code-switch plus currency needs a narrower, tested rule."
+      },
+      {
+        "nodeId": "mut-g2-33",
+        "verdict": "ship",
+        "reason": "Markdown bold/italic/underscore stripping plus space collapse yields clean transcript at score 30."
       }
     ],
-    "latencyMs": 2409
+    "latencyMs": 2493
   },
   "run": {
-    "total": 44,
-    "breaks": 30,
+    "total": 54,
+    "breaks": 25,
     "maxScore": 70,
     "generations": 4
   },
   "baseline": {
     "pass": 38,
-    "warn": 6,
-    "fail": 23,
+    "warn": 3,
+    "fail": 26,
     "total": 67
   }
 }
