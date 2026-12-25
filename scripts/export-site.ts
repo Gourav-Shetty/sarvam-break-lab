@@ -143,6 +143,7 @@ if (existsSync(chaosPath)) {
       items.push({
         nodeId: it.nodeId,
         rule: it.rule,
+        coveredBy: it.coveredBy,
         shielded: it.shielded,
         chunks: it.chunks,
         applied: it.applied,

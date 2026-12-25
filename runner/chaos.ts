@@ -362,6 +362,9 @@ export async function healFailure(
   if (productionBefore.text !== input.text) {
     const judged = await judgeShielded(productionBefore);
     if (!judged.ok) return { rule: null, before: input.before, reason: judged.reason };
+    if (judged.score >= input.before.score) {
+      return { rule: null, before: input.before, reason: "covered by baseline rules but the score did not drop" };
+    }
     return {
       rule: null,
       coveredBy: productionBefore.applied.map((a) => a.ruleId),
