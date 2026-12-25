@@ -8,11 +8,14 @@ Two posts earn the 20 leaderboard points (10 each). Tag **@SarvamAI** and **@Sar
 
 ## Post 1 — the build (X / LinkedIn)
 
-> I'm building **Sarvam Break Lab** for the Sarvam Year-End Hackathon (Beta Testers track).
+> I'm building **ChaosVoice** for the Sarvam Year-End Hackathon (Beta Testers track).
 >
-> Sarvam gave beta testers early access to their latest TTS model. Instead of only building an app with it, I built a 67-case adversarial suite to find where it breaks: 12 emotion and sound tags, tag mechanics, 11 languages, limits, voices and settings.
+> Sarvam gave beta testers early access to their latest TTS model. ChaosVoice is an autonomous red-teaming fuzzer plus a sub-millisecond deterministic preflight shield for it:
 >
-> Every failure gets a clip, a transcript and the rule that fired — published on a public Break Board. Plus a Showcase Studio that turns the recipes that survived into a 54-second Hinglish audio drama.
+> • 8 seed traps → Sarvam 105B mutates the worst ones over 3 generations
+> • Saaras + ffmpeg judge every clip (WER, tag leaks, stalls, leading-silence tax, clipping)
+> • A healer compiles a safe JSON rule and proves the break score drops
+> • `shield(text)` runs in <1ms before the TTS REST call — no LLM in the hot path
 >
 > Live: https://gourav-shetty.github.io/sarvam-break-lab/
 > Code: https://github.com/Gourav-Shetty/sarvam-break-lab
@@ -21,18 +24,16 @@ Two posts earn the 20 leaderboard points (10 each). Tag **@SarvamAI** and **@Sar
 
 ---
 
-## Post 2 — what broke (X / LinkedIn)
+## Post 2 — what broke and how we heal it (X / LinkedIn)
 
-> What breaks Sarvam's latest TTS model? I ran 67 adversarial cases. 54 passed, 6 warned, 7 failed.
+> What breaks Sarvam's latest TTS model? ChaosVoice's fuzzer found it — and compiled the fix.
 >
-> The interesting ones:
-> • SSML, Markdown, a closed sound tag and a Devanagari tag are all read aloud — only the 12 documented English tags are safe.
-> • A 499-character request took 30.6s once — p95 is 7.2s.
-> • Punctuation-only text returns 400.
-> • Settings were rock solid: pace, pitch, loudness, sample rate and codecs all passed 11/11.
-> • Tag adherence: 11 of 12 tags passed; the only warning was a speaking-rate heuristic on <sad>.
+> • SSML `<break>` tags are read aloud ("less than break time equals one s by greater than")
+> • Markdown is handled inconsistently: `**bold**` is silent, `_italic_` says "underscore" while still emphasising the word
+> • A malformed closed sound tag `[/LAUGH]` produced a hybrid: "Bye" + laugh + "LA" + scoff
+> • A tag written in Devanagari `<खुश>` is read as "less than khush, greater than"
 >
-> Full evidence, clips and transcripts on the Break Board — and the detailed report goes to the Sarvam team.
+> The shield turns each into a deterministic plain-text rule — no SSML, no runtime LLM, under 1ms. Every rule is checked against a golden set of clean sentences and proven with a before/after TTS + Saaras pass.
 >
 > https://gourav-shetty.github.io/sarvam-break-lab/
 >

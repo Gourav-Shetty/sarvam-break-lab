@@ -1,70 +1,74 @@
-# Sarvam Break Lab
+# ChaosVoice
 
-A stress-testing lab for **Sarvam's latest TTS model** (early access), built for the **Sarvam Year-End Hackathon 2026** — Beta Testers track.
+**Break it, then heal it.** An autonomous red-teaming fuzzer and a sub-millisecond deterministic preflight shield for **Sarvam's latest TTS model** (early access), built for the **Sarvam Year-End Hackathon 2026** — Beta Testers track.
 
-**Live Break Board:** https://gourav-shetty.github.io/sarvam-break-lab/
+**Live:** https://gourav-shetty.github.io/sarvam-break-lab/ (the repo name stays `sarvam-break-lab`; the product is ChaosVoice)
 
 ## What it is
 
-Two modes, one product:
+- **Offline fuzzer:** 8 seed traps → **Sarvam 105B** mutates the worst prompts into harder children over 3 generations → a judge built on **Saaras STT + ffmpeg audio metrics** scores every clip 0–100 (`S_break`: verdict, WER, tag leak, warnings, latency, leading-silence tax, stalls, clipping, duration drift).
+- **Healer:** 105B proposes one safe JSON rule (`regex_replace`, `verbalize_inr`, `phonetic_map`, `strip_stray_angles`); it must pass a 10-sentence golden set, must-change (vs auto rules), valid-tag preservation, and a before/after TTS + Saaras proof that the break score dropped. Only then is it appended to `data/shield-auto-rules.json`.
+- **Shield:** `shield(text)` applies baseline + auto rules deterministically in **under a millisecond**, then chunks the result to ≤500 characters at sentence boundaries — closing and reopening any open emotion tag across a split. No LLM in the hot path.
+- **UI:** Chaos home with **Attack Tree**, **dual waveform diff** (unshielded vs shielded, leading silence shaded), **⚡ Immunize**, and a **Shield Playground** that runs entirely in the browser.
+- **Cloud runner:** `.github/workflows/chaos.yml` (`workflow_dispatch`) runs fuzzing + healing + export on GitHub's Ubuntu runner and commits the cached data and clips; `deploy.yml` redeploys via `workflow_run`.
+- **Kept from Break Lab:** Break Board (67-case suite + human verdicts), Showcase ("The Last Train Home"), local Lab, Method.
 
-1. **Break Lab** — a 67-case adversarial suite across six dimensions: the 12 emotion and sound tags, tag mechanics, 11 languages and scripts, limits and edge inputs, voices and settings. Every case is scored by automated oracles (API warnings, Saaras STT round-trip, audio metrics, latency), and every failure is shown with a playable clip, a transcript and the rule that fired.
-2. **Showcase Studio** — *"The Last Train Home"*, a 54-second Hinglish suspense-comedy in twelve lines, performed by the early-access model with two voices and six tags. Each line was generated in two takes; the clean take was kept.
+## Latest run
 
-The latest run: **54 PASS / 6 WARN / 7 FAIL** of 67 cases. The public Break Board shows the failures; the detailed feedback report with request IDs goes privately to the Sarvam team.
+See `web/public/data/chaos.json` for the current Attack Tree (nodes, scores, immunized before/after pairs). The Break Board's latest suite run is in `web/public/data/break-board.json`.
 
-## What's in the repo
+## Repo layout
 
 | Path | What it does |
 | --- | --- |
-| `runner/` | Sarvam client (TTS, Saaras STT, 105B chat, Prism), 67-case suite, oracles, run orchestration, showcase pipeline, feedback report, scrub |
-| `server/` | Local Express API: run the suite, review cases, export the report |
-| `web/` | Vite + React frontend: Break Board, Showcase, Lab (local), Method |
-| `scripts/` | CLI: smoke test, run suite, build showcase, build report, export site, secret check |
-| `data/showcase-script.json` | Frozen Showcase script |
-| `docs/superpowers/` | Design doc and implementation plan |
+| `runner/shield-core.ts` | Pure shield engine: rules, INR verbalizer, stray-angle stripper, tag-balanced 500-char chunker, ReDoS guard, golden set |
+| `runner/shield.ts` | fs helpers: load/save/append rules; baseline + auto merge |
+| `runner/chaos.ts` | `breakScore`, `mutateSeeds` (105B), `healFailure` (105B + verification), `runChaos` (3-gen loop), seeds |
+| `runner/sarvam.ts` | Sarvam client: TTS, Saaras STT, 105B chat, Prism |
+| `runner/audio.ts` | WAV parsing, RMS/clipping/silence, leading silence, stalls, peaks |
+| `runner/oracles.ts`, `runner/run.ts` | Per-case verdicts and suite runner |
+| `server/` | Local Express API: `/api/shield`, `/api/immunize`, runs, review, showcase, report |
+| `web/` | Vite + React: Chaos, Break Board, Showcase, Lab, Method |
+| `scripts/` | `run-chaos`, `immunize`, `export-site`, `run-suite`, `build-showcase`, `build-report`, `check-secrets`, `smoke` |
+| `data/shield-rules.json` | Baseline deterministic rules |
+| `data/shield-auto-rules.json` | Auto-compiled rules (starts empty; healer appends verified rules) |
+| `.github/workflows/chaos.yml` | Cloud fuzz + immunize + export + commit |
 
 ## Setup
 
 ```bash
 npm install
 # copy .env.example to .env and fill in SARVAM_API_KEY, TTS_MODEL, PREVIEW_HOST
-npm run smoke        # one test call to confirm access
-npm run run:suite    # run the 67-case suite (writes out/runs/*.json + clips)
-npm run showcase     # build the audio drama (out/showcase/last-train-home.mp3)
-npm run draft:showcase  # optional: 105B drafts 3 script variants, Prism picks the best (writes out/showcase/draft-script.json)
-npm run report       # write out/feedback-report.md + .json
-npm run export:site  # scrub + copy public data and clips into web/public
-npm run web:build    # build the static site into web/dist
-npm run dev          # local server on http://localhost:8787/sarvam-break-lab/ (serves web/dist + API)
-npm run web:dev      # Vite dev server on http://localhost:5173/sarvam-break-lab/ (proxies /api)
-npm test             # vitest
+npm run smoke          # one test call to confirm access
+npm run chaos          # run the 3-generation fuzzer (writes out/chaos/latest.json)
+npm run immunize       # pre-immunize the top 3 distinct breaks (writes out/chaos/immunized.json)
+npm run export:site    # scrub + copy public data and clips into web/public
+npm run web:build      # build the static site into web/dist
+npm run dev            # local server on http://localhost:8787/sarvam-break-lab/
+npm run web:dev        # Vite dev server on http://localhost:5173/sarvam-break-lab/
+npm test               # vitest
 npm run check:secrets
 ```
 
-## How the oracles work
+Or trigger the cloud runner: **Actions → ChaosVoice fuzz → Run workflow** (needs repo secrets `SARVAM_API_KEY`, `TTS_MODEL`, `PREVIEW_HOST`).
 
-| Rule | Trigger | Verdict |
+## Shield rules
+
+| Type | What it does | Example |
 | --- | --- | --- |
-| `transport` | Expected 200 but error, or expected 400 but 200 | FAIL |
-| `empty-audio` | HTTP 200 with no audio | FAIL |
-| `warnings` | Non-empty `warnings` array from the API | WARN |
-| `tag-leak` | Saaras transcript contains the tag word (prompts never contain it) | FAIL |
-| `word-drop` | WER between tag-stripped input and transcript > 0.25 | FAIL (0.10–0.25 WARN) |
-| `language-mismatch` | Detected language ≠ requested language on pure-language cases | FAIL |
-| `duration` / `clipping` / `silence` | Audio shorter than 0.3s / > 0.1% clipped / > 60% silent | FAIL / FAIL / WARN |
-| `latency` | TTS call > 30s | FAIL (> 10s WARN) |
-| `tag-effect` | Shout RMS < 1.5× whisper RMS, or sad not slower than happy | WARN (heuristic) |
-| `stt-unavailable` / `stt-skipped-long` / `audio-decode` | Oracle could not run | WARN |
+| `regex_replace` | Strips or rewrites leaked markup | `<break time="1s"/>` → `... ` |
+| `verbalize_inr` | Reads ₹ / Rs. amounts in Indian numbering | `₹1,50,000/-` → `one lakh fifty thousand rupees` |
+| `phonetic_map` | Plain-text respelling or tag mapping | `SQL` → `sequel`; `<खुश>` → `<happy>` |
+| `strip_stray_angles` | Removes stray `<` `>` while keeping the 12 valid tags | `Hello < world` → `Hello world` |
 
-Before WER is computed, contractions are expanded (`don't` → `do not`) and digits are mapped to number words (`3` → `three`) on both sides. WER is skipped for normalisation cases (dates, currency, URLs, emoji, repeated characters), romanised Hindi, Hinglish, Telugu, Punjabi and English with a Devanagari place name, where the transcript is expected to differ from the input text. STT is skipped for clips longer than 29s (Saaras REST limit is 30s). Automated verdicts are evidence, not proof; the Lab's review mode records human spot-checks beside them.
+Baseline rules live in `data/shield-rules.json`; auto-compiled rules in `data/shield-auto-rules.json`. The healer checks must-change against auto rules only, so baseline rules never starve it. `validateRule` rejects nested/stacked quantifiers (ReDoS guard), and the golden-set check rejects any candidate that changes clean text or takes ≥5 ms.
 
 ## Confidentiality
 
-This repository intentionally does **not** name the early-access model or link to its preview docs. The model ID is injected from an untracked `.env` (`TTS_MODEL`); public posts, the site and the README refer to it only as **"Sarvam's latest TTS model."** `npm run check:secrets` scans tracked files and full git history for the model ID, preview host and API key before every push.
+This repository intentionally does **not** name the early-access model or link to its preview docs. The model ID is injected from an untracked `.env` (`TTS_MODEL`) or GitHub Actions secrets; public posts, the site and the README refer to it only as **"Sarvam's latest TTS model."** `npm run check:secrets` scans tracked files and full git history for the model ID, preview host and API key before every push.
 
 ## Hackathon
 
 - Event: Sarvam Year-End Hackathon, Dec 25–30, 2026 (online)
 - Track: Beta Testers — early access to an unreleased model; push it to the limit, build creative apps or test harnesses, share hands-on feedback
-- Built with: Sarvam's latest TTS model (early access), Saaras (STT oracle), Sarvam 105B (script drafting), Sarvam Prism (script-variant choice)
+- Built with: Sarvam's latest TTS model (early access), Saaras (STT judge), Sarvam 105B (mutator + healer), Sarvam Prism (script-variant choice)

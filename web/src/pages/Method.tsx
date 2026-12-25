@@ -2,11 +2,46 @@ export function Method() {
   return (
     <div className="method">
       <section className="hero">
-        <p className="eyebrow">How the lab works</p>
+        <p className="eyebrow">How ChaosVoice works</p>
         <h1>Method</h1>
         <p className="lede">
-          A stress test is only useful if you can check its work. Every verdict on the Break Board comes from a rule you can
-          read below, and every failure links back to the clip and transcript that triggered it.
+          ChaosVoice breaks the model offline, compiles a deterministic fix, and proves the fix before shipping it. Every
+          verdict on the Break Board comes from a rule you can read below, and every failure links back to the clip and
+          transcript that triggered it.
+        </p>
+      </section>
+
+      <section className="section">
+        <h2>The loop</h2>
+        <ol className="limits-list">
+          <li><strong>Seeds:</strong> 8 trap prompts (markup leakage, tag abuse, tag overcrowding, code-switch + currency, limits, phonetic collisions).</li>
+          <li><strong>Mutator:</strong> Sarvam 105B turns the worst prompts into harder children over 3 generations (gen 1 expands all 8 seeds; gens 2–3 expand the top 3).</li>
+          <li><strong>Judge:</strong> Saaras STT + ffmpeg audio metrics produce a 0–100 break score (verdict, WER, tag leak, warnings, latency, leading-silence tax, stalls, clipping, duration drift).</li>
+          <li><strong>Healer:</strong> 105B proposes one safe JSON rule; it must pass the golden set, must-change, valid-tag preservation, and a before/after TTS + Saaras proof that the break score dropped.</li>
+          <li><strong>Shield:</strong> the compiled rules run deterministically in under a millisecond before text hits the TTS REST API — no LLM in the hot path.</li>
+        </ol>
+      </section>
+
+      <section className="section">
+        <h2>Shield rules</h2>
+        <div className="table-wrap">
+          <table className="rules-table">
+            <thead>
+              <tr><th>Rule type</th><th>What it does</th><th>Example</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>regex_replace</code></td><td>Strips or rewrites leaked markup</td><td><code>&lt;break time="1s"/&gt;</code> → <code>... </code></td></tr>
+              <tr><td><code>verbalize_inr</code></td><td>Reads ₹ / Rs. amounts in Indian numbering</td><td><code>₹1,50,000/-</code> → <code>one lakh fifty thousand rupees</code></td></tr>
+              <tr><td><code>phonetic_map</code></td><td>Plain-text respelling or tag mapping</td><td><code>SQL</code> → <code>sequel</code>; <code>&lt;खुश&gt;</code> → <code>&lt;happy&gt;</code></td></tr>
+              <tr><td><code>strip_stray_angles</code></td><td>Removes stray &lt; &gt; while keeping the 12 valid tags</td><td><code>Hello &lt; world</code> → <code>Hello world</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p className="muted">
+          Baseline rules live in <code>data/shield-rules.json</code>; auto-compiled rules live in{" "}
+          <code>data/shield-auto-rules.json</code>. The healer checks must-change against auto rules only, so baseline rules
+          never starve it. After every rule, <code>shield()</code> chunks the text to ≤500 characters at sentence boundaries
+          and closes/reopens any open emotion tag across the split.
         </p>
       </section>
 
