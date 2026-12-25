@@ -12,7 +12,7 @@
       "degraded": null,
       "changed": true,
       "note": "Dictate writes Indian numbering — 100000 becomes 1 lakh.",
-      "latencyMs": 3647,
+      "latencyMs": 672,
       "ok": true,
       "change": "Indian numbering",
       "peaks": [
@@ -90,7 +90,7 @@
       "degraded": null,
       "changed": true,
       "note": "Dictate drops the filler repeat; Saaras keeps every sound.",
-      "latencyMs": 916,
+      "latencyMs": 352,
       "ok": true,
       "change": "fillers removed",
       "peaks": [
@@ -169,7 +169,7 @@
       "degraded": null,
       "changed": true,
       "note": "Saaras writes loanwords in Devanagari; Dictate keeps English words in Latin script.",
-      "latencyMs": 1008,
+      "latencyMs": 449,
       "ok": true,
       "change": "code-mixed script",
       "peaks": [
@@ -247,7 +247,7 @@
       "degraded": null,
       "changed": true,
       "note": "Saaras spells out “underscore”; Dictate restores the literal symbol — which is why the shield still strips it.",
-      "latencyMs": 471,
+      "latencyMs": 602,
       "ok": true,
       "change": "literal symbols",
       "peaks": [
@@ -325,7 +325,7 @@
       "degraded": null,
       "changed": false,
       "note": "Both read the tag aloud — the break is real.",
-      "latencyMs": 484,
+      "latencyMs": 521,
       "ok": true,
       "peaks": [
         0.891,

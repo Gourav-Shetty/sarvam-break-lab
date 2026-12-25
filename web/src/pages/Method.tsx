@@ -23,6 +23,19 @@ export function Method() {
       </section>
 
       <section className="section">
+        <h2>The ecosystem pass</h2>
+        <ul className="limits-list">
+          <li><strong>Mayura:</strong> translates one trap into 10 Indian languages; the shield cleans it, the model speaks it, Saaras transcribes it back.</li>
+          <li><strong>Prism:</strong> classifies every chaos node's severity and trap category in one decisions call.</li>
+          <li><strong>Bulbul v4 Flash:</strong> the public baseline runs the same 67-case suite for comparison.</li>
+          <li><strong>Document AI Parse:</strong> reads a narration-brief PDF into text blocks; the shield preflights the result before TTS.</li>
+          <li><strong>Dictate:</strong> compared with Saaras on the same clips; the local Lab adds a mic recorder that calls both live.</li>
+          <li><strong>Content Studio Dubbing:</strong> dubs the 29-second demo intro into Hindi and Tamil in one job, with audio and SRT back.</li>
+          <li><strong>Token Factory:</strong> a second model family (DeepSeek V4.1 Flash) reviews the healer's fixes and returns a release-readiness verdict.</li>
+        </ul>
+      </section>
+
+      <section className="section">
         <h2>Shield rules</h2>
         <div className="table-wrap">
           <table className="rules-table">

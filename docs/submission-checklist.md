@@ -19,11 +19,11 @@ Prepare these fields:
 - **Track** — **Beta Testers**
 - **Project name** — ChaosVoice
 - **Problem statement** — "Beta testers get early access to an unreleased TTS model; there is no systematic way to find where it breaks, prove it, or patch it before recorded audio ships."
-- **Project description** — autonomous red-teaming fuzzer (8 seeds → 105B mutator → 3 generations → Saaras + ffmpeg judge) + sub-millisecond deterministic preflight shield (`shield(text)`) + healer that compiles and verifies safe JSON rules + Attack Tree / dual-waveform / Immunize UI + cloud runner
+- **Project description** — autonomous red-teaming fuzzer (8 seeds → 105B mutator → 3 generations → Saaras + ffmpeg judge) + sub-millisecond deterministic preflight shield (`shield(text)`) + healer that compiles and verifies safe JSON rules + Attack Tree / dual-waveform / Immunize UI + cloud runner. Ecosystem pass: Mayura 10-language expansion, Prism triage, Bulbul v4 Flash baseline, Document AI PDF preflight, Dictate differential + mic, Content Studio dubbing (Hindi + Tamil), Token Factory critic.
 - **GitHub URL** — https://github.com/Gourav-Shetty/sarvam-break-lab
 - **Live demo URL** — https://gourav-shetty.github.io/sarvam-break-lab/
 - **Demo video URL** — record from `docs/demo-script.md`, upload unlisted, paste link
-- **Sarvam products used** — Sarvam's latest TTS model (early access), Saaras (STT judge), Sarvam 105B (mutator + healer), Sarvam Prism (script-variant choice in Showcase)
+- **Sarvam products used** — Sarvam's latest TTS model (early access), Saaras (STT judge), Sarvam 105B (mutator + healer), Sarvam Prism (triage + script-variant choice), Mayura / Sarvam Translate (10-language expansion), Bulbul v4 Flash (public baseline), Document AI Parse (PDF preflight), Dictate (finished-text differential + mic), Content Studio Dubbing (Hindi + Tamil), Token Factory (critic on DeepSeek V4.1 Flash)
 
 ## 2. Product feedback form (+10 leaderboard points)
 
@@ -39,7 +39,7 @@ Open https://tally.so/r/EqK2bo and paste from `out/feedback-report.md`:
 - [ ] Send an update via the form marking the project **Shipped** (README + live link + demo video)
 - [ ] Post 1 from `docs/social-posts.md`, then add its link via "Add a social post"
 - [ ] Post 2 from `docs/social-posts.md`, then add its link via "Add a social post"
-- [ ] Confirm the leaderboard shows: progress 25, products 30, streak 15, share 20, feedback 10
+- [ ] Confirm the leaderboard reflects the current points page: progress (up to 50), products (10 products = 65), streak (5/day + 15 bonus), share (4/post up to 5 posts/day), feedback 10, Indian languages 20, live link 10, demo video 10 + README 5
 
 ## 4. Daily commits (streak, 3 pts/day, Dec 25–29)
 
@@ -62,7 +62,8 @@ npm run web:build
 
 - [ ] All tests pass
 - [ ] Secret check prints `clean`
-- [ ] Live URL loads and shows the latest ChaosVoice run
+- [ ] Live URL loads and shows the latest ChaosVoice run (44 nodes / 30 breaks / max 70 / 4 immunized)
+- [ ] Ecosystem tab loads: Document AI preflight, Dictate differential, Content Studio dubbing, Token Factory critic
 - [ ] README has the live link and no model ID / preview URL
 - [ ] Demo video does not show the model ID or preview URL
 
