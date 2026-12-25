@@ -3,6 +3,7 @@ import type { BaselinePublic, BoardData, ChaosPublic } from "../lib/data";
 import { audioUrl, loadBaseline, loadBoard, loadChaos } from "../lib/data";
 import { formatDate, formatMs, formatPct, verdictClass } from "../lib/format";
 import { RunTable } from "../components/RunTable";
+import { NodeDrawer } from "../components/NodeDrawer";
 import type { CaseResult, Dimension } from "../../../runner/types";
 
 const DIMENSIONS: Dimension[] = ["tag-adherence", "tag-mechanics", "languages", "limits", "voices", "settings"];
@@ -57,6 +58,7 @@ export function Board() {
   const [baseline, setBaseline] = useState<BaselinePublic | null>(null);
   const [chaos, setChaos] = useState<ChaosPublic | null>(null);
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [dim, setDim] = useState<string>("all");
   const [verdict, setVerdict] = useState<string>("all");
@@ -199,7 +201,10 @@ export function Board() {
           <RunTable
             nodes={[...chaos.nodes].sort((a, b) => b.score - a.score)}
             selectedId={selectedRunId}
-            onSelect={(id) => setSelectedRunId(id)}
+            onSelect={(id) => {
+              setSelectedRunId(id);
+              setDrawerOpen(true);
+            }}
           />
         </section>
       )}
@@ -257,6 +262,12 @@ export function Board() {
           </table>
         </div>
       </section>
+
+      <NodeDrawer
+        node={drawerOpen ? chaos?.nodes.find((n) => n.id === selectedRunId) ?? null : null}
+        immunized={chaos?.immunized.find((i) => i.nodeId === selectedRunId) ?? null}
+        onClose={() => setDrawerOpen(false)}
+      />
     </div>
   );
 }

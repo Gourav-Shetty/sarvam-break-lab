@@ -6,6 +6,7 @@ import type { ShieldRule } from "../../../runner/shield-core";
 import { Waveform } from "../components/Waveform";
 import { SeverityCards, nodeSeverity, type Severity } from "../components/SeverityCards";
 import { AttackFlow } from "../components/AttackFlow";
+import { NodeDrawer } from "../components/NodeDrawer";
 import { formatMs, verdictClass } from "../lib/format";
 
 const DEFAULT_SHIELD_TEXT = '<break time="1s"/>**Listen** to ₹1,50,000 on SQL.';
@@ -44,6 +45,7 @@ export function Chaos() {
   const [multilingual, setMultilingual] = useState<MultilingualPublic | null>(null);
   const [rules, setRules] = useState<ShieldRule[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [severityFilter, setSeverityFilter] = useState<Severity | null>(null);
   const [shieldText, setShieldText] = useState(DEFAULT_SHIELD_TEXT);
   const [liveItem, setLiveItem] = useState<ImmunizedPublic | null>(null);
@@ -185,6 +187,7 @@ export function Chaos() {
                       aria-pressed={n.id === selected?.id}
                       onClick={() => {
                         setSelectedId(n.id);
+                        setDrawerOpen(true);
                         setLiveItem(null);
                         setLiveStatus(null);
                       }}
@@ -241,6 +244,9 @@ export function Chaos() {
             )}
             <div className="case-foot">
               {selected.result.audioFile && <audio controls preload="none" src={resolveAudio(selected.result.audioFile)} />}
+              <button type="button" className="btn ghost" onClick={() => setDrawerOpen(true)}>
+                Open detail drawer
+              </button>
             </div>
           </article>
 
@@ -373,6 +379,12 @@ export function Chaos() {
           </div>
         </section>
       )}
+
+      <NodeDrawer
+        node={drawerOpen ? selected ?? null : null}
+        immunized={immunized}
+        onClose={() => setDrawerOpen(false)}
+      />
     </div>
   );
 }
