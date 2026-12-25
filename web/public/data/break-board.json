@@ -498,7 +498,8 @@
       "wer": 0.5,
       "audioFile": "audio/tag-markdown.mp3",
       "chars": 27,
-      "humanVerdict": null
+      "humanVerdict": "confirmed",
+      "reviewedAt": "2026-12-25T04:35:14.066Z"
     },
     {
       "caseId": "tag-tags-only",
