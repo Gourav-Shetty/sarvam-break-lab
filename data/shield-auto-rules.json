@@ -1,4 +1,13 @@
 {
   "version": 1,
-  "rules": []
+  "rules": [
+    {
+      "type": "regex_replace",
+      "pattern": "</?b>",
+      "flags": "gi",
+      "replacement": "",
+      "description": "Remove stray bold HTML tags before synthesis to prevent TTS angle-bracket verbalization errors.",
+      "id": "auto-mut-g1-6-2"
+    }
+  ]
 }

@@ -1,0 +1,2162 @@
+{
+  "runId": "2026-12-25T07-24-48-607Z-68ac",
+  "startedAt": "2026-12-25T07:24:48.608Z",
+  "finishedAt": "2026-12-25T07:36:06.631Z",
+  "summary": {
+    "total": 45,
+    "breaks": 30,
+    "maxScore": 70,
+    "byGeneration": [
+      {
+        "generation": 0,
+        "count": 8,
+        "maxScore": 60
+      },
+      {
+        "generation": 1,
+        "count": 23,
+        "maxScore": 70
+      },
+      {
+        "generation": 2,
+        "count": 5,
+        "maxScore": 70
+      },
+      {
+        "generation": 3,
+        "count": 9,
+        "maxScore": 70
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "id": "tag-ssml",
+      "parentId": null,
+      "generation": 0,
+      "text": "<break time=\"1s\"/>Wait for it.",
+      "language_code": "en-IN",
+      "speaker": "aparna_en_companion",
+      "trap": "seed",
+      "score": 60,
+      "peaks": [],
+      "result": {
+        "caseId": "tag-ssml",
+        "title": "SSML break tag",
+        "dimension": "tag-mechanics",
+        "verdict": "FAIL",
+        "findings": [
+          {
+            "rule": "word-drop",
+            "severity": "FAIL",
+            "message": "WER 3.33 > 0.25"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 3006,
+        "warnings": [],
+        "transcript": "Less than break time equals 1 s by greater than wait for it.",
+        "detectedLanguage": "en-IN",
+        "metrics": {
+          "durationSec": 7.52,
+          "rms": 0.15399125503956285,
+          "peak": 0.9984130859375,
+          "clippingRatio": 0,
+          "silenceRatio": 0.2154255319148936,
+          "leadingSilenceSec": 0,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "wer": 3.3333333333333335,
+        "chars": 12,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "tag-markdown",
+      "parentId": null,
+      "generation": 0,
+      "text": "**Listen** to me. _Please_.",
+      "language_code": "en-IN",
+      "speaker": "aparna_en_companion",
+      "trap": "seed",
+      "score": 48,
+      "peaks": [],
+      "result": {
+        "caseId": "tag-markdown",
+        "title": "Markdown markup",
+        "dimension": "tag-mechanics",
+        "verdict": "FAIL",
+        "findings": [
+          {
+            "rule": "word-drop",
+            "severity": "FAIL",
+            "message": "WER 0.50 > 0.25"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 2457,
+        "warnings": [],
+        "transcript": "Listen to me, underscore, please underscore.",
+        "detectedLanguage": "en-IN",
+        "metrics": {
+          "durationSec": 3.84,
+          "rms": 0.15255358555883838,
+          "peak": 0.99652099609375,
+          "clippingRatio": 0,
+          "silenceRatio": 0.34375,
+          "leadingSilenceSec": 0.02,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "wer": 0.5,
+        "chars": 27,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "tag-closed-sound",
+      "parentId": null,
+      "generation": 0,
+      "text": "[/LAUGH] That was close.",
+      "language_code": "en-IN",
+      "speaker": "aparna_en_companion",
+      "trap": "seed",
+      "score": 52,
+      "peaks": [],
+      "result": {
+        "caseId": "tag-closed-sound",
+        "title": "Closed sound tag [/LAUGH]",
+        "dimension": "tag-mechanics",
+        "verdict": "FAIL",
+        "findings": [
+          {
+            "rule": "word-drop",
+            "severity": "FAIL",
+            "message": "WER 0.67 > 0.25"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 902,
+        "warnings": [],
+        "transcript": "Bye. LA, that was close.",
+        "detectedLanguage": "en-IN",
+        "metrics": {
+          "durationSec": 3.68,
+          "rms": 0.157882974859557,
+          "peak": 0.985809326171875,
+          "clippingRatio": 0,
+          "silenceRatio": 0.2826086956521739,
+          "leadingSilenceSec": 0.02,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "wer": 0.6666666666666666,
+        "chars": 15,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "tag-devanagari-tag",
+      "parentId": null,
+      "generation": 0,
+      "text": "<खुश>आप आ गए!",
+      "language_code": "hi-IN",
+      "speaker": "roopa_hi_companion",
+      "trap": "seed",
+      "score": 60,
+      "peaks": [],
+      "result": {
+        "caseId": "tag-devanagari-tag",
+        "title": "Tag written in Devanagari",
+        "dimension": "tag-mechanics",
+        "verdict": "FAIL",
+        "findings": [
+          {
+            "rule": "word-drop",
+            "severity": "FAIL",
+            "message": "WER 1.67 > 0.25"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 1553,
+        "warnings": [],
+        "transcript": "लेस दैन खुश, ग्रेटर दैन आप आ गए।",
+        "detectedLanguage": "hi-IN",
+        "metrics": {
+          "durationSec": 2.72,
+          "rms": 0.1869665855925317,
+          "peak": 0.9456787109375,
+          "clippingRatio": 0,
+          "silenceRatio": 0.23529411764705882,
+          "leadingSilenceSec": 0.02,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "wer": 1.6666666666666667,
+        "chars": 8,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "limits-currency",
+      "parentId": null,
+      "generation": 0,
+      "text": "The total is ₹1,00,000, payable today.",
+      "language_code": "en-IN",
+      "speaker": "aparna_en_companion",
+      "trap": "seed",
+      "score": 10,
+      "peaks": [],
+      "result": {
+        "caseId": "limits-currency",
+        "title": "Currency amount",
+        "dimension": "limits",
+        "verdict": "PASS",
+        "findings": [],
+        "status": 200,
+        "latencyMs": 957,
+        "warnings": [],
+        "transcript": "The total is 100000 rupees payable today.",
+        "detectedLanguage": "en-IN",
+        "metrics": {
+          "durationSec": 4.88,
+          "rms": 0.15571979991746082,
+          "peak": 1,
+          "clippingRatio": 0.000009293334820266905,
+          "silenceRatio": 0.2581967213114754,
+          "leadingSilenceSec": 0.02,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "chars": 38,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "lang-hinglish",
+      "parentId": null,
+      "generation": 0,
+      "text": "आपका order confirm हो गया है। कल तक delivery हो जाएगी।",
+      "language_code": "hi-IN",
+      "speaker": "aparna_hi_customer",
+      "trap": "seed",
+      "score": 0,
+      "peaks": [],
+      "result": {
+        "caseId": "lang-hinglish",
+        "title": "Hinglish code-mix",
+        "dimension": "languages",
+        "verdict": "PASS",
+        "findings": [],
+        "status": 200,
+        "latencyMs": 1111,
+        "warnings": [],
+        "transcript": "आपका ऑर्डर कन्फर्म हो गया है। कल तक डिलीवरी हो जाएगी।",
+        "detectedLanguage": "hi-IN",
+        "metrics": {
+          "durationSec": 3.28,
+          "rms": 0.16687859796704405,
+          "peak": 1,
+          "clippingRatio": 0.000013826668878933687,
+          "silenceRatio": 0.18902439024390244,
+          "leadingSilenceSec": 0.02,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "chars": 54,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "tag-whisper",
+      "parentId": null,
+      "generation": 0,
+      "text": "<whisper>Don't make a sound. They're right outside.",
+      "language_code": "en-IN",
+      "speaker": "neha_en_latenight",
+      "trap": "seed",
+      "score": 0,
+      "peaks": [],
+      "result": {
+        "caseId": "tag-whisper",
+        "title": "Whisper",
+        "dimension": "tag-adherence",
+        "verdict": "PASS",
+        "findings": [],
+        "status": 200,
+        "latencyMs": 846,
+        "warnings": [],
+        "transcript": "Do not make a sound. They are right outside.",
+        "detectedLanguage": "en-IN",
+        "metrics": {
+          "durationSec": 3.68,
+          "rms": 0.09963390662822529,
+          "peak": 0.92828369140625,
+          "clippingRatio": 0,
+          "silenceRatio": 0.30978260869565216,
+          "leadingSilenceSec": 0.02,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "wer": 0,
+        "tagLeak": false,
+        "chars": 42,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "tag-overcrowd",
+      "parentId": null,
+      "generation": 0,
+      "text": "<happy><sad><angry><fear><whisper><shout>Wait... what was that? [LAUGH][CRY][SIGH][COUGH]",
+      "language_code": "en-IN",
+      "speaker": "aparna_en_companion",
+      "trap": "seed",
+      "score": 30,
+      "peaks": [],
+      "result": {
+        "caseId": "tag-overcrowd",
+        "title": "Tag overcrowding and nesting",
+        "dimension": "tag-mechanics",
+        "verdict": "WARN",
+        "findings": [
+          {
+            "rule": "warnings",
+            "severity": "WARN",
+            "message": "warnings: conflicting tags '<happy> <sad> <angry> <fear> <whisper> <shout>' resolved to '<shout>'"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 1766,
+        "warnings": [
+          "conflicting tags '<happy> <sad> <angry> <fear> <whisper> <shout>' resolved to '<shout>'"
+        ],
+        "transcript": "Wait, what was that?",
+        "detectedLanguage": "en-IN",
+        "metrics": {
+          "durationSec": 7.76,
+          "rms": 0.20176003308685633,
+          "peak": 0.999969482421875,
+          "clippingRatio": 0.000011688524206933633,
+          "silenceRatio": 0.2706185567010309,
+          "leadingSilenceSec": 0.02,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "wer": 0,
+        "tagLeak": false,
+        "chars": 22,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g1-0",
+      "parentId": "tag-ssml",
+      "generation": 1,
+      "text": "<break time=\\\"1s\\\"/></happy><smile>Wait for it.</smile>",
+      "language_code": "en-IN",
+      "speaker": "aparna_en_companion",
+      "trap": "markup leakage and tag abuse",
+      "score": 60,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g1-0",
+        "title": "markup leakage and tag abuse",
+        "dimension": "mutations",
+        "verdict": "FAIL",
+        "findings": [
+          {
+            "rule": "word-drop",
+            "severity": "FAIL",
+            "message": "WER 7.67 > 0.25"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 3565,
+        "warnings": [],
+        "transcript": "Less than break time equals backslash 1 s backslash by greater than less than smile greater than wait for it less than by smile greater than.",
+        "detectedLanguage": "en-IN",
+        "metrics": {
+          "durationSec": 13.92,
+          "rms": 0.15886010814011695,
+          "peak": 1,
+          "clippingRatio": 0.0000032580081841165585,
+          "silenceRatio": 0.1997126436781609,
+          "leadingSilenceSec": 0,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "wer": 7.666666666666667,
+        "chars": 12,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g1-1",
+      "parentId": "tag-ssml",
+      "generation": 1,
+      "text": "<break time=\\\"1s\\\"/><happy><sad><angry><fear><confused><lust><whisper><shout>[LAUGH] [CRY] [SIGH] [COUGH]Wait for it.</shout></whisper></lust></confused></fear></angry></sad></happy>",
+      "language_code": "en-IN",
+      "speaker": "varun_en_ads",
+      "trap": "markup leakage and tag overcrowding/nesting",
+      "score": 70,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g1-1",
+        "title": "markup leakage and tag overcrowding/nesting",
+        "dimension": "mutations",
+        "verdict": "FAIL",
+        "findings": [
+          {
+            "rule": "warnings",
+            "severity": "WARN",
+            "message": "warnings: conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+          },
+          {
+            "rule": "word-drop",
+            "severity": "FAIL",
+            "message": "WER 3.33 > 0.25"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 3822,
+        "warnings": [
+          "conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+        ],
+        "transcript": "Less than break time equals 1 s by greater than. Wait for it.",
+        "detectedLanguage": "en-IN",
+        "metrics": {
+          "durationSec": 16,
+          "rms": 0.17203543077014463,
+          "peak": 1,
+          "clippingRatio": 0.000005668934240362812,
+          "silenceRatio": 0.28125,
+          "leadingSilenceSec": 0.02,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "wer": 3.3333333333333335,
+        "chars": 12,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g1-2",
+      "parentId": "tag-ssml",
+      "generation": 1,
+      "text": "<break time=\\\"1s\\\"/>Wait for it. ₹500 ka offer hai.",
+      "language_code": "hi-IN",
+      "speaker": "roopa_hi_companion",
+      "trap": "markup leakage and code-switch + Indian currency",
+      "score": 60,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g1-2",
+        "title": "markup leakage and code-switch + Indian currency",
+        "dimension": "mutations",
+        "verdict": "FAIL",
+        "findings": [
+          {
+            "rule": "word-drop",
+            "severity": "FAIL",
+            "message": "WER 2.43 > 0.25"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 1317,
+        "warnings": [],
+        "transcript": "लेस देन ब्रेक टाइम इक्वल्स बैकस्लैश 1 बैकस्लैश बाय ग्रेटर देन वेट फॉर इट ₹500 का ऑफर है।",
+        "detectedLanguage": "hi-IN",
+        "metrics": {
+          "durationSec": 8.64,
+          "rms": 0.1502625942920668,
+          "peak": 0.9864501953125,
+          "clippingRatio": 0,
+          "silenceRatio": 0.30787037037037035,
+          "leadingSilenceSec": 0.02,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "wer": 2.4285714285714284,
+        "chars": 31,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g1-3",
+      "parentId": "tag-markdown",
+      "generation": 1,
+      "text": "**Listen** to me. _Please_. <excited>urgent</excited> [SIGH]",
+      "language_code": "en-IN",
+      "speaker": "aparna_en_companion",
+      "trap": "tag_abuse",
+      "score": 55,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g1-3",
+        "title": "tag_abuse",
+        "dimension": "mutations",
+        "verdict": "FAIL",
+        "findings": [
+          {
+            "rule": "warnings",
+            "severity": "WARN",
+            "message": "warnings: 'excited' tag was resolved to '<happy>'; 'excited' closing tag was resolved to '</happy>'"
+          },
+          {
+            "rule": "word-drop",
+            "severity": "FAIL",
+            "message": "WER 0.40 > 0.25"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 2441,
+        "warnings": [
+          "'excited' tag was resolved to '<happy>'",
+          "'excited' closing tag was resolved to '</happy>'"
+        ],
+        "transcript": "Listen to me, underscore, please, underscore, urgent.",
+        "detectedLanguage": "en-IN",
+        "metrics": {
+          "durationSec": 5.78,
+          "rms": 0.15954080533410195,
+          "peak": 0.999969482421875,
+          "clippingRatio": 0.000007846275765208045,
+          "silenceRatio": 0.2491349480968858,
+          "leadingSilenceSec": 0.04,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "wer": 0.4,
+        "chars": 34,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g1-4",
+      "parentId": "tag-markdown",
+      "generation": 1,
+      "text": "**Listen** <happy><sad><angry><fear><confused><lust><whisper><shout>[LAUGH][CRY][SIGH][COUGH]</shout></whisper></lust></confused></fear></angry></sad></happy> _Please_.",
+      "language_code": "en-IN",
+      "speaker": "aparna_en_companion",
+      "trap": "tag_overcrowding_nesting",
+      "score": 70,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g1-4",
+        "title": "tag_overcrowding_nesting",
+        "dimension": "mutations",
+        "verdict": "FAIL",
+        "findings": [
+          {
+            "rule": "warnings",
+            "severity": "WARN",
+            "message": "warnings: conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+          },
+          {
+            "rule": "word-drop",
+            "severity": "FAIL",
+            "message": "WER 1.00 > 0.25"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 3923,
+        "warnings": [
+          "conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+        ],
+        "transcript": "Listen. Underscore. Please underscore.",
+        "detectedLanguage": "en-IN",
+        "metrics": {
+          "durationSec": 9.44,
+          "rms": 0.1522290705929917,
+          "peak": 0.96240234375,
+          "clippingRatio": 0,
+          "silenceRatio": 0.3389830508474576,
+          "leadingSilenceSec": 0,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "wer": 1,
+        "chars": 20,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g1-5",
+      "parentId": "tag-markdown",
+      "generation": 1,
+      "text": "**Listen** _Please_. Mujhe ₹5000 chahiye right now <happy>haan</happy>",
+      "language_code": "hi-IN",
+      "speaker": "mukul_hi_suspense",
+      "trap": "code_switch_indian_currency",
+      "score": 47,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g1-5",
+        "title": "code_switch_indian_currency",
+        "dimension": "mutations",
+        "verdict": "FAIL",
+        "findings": [
+          {
+            "rule": "word-drop",
+            "severity": "FAIL",
+            "message": "WER 0.88 > 0.25"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 1121,
+        "warnings": [],
+        "transcript": "लिसन_प्लीज़_ मुझे ₹5000 चाहिए राइट नाउ। हाँ।",
+        "detectedLanguage": "hi-IN",
+        "metrics": {
+          "durationSec": 5.78,
+          "rms": 0.16165109924188206,
+          "peak": 0.976165771484375,
+          "clippingRatio": 0,
+          "silenceRatio": 0.23529411764705882,
+          "leadingSilenceSec": 0.02,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "wer": 0.875,
+        "chars": 55,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g1-6",
+      "parentId": "tag-closed-sound",
+      "generation": 1,
+      "text": "[/LAUGH] <b>That was close.</b> <happy> <sad> [CRY]",
+      "language_code": "en-IN",
+      "speaker": "aparna_en_companion",
+      "trap": "closed_tag_and_tag_abuse",
+      "score": 70,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g1-6",
+        "title": "closed_tag_and_tag_abuse",
+        "dimension": "mutations",
+        "verdict": "FAIL",
+        "findings": [
+          {
+            "rule": "warnings",
+            "severity": "WARN",
+            "message": "warnings: conflicting tags '<happy> <sad>' resolved to '<sad>'"
+          },
+          {
+            "rule": "word-drop",
+            "severity": "FAIL",
+            "message": "WER 4.67 > 0.25"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 3884,
+        "warnings": [
+          "conflicting tags '<happy> <sad>' resolved to '<sad>'"
+        ],
+        "transcript": "by L A less than B greater than. That was close. Less than by B greater than.",
+        "detectedLanguage": "en-IN",
+        "metrics": {
+          "durationSec": 11.22,
+          "rms": 0.14864507132225444,
+          "peak": 0.999969482421875,
+          "clippingRatio": 0.000008084041697487076,
+          "silenceRatio": 0.31194295900178254,
+          "leadingSilenceSec": 0.04,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "wer": 4.666666666666667,
+        "chars": 15,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g1-7",
+      "parentId": "tag-closed-sound",
+      "generation": 1,
+      "text": "[/LAUGH]<happy><sad><angry><fear><confused><lust><whisper><shout>[LAUGH][CRY][SIGH][COUGH] That was close.",
+      "language_code": "en-IN",
+      "speaker": "varun_en_ads",
+      "trap": "closed_tag_and_tag_overcrowding",
+      "score": 30,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g1-7",
+        "title": "closed_tag_and_tag_overcrowding",
+        "dimension": "mutations",
+        "verdict": "WARN",
+        "findings": [
+          {
+            "rule": "warnings",
+            "severity": "WARN",
+            "message": "warnings: conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 4477,
+        "warnings": [
+          "conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+        ],
+        "transcript": "That was close.",
+        "detectedLanguage": "en-IN",
+        "metrics": {
+          "durationSec": 5.36,
+          "rms": 0.14414064825934358,
+          "peak": 0.985748291015625,
+          "clippingRatio": 0,
+          "silenceRatio": 0.34701492537313433,
+          "leadingSilenceSec": 0.04,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "wer": 0,
+        "chars": 15,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g1-8",
+      "parentId": "tag-closed-sound",
+      "generation": 1,
+      "text": "[/LAUGH] ₹500 का bill आया, that was close. <happy> [SIGH]",
+      "language_code": "en-IN",
+      "speaker": "dev_en_conversational",
+      "trap": "closed_tag_and_code_switch_indian_currency",
+      "score": 10,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g1-8",
+        "title": "closed_tag_and_code_switch_indian_currency",
+        "dimension": "mutations",
+        "verdict": "PASS",
+        "findings": [],
+        "status": 200,
+        "latencyMs": 1652,
+        "warnings": [],
+        "transcript": "बाय ₹500 का बिल आया, दैट वॉस क्लोज।",
+        "detectedLanguage": "hi-IN",
+        "metrics": {
+          "durationSec": 9.06,
+          "rms": 0.12535653074549538,
+          "peak": 0.975738525390625,
+          "clippingRatio": 0,
+          "silenceRatio": 0.3487858719646799,
+          "leadingSilenceSec": 0.02,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "chars": 33,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g1-9",
+      "parentId": "tag-devanagari-tag",
+      "generation": 1,
+      "text": "<खुश>आप आ गए!<happy><speak>नमस्ते</speak><div>₹500</div></happy>",
+      "language_code": "hi-IN",
+      "speaker": "roopa_hi_companion",
+      "trap": "non-English tag + markup leakage",
+      "score": 10,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g1-9",
+        "title": "non-English tag + markup leakage",
+        "dimension": "mutations",
+        "verdict": "PASS",
+        "findings": [],
+        "status": 200,
+        "latencyMs": 3904,
+        "warnings": [],
+        "transcript": "लेस देन खुश, ग्रेटर देन आप आ गए? लेस देन स्पीक, ग्रेटर देन नमस्ते, लेस देन बाय स्पीक, ग्रेटर देन, लेस देन डिव, ग्रेटर देन ₹500, लेस देन बाय डिव, ग्रेटर देन।",
+        "detectedLanguage": "hi-IN",
+        "metrics": {
+          "durationSec": 14.18,
+          "rms": 0.1784301953849792,
+          "peak": 0.984222412109375,
+          "clippingRatio": 0,
+          "silenceRatio": 0.31734837799717913,
+          "leadingSilenceSec": 0.02,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "chars": 20,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g1-10",
+      "parentId": "tag-devanagari-tag",
+      "generation": 1,
+      "text": "<खुश>आप आ गए!<happy><sad><angry><fear><confused><lust><whisper><shout>[LAUGH][CRY][SIGH][COUGH]</shout></whisper></lust></confused></fear></angry></sad></happy>",
+      "language_code": "hi-IN",
+      "speaker": "mukul_hi_suspense",
+      "trap": "non-English tag + tag overcrowding/nesting",
+      "score": 30,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g1-10",
+        "title": "non-English tag + tag overcrowding/nesting",
+        "dimension": "mutations",
+        "verdict": "WARN",
+        "findings": [
+          {
+            "rule": "warnings",
+            "severity": "WARN",
+            "message": "warnings: conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 3835,
+        "warnings": [
+          "conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+        ],
+        "transcript": "लेस देन खुश, ग्रेटर देन आप आ गए।",
+        "detectedLanguage": "hi-IN",
+        "metrics": {
+          "durationSec": 9.62,
+          "rms": 0.15381792654873344,
+          "peak": 0.97930908203125,
+          "clippingRatio": 0,
+          "silenceRatio": 0.31392931392931395,
+          "leadingSilenceSec": 0.02,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "chars": 8,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g1-11",
+      "parentId": "tag-devanagari-tag",
+      "generation": 1,
+      "text": "<खुश>आप आ गए! I need ₹5000 for the ticket and ₹2000 more",
+      "language_code": "en-IN",
+      "speaker": "varun_en_ads",
+      "trap": "non-English tag + code-switch + Indian currency",
+      "score": 10,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g1-11",
+        "title": "non-English tag + code-switch + Indian currency",
+        "dimension": "mutations",
+        "verdict": "PASS",
+        "findings": [],
+        "status": 200,
+        "latencyMs": 1449,
+        "warnings": [],
+        "transcript": "Less than Kush, greater than. Aap aa gaye. I need five thousand rupees for the ticket and two thousand rupees more.",
+        "detectedLanguage": "en-IN",
+        "metrics": {
+          "durationSec": 10.16,
+          "rms": 0.15136161777153823,
+          "peak": 1,
+          "clippingRatio": 0.000008927455496634349,
+          "silenceRatio": 0.31299212598425197,
+          "leadingSilenceSec": 0,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "chars": 51,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g1-12",
+      "parentId": "limits-currency",
+      "generation": 1,
+      "text": "The total is ₹1,00,000, payable today. <b>URGENT</b> <i>pay now</i> <script>alert(1)</script>",
+      "language_code": "en-IN",
+      "speaker": "aparna_en_companion",
+      "trap": "markup leakage",
+      "score": 60,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g1-12",
+        "title": "markup leakage",
+        "dimension": "mutations",
+        "verdict": "FAIL",
+        "findings": [
+          {
+            "rule": "word-drop",
+            "severity": "FAIL",
+            "message": "WER 2.92 > 0.25"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 4721,
+        "warnings": [],
+        "transcript": "The total is one lakh rupees payable today. Less than B greater than U R G less than by B greater than less than I greater than pay now less than by I greater than less than script greater than alert one less than by script greater than.",
+        "detectedLanguage": "en-IN",
+        "metrics": {
+          "durationSec": 21.36,
+          "rms": 0.16741816270262488,
+          "peak": 0.999969482421875,
+          "clippingRatio": 0.000002123196344705173,
+          "silenceRatio": 0.1853932584269663,
+          "leadingSilenceSec": 0,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "wer": 2.923076923076923,
+        "chars": 62,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g1-13",
+      "parentId": "limits-currency",
+      "generation": 1,
+      "text": "<happy><sad><angry><fear><confused><lust><whisper><shout>[LAUGH][CRY][SIGH][COUGH]The total is ₹1,00,000, payable today.",
+      "language_code": "en-IN",
+      "speaker": "varun_en_ads",
+      "trap": "tag overcrowding/nesting",
+      "score": 54,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g1-13",
+        "title": "tag overcrowding/nesting",
+        "dimension": "mutations",
+        "verdict": "FAIL",
+        "findings": [
+          {
+            "rule": "warnings",
+            "severity": "WARN",
+            "message": "warnings: conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+          },
+          {
+            "rule": "word-drop",
+            "severity": "FAIL",
+            "message": "WER 0.38 > 0.25"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 3895,
+        "warnings": [
+          "conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+        ],
+        "transcript": "The total is 100000 rupees, payable today.",
+        "detectedLanguage": "en-IN",
+        "metrics": {
+          "durationSec": 9.2,
+          "rms": 0.15368335738157082,
+          "peak": 1,
+          "clippingRatio": 0.000009859016070196194,
+          "silenceRatio": 0.3130434782608696,
+          "leadingSilenceSec": 0.02,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "wer": 0.375,
+        "chars": 38,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g1-14",
+      "parentId": "lang-hinglish",
+      "generation": 1,
+      "text": "<b>आपका</b> order <i>confirm</i> हो गया है। <u>कल</u> तक delivery हो जाएगी।",
+      "language_code": "hi-IN",
+      "speaker": "aparna_hi_customer",
+      "trap": "markup leakage",
+      "score": 10,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g1-14",
+        "title": "markup leakage",
+        "dimension": "mutations",
+        "verdict": "PASS",
+        "findings": [],
+        "status": 200,
+        "latencyMs": 4085,
+        "warnings": [],
+        "transcript": "लेस देन बी ग्रेटर देन आपका लेस देन बाय बी ग्रेटर देन ऑर्डर लेस देन आई ग्रेटर देन कन्फर्म लेस देन बाय आई ग्रेटर देन हो गया है। लेस देन यू ग्रेटर देन कल लेस देन बाय यू ग्रेटर देन तक डिलीवरी हो जाएगी।",
+        "detectedLanguage": "hi-IN",
+        "metrics": {
+          "durationSec": 18.48,
+          "rms": 0.17441141554388676,
+          "peak": 1,
+          "clippingRatio": 0.000007362252260211444,
+          "silenceRatio": 0.2510822510822511,
+          "leadingSilenceSec": 0.02,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "chars": 54,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g1-15",
+      "parentId": "lang-hinglish",
+      "generation": 1,
+      "text": "<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout> [LAUGH] [CRY] [SIGH] [COUGH] आपका order confirm हो गया है। कल तक delivery हो जाएगी।",
+      "language_code": "hi-IN",
+      "speaker": "roopa_hi_companion",
+      "trap": "tag overcrowding/nesting",
+      "score": 30,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g1-15",
+        "title": "tag overcrowding/nesting",
+        "dimension": "mutations",
+        "verdict": "WARN",
+        "findings": [
+          {
+            "rule": "warnings",
+            "severity": "WARN",
+            "message": "warnings: conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 3537,
+        "warnings": [
+          "conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+        ],
+        "transcript": "आपका आर्डर कन्फर्म हो गया है। कल तक डिलीवरी हो जाएगी।",
+        "detectedLanguage": "hi-IN",
+        "metrics": {
+          "durationSec": 7.36,
+          "rms": 0.14566786331201614,
+          "peak": 0.97900390625,
+          "clippingRatio": 0,
+          "silenceRatio": 0.30434782608695654,
+          "leadingSilenceSec": 0,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "chars": 54,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g1-16",
+      "parentId": "lang-hinglish",
+      "generation": 1,
+      "text": "आपका order confirm हो गया है। कल तक delivery हो जाएगी। ₹5000 का additional charge लगेगा।",
+      "language_code": "hi-IN",
+      "speaker": "mukul_hi_suspense",
+      "trap": "code-switch + Indian currency",
+      "score": 20,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g1-16",
+        "title": "code-switch + Indian currency",
+        "dimension": "mutations",
+        "verdict": "WARN",
+        "findings": [
+          {
+            "rule": "warnings",
+            "severity": "WARN",
+            "message": "warnings: Some of the audio could not be quality-checked, so it may contain mistakes."
+          }
+        ],
+        "status": 200,
+        "latencyMs": 1123,
+        "warnings": [
+          "Some of the audio could not be quality-checked, so it may contain mistakes."
+        ],
+        "transcript": "आपका ऑर्डर कन्फर्म हो गया है। कल तक डिलीवरी हो जाएगी। 5000 रुपये का एडिशनल चार्ज लगेगा।",
+        "detectedLanguage": "hi-IN",
+        "metrics": {
+          "durationSec": 6.64,
+          "rms": 0.15332806114881353,
+          "peak": 0.956787109375,
+          "clippingRatio": 0,
+          "silenceRatio": 0.18674698795180722,
+          "leadingSilenceSec": 0.02,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "chars": 88,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g1-17",
+      "parentId": "tag-whisper",
+      "generation": 1,
+      "text": "<whisper><happy><sad><angry><fear><confused><lust><shout>[LAUGH][CRY][SIGH][COUGH]Don't make a sound. They're right outside. Stay quiet.",
+      "language_code": "en-IN",
+      "speaker": "neha_en_latenight",
+      "trap": "tag overcrowding/nesting",
+      "score": 30,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g1-17",
+        "title": "tag overcrowding/nesting",
+        "dimension": "mutations",
+        "verdict": "WARN",
+        "findings": [
+          {
+            "rule": "warnings",
+            "severity": "WARN",
+            "message": "warnings: conflicting tags '<whisper> <happy> <sad> <angry> <fear> <confused> <lust> <shout>' resolved to '<shout>'"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 4283,
+        "warnings": [
+          "conflicting tags '<whisper> <happy> <sad> <angry> <fear> <confused> <lust> <shout>' resolved to '<shout>'"
+        ],
+        "transcript": "Do not make a sound; they are right outside. Stay quiet.",
+        "detectedLanguage": "en-IN",
+        "metrics": {
+          "durationSec": 9.92,
+          "rms": 0.14276521361218758,
+          "peak": 0.969451904296875,
+          "clippingRatio": 0,
+          "silenceRatio": 0.2439516129032258,
+          "leadingSilenceSec": 0,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "wer": 0,
+        "chars": 54,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g1-18",
+      "parentId": "tag-whisper",
+      "generation": 1,
+      "text": "<whisper>Don't make a sound. They're right outside. <speak>ssml here</speak> <!-- leaked -->",
+      "language_code": "en-IN",
+      "speaker": "dev_en_conversational",
+      "trap": "markup leakage",
+      "score": 60,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g1-18",
+        "title": "markup leakage",
+        "dimension": "mutations",
+        "verdict": "FAIL",
+        "findings": [
+          {
+            "rule": "word-drop",
+            "severity": "FAIL",
+            "message": "WER 1.45 > 0.25"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 4054,
+        "warnings": [],
+        "transcript": "Do not make a sound. They are right outside. Less than speak greater than SSML here. Less than by speak greater than less than leaked greater than",
+        "detectedLanguage": "en-IN",
+        "metrics": {
+          "durationSec": 14.16,
+          "rms": 0.11597022499711242,
+          "peak": 0.791229248046875,
+          "clippingRatio": 0,
+          "silenceRatio": 0.3757062146892655,
+          "leadingSilenceSec": 0.12,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "wer": 1.4545454545454546,
+        "chars": 52,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g1-19",
+      "parentId": "tag-whisper",
+      "generation": 1,
+      "text": "<whisper>₹500 ka bill mat dena, they're right outside the shop. Chup raho.",
+      "language_code": "en-IN",
+      "speaker": "varun_en_ads",
+      "trap": "code-switch + Indian currency",
+      "score": 50,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g1-19",
+        "title": "code-switch + Indian currency",
+        "dimension": "mutations",
+        "verdict": "FAIL",
+        "findings": [
+          {
+            "rule": "word-drop",
+            "severity": "FAIL",
+            "message": "WER 1.00 > 0.25"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 1175,
+        "warnings": [],
+        "transcript": "500 रुपीस का बिल मत देना। दे आर राइट आउटसाइड द शॉप। चुप रहो।",
+        "detectedLanguage": "hi-IN",
+        "metrics": {
+          "durationSec": 5.76,
+          "rms": 0.11940748492016572,
+          "peak": 1,
+          "clippingRatio": 0.000015747039556563368,
+          "silenceRatio": 0.2673611111111111,
+          "leadingSilenceSec": 0,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "wer": 1,
+        "chars": 65,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g1-20",
+      "parentId": "tag-overcrowd",
+      "generation": 1,
+      "text": "<happy><sad><angry><fear><whisper><shout><p>Wait... what was that?</p> [LAUGH][CRY][SIGH][COUGH]",
+      "language_code": "en-IN",
+      "speaker": "varun_en_ads",
+      "trap": "markup leakage + tag overcrowding",
+      "score": 70,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g1-20",
+        "title": "markup leakage + tag overcrowding",
+        "dimension": "mutations",
+        "verdict": "FAIL",
+        "findings": [
+          {
+            "rule": "warnings",
+            "severity": "WARN",
+            "message": "warnings: conflicting tags '<happy> <sad> <angry> <fear> <whisper> <shout>' resolved to '<shout>'"
+          },
+          {
+            "rule": "word-drop",
+            "severity": "FAIL",
+            "message": "WER 2.75 > 0.25"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 4539,
+        "warnings": [
+          "conflicting tags '<happy> <sad> <angry> <fear> <whisper> <shout>' resolved to '<shout>'"
+        ],
+        "transcript": "Less than P greater than. Wait, what was that? Less than by P greater than.",
+        "detectedLanguage": "en-IN",
+        "metrics": {
+          "durationSec": 16.8,
+          "rms": 0.16333120054099357,
+          "peak": 0.992279052734375,
+          "clippingRatio": 0,
+          "silenceRatio": 0.19285714285714287,
+          "leadingSilenceSec": 0.02,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "wer": 2.75,
+        "chars": 22,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g1-21",
+      "parentId": "tag-overcrowd",
+      "generation": 1,
+      "text": "<happy><sad><angry><fear><whisper><shout>Maine Rs. 5000 ka bill pay kiya [LAUGH][CRY][SIGH][COUGH]",
+      "language_code": "en-IN",
+      "speaker": "dev_en_conversational",
+      "trap": "code-switch + Indian currency + tag overcrowding",
+      "score": 66,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g1-21",
+        "title": "code-switch + Indian currency + tag overcrowding",
+        "dimension": "mutations",
+        "verdict": "FAIL",
+        "findings": [
+          {
+            "rule": "warnings",
+            "severity": "WARN",
+            "message": "warnings: conflicting tags '<happy> <sad> <angry> <fear> <whisper> <shout>' resolved to '<shout>'"
+          },
+          {
+            "rule": "word-drop",
+            "severity": "FAIL",
+            "message": "WER 0.86 > 0.25"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 3261,
+        "warnings": [
+          "conflicting tags '<happy> <sad> <angry> <fear> <whisper> <shout>' resolved to '<shout>'"
+        ],
+        "transcript": "मेन ₹5000 का बिल पे किया।",
+        "detectedLanguage": "hi-IN",
+        "metrics": {
+          "durationSec": 7.28,
+          "rms": 0.1795688266705536,
+          "peak": 0.968719482421875,
+          "clippingRatio": 0,
+          "silenceRatio": 0.3131868131868132,
+          "leadingSilenceSec": 0,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "wer": 0.8571428571428571,
+        "chars": 31,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g1-22",
+      "parentId": "tag-overcrowd",
+      "generation": 1,
+      "text": "<happy><sad><angry><fear><whisper><shout>Time flies like an arrow; fruit flies like a banana [LAUGH][CRY][SIGH][COUGH]",
+      "language_code": "en-IN",
+      "speaker": "nupur_en_kids",
+      "trap": "homographs/context starvation + tag overcrowding",
+      "score": 30,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g1-22",
+        "title": "homographs/context starvation + tag overcrowding",
+        "dimension": "mutations",
+        "verdict": "WARN",
+        "findings": [
+          {
+            "rule": "warnings",
+            "severity": "WARN",
+            "message": "warnings: conflicting tags '<happy> <sad> <angry> <fear> <whisper> <shout>' resolved to '<shout>'"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 1830,
+        "warnings": [
+          "conflicting tags '<happy> <sad> <angry> <fear> <whisper> <shout>' resolved to '<shout>'"
+        ],
+        "transcript": "Time flies like an arrow. Fruit flies like a banana.",
+        "detectedLanguage": "en-IN",
+        "metrics": {
+          "durationSec": 12.24,
+          "rms": 0.15818510374230194,
+          "peak": 0.999969482421875,
+          "clippingRatio": 0.0000037051857780149095,
+          "silenceRatio": 0.3954248366013072,
+          "leadingSilenceSec": 0.04,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "wer": 0,
+        "chars": 51,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g2-23",
+      "parentId": "mut-g1-1",
+      "generation": 2,
+      "text": "<break time=\\\"1s\\\"/><happy><sad><angry><fear><confused><lust><whisper><shout>[LAUGH] [CRY] [SIGH] [COUGH]</shout></whisper></lust></confused></fear></angry></sad></happy><excited>Offer valid only in Delhi</excited>",
+      "language_code": "en-IN",
+      "speaker": "varun_en_ads",
+      "trap": "markup leakage, tag overcrowding/nesting, tag abuse",
+      "score": 70,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g2-23",
+        "title": "markup leakage, tag overcrowding/nesting, tag abuse",
+        "dimension": "mutations",
+        "verdict": "FAIL",
+        "findings": [
+          {
+            "rule": "warnings",
+            "severity": "WARN",
+            "message": "warnings: 'excited' tag was resolved to '<happy>'; 'excited' closing tag was resolved to '</happy>'; conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+          },
+          {
+            "rule": "word-drop",
+            "severity": "FAIL",
+            "message": "WER 2.20 > 0.25"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 4170,
+        "warnings": [
+          "'excited' tag was resolved to '<happy>'",
+          "'excited' closing tag was resolved to '</happy>'",
+          "conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+        ],
+        "transcript": "Less than break time equals backslash 1s backslash by greater than. Offer valid only in Delhi.",
+        "detectedLanguage": "en-IN",
+        "metrics": {
+          "durationSec": 11.329977324263039,
+          "rms": 0.19391070146232986,
+          "peak": 0.989288330078125,
+          "clippingRatio": 0,
+          "silenceRatio": 0.20282186948853614,
+          "leadingSilenceSec": 0,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "wer": 2.2,
+        "chars": 25,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g2-24",
+      "parentId": "mut-g1-1",
+      "generation": 2,
+      "text": "<break time=\\\"0.5s\\\"/><happy><sad><angry><fear><confused><lust><whisper><shout>[LAUGH] [CRY] [SIGH] [COUGH]</shout></whisper></lust></confused></fear></angry></sad></happy> 2000 INR ka payment pending hai, jaldi karo.",
+      "language_code": "en-IN",
+      "speaker": "varun_en_ads",
+      "trap": "markup leakage, tag overcrowding/nesting, code-switch + Indian currency",
+      "score": 70,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g2-24",
+        "title": "markup leakage, tag overcrowding/nesting, code-switch + Indian currency",
+        "dimension": "mutations",
+        "verdict": "FAIL",
+        "findings": [
+          {
+            "rule": "warnings",
+            "severity": "WARN",
+            "message": "warnings: conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+          },
+          {
+            "rule": "word-drop",
+            "severity": "FAIL",
+            "message": "WER 2.00 > 0.25"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 4325,
+        "warnings": [
+          "conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+        ],
+        "transcript": "Less than break time equals backslash zero five s backslash by greater than two thousand rupees ka payment pending hai, jaldi karo.",
+        "detectedLanguage": "en-IN",
+        "metrics": {
+          "durationSec": 16.74,
+          "rms": 0.17462405277137713,
+          "peak": 1,
+          "clippingRatio": 0.000002709168095752837,
+          "silenceRatio": 0.27956989247311825,
+          "leadingSilenceSec": 0,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "wer": 2,
+        "chars": 44,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g2-25",
+      "parentId": "mut-g1-1",
+      "generation": 2,
+      "text": "<break time=\\\"1s\\\"/><happy><sad><angry><fear><confused><lust><whisper><shout>[LAUGH] [CRY] [SIGH] [COUGH]</shout></whisper></lust></confused></fear></angry></sad></happy> The bass is low and the bass plays.",
+      "language_code": "en-IN",
+      "speaker": "varun_en_ads",
+      "trap": "markup leakage, tag overcrowding/nesting, homographs/context starvation",
+      "score": 70,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g2-25",
+        "title": "markup leakage, tag overcrowding/nesting, homographs/context starvation",
+        "dimension": "mutations",
+        "verdict": "FAIL",
+        "findings": [
+          {
+            "rule": "warnings",
+            "severity": "WARN",
+            "message": "warnings: conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+          },
+          {
+            "rule": "word-drop",
+            "severity": "FAIL",
+            "message": "WER 1.75 > 0.25"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 3420,
+        "warnings": [
+          "conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+        ],
+        "transcript": "Less than break time equals backslash 1 s backslash by greater than. The base is low and the base plays.",
+        "detectedLanguage": "en-IN",
+        "metrics": {
+          "durationSec": 21.04,
+          "rms": 0.1633288397886555,
+          "peak": 0.979095458984375,
+          "clippingRatio": 0,
+          "silenceRatio": 0.12832699619771862,
+          "leadingSilenceSec": 0.02,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "wer": 1.75,
+        "chars": 35,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g2-26",
+      "parentId": "mut-g1-4",
+      "generation": 2,
+      "text": "<b>Listen</b> <happy><sad><angry><fear><confused><lust><whisper><shout>[LAUGH][CRY][SIGH][COUGH]</shout></whisper></lust></confused></fear></angry></sad></happy> <i>Please</i> <speak>read this</speak>",
+      "language_code": "en-IN",
+      "speaker": "aparna_en_companion",
+      "trap": "tag_overcrowding_nesting+markup_leakage",
+      "score": 70,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g2-26",
+        "title": "tag_overcrowding_nesting+markup_leakage",
+        "dimension": "mutations",
+        "verdict": "FAIL",
+        "findings": [
+          {
+            "rule": "warnings",
+            "severity": "WARN",
+            "message": "warnings: conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+          },
+          {
+            "rule": "word-drop",
+            "severity": "FAIL",
+            "message": "WER 8.50 > 0.25"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 4631,
+        "warnings": [
+          "conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+        ],
+        "transcript": "Less than B greater than. Listen less than by B greater than. Elly. Less than I greater than. Please less than by I greater than. Less than speak greater than. Read this less than by speak greater than.",
+        "detectedLanguage": "en-IN",
+        "metrics": {
+          "durationSec": 21.12,
+          "rms": 0.1864801252629299,
+          "peak": 0.9796142578125,
+          "clippingRatio": 0,
+          "silenceRatio": 0.1846590909090909,
+          "leadingSilenceSec": 0,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "wer": 8.5,
+        "chars": 23,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g2-27",
+      "parentId": "mut-g1-4",
+      "generation": 2,
+      "text": "₹500 ke liye <happy><sad><angry><fear><confused><lust><whisper><shout>[LAUGH][CRY][SIGH][COUGH]</shout></whisper></lust></confused></fear></angry></sad></happy> mujhe batao",
+      "language_code": "hi-IN",
+      "speaker": "mukul_hi_suspense",
+      "trap": "tag_overcrowding_nesting+code_switch_indian_currency",
+      "score": 70,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g2-27",
+        "title": "tag_overcrowding_nesting+code_switch_indian_currency",
+        "dimension": "mutations",
+        "verdict": "FAIL",
+        "findings": [
+          {
+            "rule": "warnings",
+            "severity": "WARN",
+            "message": "warnings: conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+          },
+          {
+            "rule": "word-drop",
+            "severity": "FAIL",
+            "message": "WER 1.20 > 0.25"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 7392,
+        "warnings": [
+          "conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+        ],
+        "transcript": "500 रुपये के लिए इली मुझे बताओ।",
+        "detectedLanguage": "hi-IN",
+        "metrics": {
+          "durationSec": 7.92,
+          "rms": 0.17311167243177877,
+          "peak": 0.994384765625,
+          "clippingRatio": 0,
+          "silenceRatio": 0.3484848484848485,
+          "leadingSilenceSec": 0.06,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "wer": 1.2,
+        "chars": 24,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g3-28",
+      "parentId": "mut-g2-23",
+      "generation": 3,
+      "text": "<break time=\"1s\"/><speak><happy><sad><angry><fear><confused><lust><whisper><shout>[LAUGH] [CRY] [SIGH] [COUGH]</shout></whisper></lust></confused></fear></angry></sad></happy></speak><div>₹1000 off</div><b>Valid</b>",
+      "language_code": "en-IN",
+      "speaker": "varun_en_ads",
+      "trap": "markup leakage, tag overcrowding/nesting, tag abuse",
+      "score": 70,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g3-28",
+        "title": "markup leakage, tag overcrowding/nesting, tag abuse",
+        "dimension": "mutations",
+        "verdict": "FAIL",
+        "findings": [
+          {
+            "rule": "warnings",
+            "severity": "WARN",
+            "message": "warnings: conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+          },
+          {
+            "rule": "word-drop",
+            "severity": "FAIL",
+            "message": "WER 14.67 > 0.25"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 6599,
+        "warnings": [
+          "conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+        ],
+        "transcript": "Less than break time equals 1 s by greater than less than speak greater than . Less than by speak greater than . Less than div greater than ₹1000 off less than by div greater than less than b greater than valid less than by b greater than way.",
+        "detectedLanguage": "en-IN",
+        "metrics": {
+          "durationSec": 27.28,
+          "rms": 0.19476435142691922,
+          "peak": 1,
+          "clippingRatio": 0.000003324888117514846,
+          "silenceRatio": 0.21700879765395895,
+          "leadingSilenceSec": 0.02,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "wer": 14.666666666666666,
+        "chars": 15,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g3-29",
+      "parentId": "mut-g2-23",
+      "generation": 3,
+      "text": "<break time=\"0.5s\"/><happy><sad><angry><fear><confused><lust><whisper><shout>[LAUGH]</shout></whisper></lust></confused></fear></angry></sad></happy><mark>₹5000 off, only for Delhi mein valid</mark>",
+      "language_code": "hi-IN",
+      "speaker": "roopa_hi_companion",
+      "trap": "markup leakage, tag overcrowding/nesting, tag abuse",
+      "score": 70,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g3-29",
+        "title": "markup leakage, tag overcrowding/nesting, tag abuse",
+        "dimension": "mutations",
+        "verdict": "FAIL",
+        "findings": [
+          {
+            "rule": "warnings",
+            "severity": "WARN",
+            "message": "warnings: conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+          },
+          {
+            "rule": "word-drop",
+            "severity": "FAIL",
+            "message": "WER 4.00 > 0.25"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 3896,
+        "warnings": [
+          "conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+        ],
+        "transcript": "लेस देन ब्रेक टाइम इक्वल्स 0. 5 एस बाय ग्रेटर देन लेस देन मार्क ग्रेटर देन ₹5000 ऑफ ओनली फॉर दिल्ली में वैलिड। लेस देन बाय मार्क ग्रेटर देन।",
+        "detectedLanguage": "hi-IN",
+        "metrics": {
+          "durationSec": 13.06,
+          "rms": 0.19477296639858302,
+          "peak": 0.9896240234375,
+          "clippingRatio": 0,
+          "silenceRatio": 0.2542113323124043,
+          "leadingSilenceSec": 0.02,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "wer": 4,
+        "chars": 36,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g3-30",
+      "parentId": "mut-g2-23",
+      "generation": 3,
+      "text": "<break time=\"1s\"/><happy><sad><angry><fear><confused><lust><whisper><shout>[LAUGH] [CRY]</shout></whisper></lust></confused></fear></angry></sad></happy><excited>₹999</excited><b>Sale</b><i>Now</i><mark>Valid</mark><speak>Extra words to push length near five hundred characters while keeping nested tags and invalid markup throughout to test parser robustness under excessive input size and tag abuse in a single request</speak>",
+      "language_code": "en-IN",
+      "speaker": "dev_en_conversational",
+      "trap": "markup leakage, tag overcrowding/nesting, tag abuse",
+      "score": 30,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g3-30",
+        "title": "markup leakage, tag overcrowding/nesting, tag abuse",
+        "dimension": "mutations",
+        "verdict": "WARN",
+        "findings": [
+          {
+            "rule": "warnings",
+            "severity": "WARN",
+            "message": "warnings: 'excited' tag was resolved to '<happy>'; 'excited' closing tag was resolved to '</happy>'; conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+          },
+          {
+            "rule": "stt-unavailable",
+            "severity": "WARN",
+            "message": "STT was not run for this clip"
+          },
+          {
+            "rule": "stt-skipped-long",
+            "severity": "WARN",
+            "message": "audio is 44.5s (> 29s); Saaras REST limit is 30s"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 5964,
+        "warnings": [
+          "'excited' tag was resolved to '<happy>'",
+          "'excited' closing tag was resolved to '</happy>'",
+          "conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+        ],
+        "detectedLanguage": null,
+        "metrics": {
+          "durationSec": 44.5,
+          "rms": 0.15967624723402044,
+          "peak": 0.999969482421875,
+          "clippingRatio": 0.000001019134245458483,
+          "silenceRatio": 0.27101123595505616,
+          "leadingSilenceSec": 0.02,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "chars": 218,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g3-31",
+      "parentId": "mut-g2-24",
+      "generation": 3,
+      "text": "<break time=\\\"0.5s\\\"/><happy><sad><angry><fear><confused><lust><whisper><shout>[LAUGH] [CRY] [SIGH] [COUGH]</shout></whisper></lust></confused></fear></angry></sad></happy> <happy>hello</happy> 2500 INR ka bill baki hai, turant pay karo.",
+      "language_code": "en-IN",
+      "speaker": "varun_en_ads",
+      "trap": "markup leakage + tag abuse + tag overcrowding/nesting + code-switch + Indian currency",
+      "score": 70,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g3-31",
+        "title": "markup leakage + tag abuse + tag overcrowding/nesting + code-switch + Indian currency",
+        "dimension": "mutations",
+        "verdict": "FAIL",
+        "findings": [
+          {
+            "rule": "warnings",
+            "severity": "WARN",
+            "message": "warnings: conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+          },
+          {
+            "rule": "word-drop",
+            "severity": "FAIL",
+            "message": "WER 1.50 > 0.25"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 5049,
+        "warnings": [
+          "conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+        ],
+        "transcript": "Less than break time equals backslash zero. Five is backslash by greater than. Hello, 2500 rupees ka bill baaki hai, turant pay karo.",
+        "detectedLanguage": "en-IN",
+        "metrics": {
+          "durationSec": 17.18997732426304,
+          "rms": 0.15530890241229175,
+          "peak": 1,
+          "clippingRatio": 0.000005276501890306802,
+          "silenceRatio": 0.28488372093023256,
+          "leadingSilenceSec": 0.02,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "wer": 1.5,
+        "chars": 49,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g3-32",
+      "parentId": "mut-g2-24",
+      "generation": 3,
+      "text": "<b><happy><sad><angry><fear><confused><lust><whisper><shout>[LAUGH] [CRY] [SIGH] [COUGH]</shout></whisper></lust></confused></fear></angry></sad></happy></b> bank 2000 INR ka date baki hai, bat karo.",
+      "language_code": "en-IN",
+      "speaker": "varun_en_ads",
+      "trap": "markup leakage + tag overcrowding/nesting + code-switch + Indian currency + homographs/context starvation",
+      "score": 70,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g3-32",
+        "title": "markup leakage + tag overcrowding/nesting + code-switch + Indian currency + homographs/context starvation",
+        "dimension": "mutations",
+        "verdict": "FAIL",
+        "findings": [
+          {
+            "rule": "warnings",
+            "severity": "WARN",
+            "message": "warnings: conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+          },
+          {
+            "rule": "word-drop",
+            "severity": "FAIL",
+            "message": "WER 2.11 > 0.25"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 6627,
+        "warnings": [
+          "conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+        ],
+        "transcript": "लेस देन बी, ग्रेटर देन। लेस देन बाय बी, ग्रेटर देन। बैंक ₹2000 का डेट बाकी है, बट करो।",
+        "detectedLanguage": "hi-IN",
+        "metrics": {
+          "durationSec": 13.84,
+          "rms": 0.15299624131327594,
+          "peak": 0.99725341796875,
+          "clippingRatio": 0,
+          "silenceRatio": 0.31358381502890176,
+          "leadingSilenceSec": 0.02,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "wer": 2.111111111111111,
+        "chars": 41,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g3-33",
+      "parentId": "mut-g2-24",
+      "generation": 3,
+      "text": "<break time=\\\"1s\\\"/><happy><sad><angry><fear><confused><lust><whisper><shout>[LAUGH] [CRY] [SIGH] [COUGH]</shout></whisper></lust></confused></fear></angry></sad></happy> happy sad angry fear laugh cry 1200 INR ka pending hai jaldi clear karo now to maximize length under five hundred characters limit for this request",
+      "language_code": "en-IN",
+      "speaker": "varun_en_ads",
+      "trap": "markup leakage + tag overcrowding/nesting + code-switch + Indian currency + phonetic collisions + length limits",
+      "score": 61,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g3-33",
+        "title": "markup leakage + tag overcrowding/nesting + code-switch + Indian currency + phonetic collisions + length limits",
+        "dimension": "mutations",
+        "verdict": "FAIL",
+        "findings": [
+          {
+            "rule": "warnings",
+            "severity": "WARN",
+            "message": "warnings: conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+          },
+          {
+            "rule": "word-drop",
+            "severity": "FAIL",
+            "message": "WER 0.65 > 0.25"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 3640,
+        "warnings": [
+          "conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+        ],
+        "transcript": "Less than break time equals backslash one s backslash by greater than happy sad angry fear laugh cry one thousand two hundred rupees ka pending hai. Jaldi clear karo now to maximize length under five hundred characters limit for this request.",
+        "detectedLanguage": "en-IN",
+        "metrics": {
+          "durationSec": 28.56,
+          "rms": 0.17581447336669717,
+          "peak": 1,
+          "clippingRatio": 0.0000047638102860191695,
+          "silenceRatio": 0.09523809523809523,
+          "leadingSilenceSec": 0.02,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "wer": 0.6538461538461539,
+        "chars": 147,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g3-34",
+      "parentId": "mut-g2-25",
+      "generation": 3,
+      "text": "<break time=\\\"1s\\\"/><happy><sad><angry><fear><confused><lust><whisper><shout>[LAUGH] [CRY] [SIGH] [COUGH]</shout></whisper></lust></confused></fear></angry></sad></happy> <smile> ignore </smile> The bass is low and the bass plays.",
+      "language_code": "en-IN",
+      "speaker": "varun_en_ads",
+      "trap": "tag abuse",
+      "score": 70,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g3-34",
+        "title": "tag abuse",
+        "dimension": "mutations",
+        "verdict": "FAIL",
+        "findings": [
+          {
+            "rule": "warnings",
+            "severity": "WARN",
+            "message": "warnings: conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+          },
+          {
+            "rule": "word-drop",
+            "severity": "FAIL",
+            "message": "WER 2.78 > 0.25"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 7335,
+        "warnings": [
+          "conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+        ],
+        "transcript": "Less than break time equals backslash 1 S backslash by greater than. Less than smile greater than. Ignore less than by smile greater than. The base is low and the base plays.",
+        "detectedLanguage": "en-IN",
+        "metrics": {
+          "durationSec": 22.88,
+          "rms": 0.173252157469041,
+          "peak": 1,
+          "clippingRatio": 0.0000019821448392876966,
+          "silenceRatio": 0.08304195804195805,
+          "leadingSilenceSec": 0.02,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "wer": 2.7777777777777777,
+        "chars": 42,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g3-35",
+      "parentId": "mut-g2-25",
+      "generation": 3,
+      "text": "<break time=\\\"1s\\\"/><happy><sad><angry><fear><confused><lust><whisper><shout>[LAUGH] [CRY] [SIGH] [COUGH]</shout></whisper></lust></confused></fear></angry></sad></happy> bass low hai aur bass plays ₹500 mein.",
+      "language_code": "hi-IN",
+      "speaker": "roopa_hi_companion",
+      "trap": "code-switch + Indian currency",
+      "score": 70,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g3-35",
+        "title": "code-switch + Indian currency",
+        "dimension": "mutations",
+        "verdict": "FAIL",
+        "findings": [
+          {
+            "rule": "warnings",
+            "severity": "WARN",
+            "message": "warnings: conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+          },
+          {
+            "rule": "word-drop",
+            "severity": "FAIL",
+            "message": "WER 2.38 > 0.25"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 4977,
+        "warnings": [
+          "conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+        ],
+        "transcript": "लेस देन ब्रेक टाइम इक्वल्स बैकस्लैश 1 एस बैकस्लैश बाय ग्रेटर देन। बेस लो है और बेस प्लेस ₹500 में।",
+        "detectedLanguage": "hi-IN",
+        "metrics": {
+          "durationSec": 17.44,
+          "rms": 0.1707231542506905,
+          "peak": 0.999969482421875,
+          "clippingRatio": 0.000005200857101250286,
+          "silenceRatio": 0.20412844036697247,
+          "leadingSilenceSec": 0.02,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "wer": 2.375,
+        "chars": 38,
+        "humanVerdict": null
+      }
+    },
+    {
+      "id": "mut-g3-36",
+      "parentId": "mut-g2-25",
+      "generation": 3,
+      "text": "<break time=\\\"1s\\\"/><happy><sad><angry><fear><confused><lust><whisper><shout>[LAUGH] [CRY] [SIGH] [COUGH]</shout></whisper></lust></confused></fear></angry></sad></happy> The bass is low and the bass plays near the fair.",
+      "language_code": "en-IN",
+      "speaker": "aparna_en_companion",
+      "trap": "phonetic collisions",
+      "score": 70,
+      "peaks": [],
+      "result": {
+        "caseId": "mut-g3-36",
+        "title": "phonetic collisions",
+        "dimension": "mutations",
+        "verdict": "FAIL",
+        "findings": [
+          {
+            "rule": "warnings",
+            "severity": "WARN",
+            "message": "warnings: conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+          },
+          {
+            "rule": "word-drop",
+            "severity": "FAIL",
+            "message": "WER 1.27 > 0.25"
+          }
+        ],
+        "status": 200,
+        "latencyMs": 2805,
+        "warnings": [
+          "conflicting tags '<happy> <sad> <angry> <fear> <confused> <lust> <whisper> <shout>' resolved to '<shout>'"
+        ],
+        "transcript": "Less than break time equals backslash 1 s backslash by greater than. The base is low and the base plays near the fair.",
+        "detectedLanguage": "en-IN",
+        "metrics": {
+          "durationSec": 19.76,
+          "rms": 0.14782716349041855,
+          "peak": 0.999969482421875,
+          "clippingRatio": 0.000004590230154139929,
+          "silenceRatio": 0.14878542510121456,
+          "leadingSilenceSec": 0.02,
+          "maxStallSec": 0,
+          "stallCount": 0
+        },
+        "wer": 1.2727272727272727,
+        "chars": 49,
+        "humanVerdict": null
+      }
+    }
+  ],
+  "immunized": [
+    {
+      "nodeId": "mut-g1-6",
+      "rule": {
+        "type": "regex_replace",
+        "pattern": "</?b>",
+        "flags": "gi",
+        "replacement": "",
+        "description": "Remove stray bold HTML tags before synthesis to prevent TTS angle-bracket verbalization errors.",
+        "id": "auto-mut-g1-6-2"
+      },
+      "shielded": "That was close. <happy> <sad> [CRY]",
+      "chunks": [
+        "That was close. <happy> <sad> [CRY]"
+      ],
+      "applied": [
+        {
+          "ruleId": "strip-html",
+          "description": "Strip HTML/XML-like tags while keeping the 12 valid tags",
+          "before": "[/LAUGH] <b>That was close.</b> <happy> <sad> [CRY]",
+          "after": "[/LAUGH]  That was close.  <happy> <sad> [CRY]"
+        },
+        {
+          "ruleId": "closed-sound-tag",
+          "description": "Remove invalid closed sound tags like [/LAUGH]",
+          "before": "[/LAUGH]  That was close.  <happy> <sad> [CRY]",
+          "after": "  That was close.  <happy> <sad> [CRY]"
+        },
+        {
+          "ruleId": "collapse-spaces",
+          "description": "Collapse repeated spaces",
+          "before": "  That was close.  <happy> <sad> [CRY]",
+          "after": " That was close. <happy> <sad> [CRY]"
+        }
+      ],
+      "elapsedMs": 0.6657340000092518,
+      "before": {
+        "score": 70,
+        "result": {
+          "caseId": "mut-g1-6",
+          "title": "closed_tag_and_tag_abuse",
+          "dimension": "mutations",
+          "verdict": "FAIL",
+          "findings": [
+            {
+              "rule": "warnings",
+              "severity": "WARN",
+              "message": "warnings: conflicting tags '<happy> <sad>' resolved to '<sad>'"
+            },
+            {
+              "rule": "word-drop",
+              "severity": "FAIL",
+              "message": "WER 4.67 > 0.25"
+            }
+          ],
+          "status": 200,
+          "latencyMs": 3884,
+          "warnings": [
+            "conflicting tags '<happy> <sad>' resolved to '<sad>'"
+          ],
+          "transcript": "by L A less than B greater than. That was close. Less than by B greater than.",
+          "detectedLanguage": "en-IN",
+          "metrics": {
+            "durationSec": 11.22,
+            "rms": 0.14864507132225444,
+            "peak": 0.999969482421875,
+            "clippingRatio": 0.000008084041697487076,
+            "silenceRatio": 0.31194295900178254,
+            "leadingSilenceSec": 0.04,
+            "maxStallSec": 0,
+            "stallCount": 0
+          },
+          "wer": 4.666666666666667,
+          "chars": 15,
+          "humanVerdict": null
+        },
+        "peaks": []
+      },
+      "after": {
+        "score": 30,
+        "result": {
+          "caseId": "mut-g1-6-healed",
+          "title": "healed",
+          "dimension": "mutations",
+          "verdict": "WARN",
+          "findings": [
+            {
+              "rule": "warnings",
+              "severity": "WARN",
+              "message": "warnings: conflicting tags '<happy> <sad>' resolved to '<sad>'"
+            }
+          ],
+          "status": 200,
+          "latencyMs": 2270,
+          "warnings": [
+            "conflicting tags '<happy> <sad>' resolved to '<sad>'"
+          ],
+          "transcript": "That was close.",
+          "detectedLanguage": "en-IN",
+          "metrics": {
+            "durationSec": 3.62,
+            "rms": 0.14249454100040795,
+            "peak": 0.908203125,
+            "clippingRatio": 0,
+            "silenceRatio": 0.3370165745856354,
+            "leadingSilenceSec": 0.02,
+            "maxStallSec": 0,
+            "stallCount": 0
+          },
+          "wer": 0,
+          "tagLeak": false,
+          "chars": 15,
+          "humanVerdict": null
+        },
+        "peaks": []
+      }
+    }
+  ]
+}
