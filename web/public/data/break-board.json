@@ -873,7 +873,8 @@
       },
       "audioFile": "audio/limits-499.mp3",
       "chars": 499,
-      "humanVerdict": null
+      "humanVerdict": "rejected",
+      "reviewedAt": "2026-12-25T04:49:11.895Z"
     },
     {
       "caseId": "limits-500",
