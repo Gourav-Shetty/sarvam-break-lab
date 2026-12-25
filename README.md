@@ -32,7 +32,7 @@ Then it goes further: the **Ecosystem pass** runs one trap through the rest of t
 | Pre-immunized fixes | **4** before/after pairs (70 → 20–30) |
 | Break Board | **54 / 6 / 7** PASS / WARN / FAIL of 67 cases |
 | Public baseline (Bulbul v4 Flash) | **38 / 6 / 23** on the same suite |
-| Indian languages | **10 / 10** work end-to-end |
+| Indian languages | [**10 / 10**](#indian-languages--10--10) work end-to-end |
 | Tests | **144** passing |
 
 ## Quick tour
@@ -132,12 +132,36 @@ Every product below does a real job in ChaosVoice — nothing is a logo on a sli
 | **Saaras** (STT) | The judge: transcript, WER, tag-leak and language checks; take selection in Showcase; round-trip in the multilingual pass; raw side of the Dictate differential | Chaos, Break Board, Showcase, Ecosystem | 10 / 10 languages transcribed back; caught `"Less than break time equals 1 s by greater than"` |
 | **Sarvam 105B** | Mutator (8 seeds → 24 → 6 → 6), healer (proposes JSON rules), Showcase script drafts | Chaos, Showcase | 44 nodes; 4 fixes verified 70 → 20–30 |
 | **Sarvam Prism** | Triage: severity (trivial → critical) + trap category for every node; picks the best Showcase script variant | Chaos (selected node), Showcase | 44 / 44 nodes triaged (major / moderate / minor / trivial) |
-| **Mayura / Sarvam Translate** | Translates one trap into 10 Indian languages before the shield, TTS and Saaras round-trip | Chaos → 10 Indian languages | 10 / 10 work: Hindi, Bengali, Tamil, Telugu, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Odia |
+| **Mayura / Sarvam Translate** | Translates one trap into 10 Indian languages before the shield, TTS and Saaras round-trip | [Indian languages](#indian-languages--10--10) | 10 / 10 work: Hindi, Bengali, Tamil, Telugu, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Odia |
 | **Bulbul v4 Flash** *(public baseline)* | Runs the same 67-case suite so the early-access model has a reference point | Break Board → Baseline comparison | 38 / 6 / 23 vs 54 / 6 / 7; Flash is faster, the new model's tag handling is dramatically better |
 | **Document AI** (Parse) | Parses a narration-brief PDF into text blocks (tables come back as HTML); the shield preflights the result before TTS | Ecosystem → Document AI preflight | 21 HTML tags, 5 rupee amounts, URL, emoji found; 4 safe chunks; same paragraph **28.0 s → 13.8 s** of audio |
 | **Dictate** | Finished-text layer compared with Saaras on the same clips; the local Lab adds a mic recorder that calls both live | Ecosystem → Dictate differential; Lab → Dictate mic | `100000 → 1 lakh`, fillers removed, Hinglish kept in Latin script; 4 / 5 clips changed |
 | **Content Studio** (Dubbing) | Dubs the 29-second demo-film intro into Hindi and Tamil in one job, voice cloning on | Ecosystem → Content Studio dubbing | Hindi + Tamil audio + SRT, 2 / 2 tracks, 101 s |
 | **Token Factory** | Serves the 105B chat calls and a second model family (**DeepSeek V4.1 Flash**) as a release critic with structured JSON output | Ecosystem → Token Factory critic | Verdict **ship with caveats** — 4 fixes cut 70 → 20–30, but 30 / 44 breaks remain |
+
+## Indian languages — 10 / 10
+
+**All 10 Indian languages work end-to-end in the app.** One trap — `<break time="1s"/>The last train leaves at midnight. Please listen carefully.` — is translated by **Mayura**, cleaned by the shield (the SSML `<break>` becomes a pause), spoken by **Sarvam's latest TTS model**, and transcribed back by **Saaras**. Every row below is a real run: click **listen** to play the MP3 from this repo, or open the live [10 Indian languages](https://gourav-shetty.github.io/sarvam-break-lab/#/) section on the Chaos page.
+
+![10 Indian languages — all 10 cards show works](docs/assets/indian-languages.png)
+
+| # | Language | Code | Voice | Mayura translation | Saaras transcript | Audio | Listen |
+|---|---|---|---|---|---|---|---|
+| 1 | **Hindi** | `hi-IN` | `roopa_hi_companion` | आखिरी ट्रेन आधी रात को रवाना होती है। कृपया ध्यान से सुनें। | same | 4.1 s | [listen](web/public/audio/multilingual/hi-IN.mp3) |
+| 2 | **Bengali** | `bn-IN` | `bimal_bn_suspense` | শেষ ট্রেনটি মধ্যরাতে ছাড়ে। অনুগ্রহ করে মনোযোগ সহকারে শুনুন। | same | 3.8 s | [listen](web/public/audio/multilingual/bn-IN.mp3) |
+| 3 | **Tamil** | `ta-IN` | `gokul_ta_narration` | கடைசி ரயில் நள்ளிரவில் புறப்படும். கவனமாகக் கேளுங்கள். | கடைசி ரயில் நள்ளிரவில் புறப்படும். கவனமாக கேளுங்கள். | 4.2 s | [listen](web/public/audio/multilingual/ta-IN.mp3) |
+| 4 | **Telugu** | `te-IN` | `kavitha_te_narration` | చివరి రైలు అర్ధరాత్రి బయలుదేరుతుంది. దయచేసి జాగ్రత్తగా వినండి. | same | 5.2 s | [listen](web/public/audio/multilingual/te-IN.mp3) |
+| 5 | **Gujarati** | `gu-IN` | `roopa_hi_companion` | છેલ્લી ટ્રેન મધ્યરાત્રિએ રવાના થાય છે. કૃપા કરીને ધ્યાનપૂર્વક સાંભળો. | same | 4.3 s | [listen](web/public/audio/multilingual/gu-IN.mp3) |
+| 6 | **Kannada** | `kn-IN` | `suchitra_kn_narration` | ಕೊನೆಯ ರೈಲು ಮಧ್ಯರಾತ್ರಿ ಹೊರಡುತ್ತದೆ. ದಯವಿಟ್ಟು ಎಚ್ಚರಿಕೆಯಿಂದ ಕೇಳಿ. | same | 5.2 s | [listen](web/public/audio/multilingual/kn-IN.mp3) |
+| 7 | **Malayalam** | `ml-IN` | `roopa_hi_companion` | അവസാനത്തെ ട്രെയിൻ അർദ്ധരാത്രിയിൽ പുറപ്പെടും. ദയവായി ശ്രദ്ധയോടെ കേൾക്കുക. | same | 4.2 s | [listen](web/public/audio/multilingual/ml-IN.mp3) |
+| 8 | **Marathi** | `mr-IN` | `mrunal_mr_narration` | शेवटची ट्रेन मध्यरात्री निघते. कृपया काळजीपूर्वक ऐका. | शेवटची ट्रेन मध्यरात्री निघते, कृपया काळजीपूर्वक ऐका। | 4.0 s | [listen](web/public/audio/multilingual/mr-IN.mp3) |
+| 9 | **Punjabi** | `pa-IN` | `harpreet_pa_narration` | ਆਖਰੀ ਰੇਲ ਗੱਡੀ ਅੱਧੀ ਰਾਤ ਨੂੰ ਰਵਾਨਾ ਹੁੰਦੀ ਹੈ। ਮਿਹਰਬਾਨੀ ਕਰਕੇ ਧਿਆਨ ਨਾਲ ਸੁਣੋ। | same | 5.0 s | [listen](web/public/audio/multilingual/pa-IN.mp3) |
+| 10 | **Odia** | `od-IN` | `roopa_hi_companion` | ଶେଷ ଟ୍ରେନ୍ ମଧ୍ୟରାତ୍ରିରେ ଛାଡ଼ିଥାଏ। ଦୟାକରି ଧ୍ୟାନ ଦେଇ ଶୁଣନ୍ତୁ। | same | 4.4 s | [listen](web/public/audio/multilingual/od-IN.mp3) |
+
+- **10 / 10 ok** — every clip has audio, a transcript, and a detected language that matches the requested language.
+- **Pipeline:** Mayura translate → shield → TTS → Saaras, one language at a time; the shield turns the SSML `<break>` into a pause and keeps the translated text intact.
+- **Where it lives:** audio in [`web/public/audio/multilingual/`](web/public/audio/multilingual), data in [`web/public/data/multilingual.json`](web/public/data/multilingual.json), code in [`runner/multilingual.ts`](runner/multilingual.ts), regenerate with `npm run multilingual`.
+- **Also in 10 languages:** the Content Studio dubbing demo ships Hindi and Tamil audio + SRT (see below), and the Break Board covers 11 languages and scripts.
 
 ## The Ecosystem pass
 
