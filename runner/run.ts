@@ -30,7 +30,7 @@ export interface RunOptions {
   onProgress?: (done: number, total: number, result: CaseResult) => void;
 }
 
-const DIMENSIONS: Dimension[] = ["tag-adherence", "tag-mechanics", "languages", "limits", "voices", "settings"];
+const DIMENSIONS: Dimension[] = ["tag-adherence", "tag-mechanics", "languages", "limits", "voices", "settings", "mutations"];
 
 function msg(e: unknown): string {
   return e instanceof Error ? e.message : String(e);

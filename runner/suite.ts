@@ -10,6 +10,7 @@ const DIMENSIONS: Dimension[] = [
   "limits",
   "voices",
   "settings",
+  "mutations",
 ];
 
 function exactLength(n: number): string {

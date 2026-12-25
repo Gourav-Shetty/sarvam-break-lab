@@ -12,6 +12,7 @@ const DIM_LABEL: Record<Dimension, string> = {
   limits: "Limits & edge inputs",
   voices: "Voices",
   settings: "Settings",
+  mutations: "Evolved mutations",
 };
 
 function CaseCard({ c }: { c: CaseResult }) {

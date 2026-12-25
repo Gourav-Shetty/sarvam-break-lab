@@ -8,7 +8,8 @@ export type Dimension =
   | "languages"
   | "limits"
   | "voices"
-  | "settings";
+  | "settings"
+  | "mutations";
 
 export type Verdict = "PASS" | "WARN" | "FAIL";
 export type HumanVerdict = "confirmed" | "rejected" | null;
