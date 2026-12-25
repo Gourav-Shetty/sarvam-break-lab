@@ -13,6 +13,7 @@ out/
 *.wav
 *.mp3
 !web/public/audio/*.mp3
+!web/public/audio/**/*.mp3
 *.log
 *.jsonl
 

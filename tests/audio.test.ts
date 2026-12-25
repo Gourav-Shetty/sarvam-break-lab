@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseWav, computeMetrics } from "../runner/audio";
+import { parseWav, computeMetrics, computePeaks } from "../runner/audio";
 
 function makeWav(samples: Int16Array, sampleRate = 22050): Buffer {
   const dataSize = samples.length * 2;
@@ -63,6 +63,13 @@ describe("audio", () => {
     expect(m.stallCount).toBe(1);
     expect(m.maxStallSec).toBeGreaterThan(0.9);
     expect(m.maxStallSec).toBeLessThan(1.1);
+  });
+  it("computes a 60-bar peak envelope in 0..1", () => {
+    const peaks = computePeaks(parseWav(makeWav(sine(22050, 440, 0.5))));
+    expect(peaks).toHaveLength(60);
+    expect(Math.max(...peaks)).toBeGreaterThan(0.3);
+    expect(Math.min(...peaks)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...peaks)).toBeLessThanOrEqual(1);
   });
   it("reports no stalls for a continuous tone", () => {
     const m = computeMetrics(parseWav(makeWav(sine(44100, 440, 0.5))));

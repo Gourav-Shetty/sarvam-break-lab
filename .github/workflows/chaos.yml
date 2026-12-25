@@ -1,0 +1,68 @@
+name: ChaosVoice fuzz
+
+on:
+  workflow_dispatch:
+    inputs:
+      generations:
+        description: "Generations (default 3)"
+        required: false
+        default: "3"
+      children:
+        description: "Children per seed (default 3)"
+        required: false
+        default: "3"
+      topK:
+        description: "Top K expanded after gen 1 (default 3)"
+        required: false
+        default: "3"
+      immunizeTop:
+        description: "How many break nodes to pre-immunize (default 3)"
+        required: false
+        default: "3"
+
+permissions:
+  contents: write
+
+jobs:
+  chaos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Run the evolutionary fuzzer
+        run: npm run chaos
+        env:
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+          TTS_MODEL: ${{ secrets.TTS_MODEL }}
+          PREVIEW_HOST: ${{ secrets.PREVIEW_HOST }}
+          CHAOS_GENERATIONS: ${{ inputs.generations }}
+          CHAOS_CHILDREN: ${{ inputs.children }}
+          CHAOS_TOPK: ${{ inputs.topK }}
+      - name: Pre-immunize the top breaks
+        run: npm run immunize
+        env:
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+          TTS_MODEL: ${{ secrets.TTS_MODEL }}
+          PREVIEW_HOST: ${{ secrets.PREVIEW_HOST }}
+          IMMUNIZE_TOP: ${{ inputs.immunizeTop }}
+      - name: Export static data and clips
+        run: npm run export:site
+        env:
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+          TTS_MODEL: ${{ secrets.TTS_MODEL }}
+          PREVIEW_HOST: ${{ secrets.PREVIEW_HOST }}
+      - name: Commit cached results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/public/data web/public/audio data/shield-auto-rules.json
+          if git diff --cached --quiet; then
+            echo "no changes to commit"
+          else
+            git commit -m "chore: chaos run $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push
+          fi

@@ -2,9 +2,11 @@ import "dotenv/config";
 import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { assertPublicSafe, scrubRun, type Secrets } from "../runner/scrub";
-import type { RunResult } from "../runner/types";
+import { computePeaks, parseWav } from "../runner/audio";
+import { assertPublicSafe, redactRequestIds, scrubRun, type Secrets } from "../runner/scrub";
+import type { CaseResult, RunResult } from "../runner/types";
 import type { ShowcaseResult } from "../runner/showcase";
+import type { ChaosRun, ImmunizedItem } from "../runner/chaos";
 
 const modelId = process.env.TTS_MODEL?.trim() ?? "";
 const previewHost = process.env.PREVIEW_HOST?.trim() ?? "";
@@ -15,52 +17,74 @@ if (!modelId) {
 }
 const secrets: Secrets = { modelId, previewHost, apiKey };
 
-const runsDir = "out/runs";
-const runs = readdirSync(runsDir)
-  .filter((f) => f.endsWith(".json"))
-  .map((f) => ({ f, m: statSync(join(runsDir, f)).mtimeMs }))
-  .sort((a, b) => b.m - a.m);
-if (runs.length === 0) {
-  console.error("No runs in out/runs — run `npm run run:suite` first.");
-  process.exit(1);
-}
-
-const rawRun = JSON.parse(readFileSync(join(runsDir, runs[0].f), "utf8")) as RunResult;
-const run = scrubRun(rawRun);
-
 const publicAudioDir = join("web", "public", "audio");
 const publicDataDir = join("web", "public", "data");
 mkdirSync(publicAudioDir, { recursive: true });
 mkdirSync(publicDataDir, { recursive: true });
 
-let converted = 0;
-for (const c of run.cases) {
-  if (!c.audioFile) continue;
-  const src = join("out", c.audioFile);
-  if (!existsSync(src)) {
-    delete c.audioFile;
-    continue;
-  }
-  const dest = join(publicAudioDir, `${c.caseId}.mp3`);
+function toMp3(src: string, dest: string): boolean {
   try {
     execFileSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", "-i", src, "-ac", "1", "-b:a", "64k", dest]);
-    c.audioFile = `audio/${c.caseId}.mp3`;
-    converted++;
+    return true;
   } catch {
-    delete c.audioFile;
+    return false;
   }
 }
 
-assertPublicSafe(run, secrets);
-writeFileSync(join(publicDataDir, "break-board.json"), JSON.stringify(run, null, 2));
+function peaksOf(src: string): number[] {
+  try {
+    return computePeaks(parseWav(readFileSync(src)), 60);
+  } catch {
+    return [];
+  }
+}
 
-let showcaseOut: unknown = null;
+function scrubCase(c: CaseResult): CaseResult {
+  const { requestId: _requestId, ...rest } = c;
+  return { ...rest, findings: rest.findings.map((f) => ({ ...f, message: redactRequestIds(f.message) })) };
+}
+
+// ---- Break Board (skip when out/runs is missing, e.g. on a fresh CI runner) ----
+const runsDir = "out/runs";
+if (existsSync(runsDir)) {
+  const runs = readdirSync(runsDir)
+    .filter((f) => f.endsWith(".json"))
+    .map((f) => ({ f, m: statSync(join(runsDir, f)).mtimeMs }))
+    .sort((a, b) => b.m - a.m);
+  if (runs.length > 0) {
+    const rawRun = JSON.parse(readFileSync(join(runsDir, runs[0].f), "utf8")) as RunResult;
+    const run = scrubRun(rawRun);
+    let converted = 0;
+    for (const c of run.cases) {
+      if (!c.audioFile) continue;
+      const src = join("out", c.audioFile);
+      if (!existsSync(src)) {
+        delete c.audioFile;
+        continue;
+      }
+      const dest = join(publicAudioDir, `${c.caseId}.mp3`);
+      if (toMp3(src, dest)) {
+        c.audioFile = `audio/${c.caseId}.mp3`;
+        converted++;
+      } else {
+        delete c.audioFile;
+      }
+    }
+    assertPublicSafe(run, secrets);
+    writeFileSync(join(publicDataDir, "break-board.json"), JSON.stringify(run, null, 2));
+    console.log(`exported Break Board run ${run.runId}: ${run.cases.length} cases, ${converted} clips`);
+  }
+} else {
+  console.log("no out/runs — keeping the committed break-board.json");
+}
+
+// ---- Showcase ----
 const showcasePath = join("out", "showcase", "showcase.json");
 const showcaseMp3 = join("out", "showcase", "last-train-home.mp3");
 if (existsSync(showcasePath) && existsSync(showcaseMp3)) {
   const s = JSON.parse(readFileSync(showcasePath, "utf8")) as ShowcaseResult;
   copyFileSync(showcaseMp3, join(publicAudioDir, "showcase.mp3"));
-  showcaseOut = {
+  const showcaseOut = {
     title: s.title,
     audioFile: "audio/showcase.mp3",
     durationSec: s.durationSec,
@@ -74,8 +98,82 @@ if (existsSync(showcasePath) && existsSync(showcaseMp3)) {
   };
   assertPublicSafe(showcaseOut, secrets);
   writeFileSync(join(publicDataDir, "showcase.json"), JSON.stringify(showcaseOut, null, 2));
+  console.log("exported Showcase (redacted)");
 }
 
-console.log(`exported run ${run.runId}: ${run.cases.length} cases, ${converted} clips`);
-console.log(`showcase: ${showcaseOut ? "exported (redacted)" : "not built yet"}`);
-console.log("wrote web/public/data/break-board.json" + (showcaseOut ? " and web/public/data/showcase.json" : ""));
+// ---- ChaosVoice: attack tree + immunized before/after ----
+const chaosPath = join("out", "chaos", "latest.json");
+const immunizedPath = join("out", "chaos", "immunized.json");
+const chaosAudioDir = join(publicAudioDir, "chaos");
+mkdirSync(chaosAudioDir, { recursive: true });
+
+if (existsSync(chaosPath)) {
+  const run = JSON.parse(readFileSync(chaosPath, "utf8")) as ChaosRun;
+  let clips = 0;
+  const nodes = run.nodes.map((n) => {
+    const src = join("out", "chaos", n.result.audioFile ?? "");
+    let audioFile: string | undefined;
+    let peaks: number[] = [];
+    if (n.result.audioFile && existsSync(src)) {
+      const dest = join(chaosAudioDir, `${n.id}.mp3`);
+      if (toMp3(src, dest)) {
+        audioFile = `audio/chaos/${n.id}.mp3`;
+        peaks = peaksOf(src);
+        clips++;
+      }
+    }
+    const result = scrubCase({ ...n.result, audioFile });
+    return { id: n.id, parentId: n.parentId, generation: n.generation, text: n.text, language_code: n.language_code, speaker: n.speaker, trap: n.trap, score: n.score, peaks, result };
+  });
+
+  const items: unknown[] = [];
+  if (existsSync(immunizedPath)) {
+    const imm = JSON.parse(readFileSync(immunizedPath, "utf8")) as { items: ImmunizedItem[] };
+    for (const it of imm.items) {
+      const beforeSrc = join("out", "chaos", it.before.result.audioFile ?? "");
+      const afterSrc = join("out", it.after.audioFile ?? "");
+      const beforeDest = join(chaosAudioDir, `immunized-${it.nodeId}-before.mp3`);
+      const afterDest = join(chaosAudioDir, `immunized-${it.nodeId}-after.mp3`);
+      const beforeOk = existsSync(beforeSrc) && toMp3(beforeSrc, beforeDest);
+      const afterOk = existsSync(afterSrc) && toMp3(afterSrc, afterDest);
+      items.push({
+        nodeId: it.nodeId,
+        rule: it.rule,
+        shielded: it.shielded,
+        chunks: it.chunks,
+        applied: it.applied,
+        elapsedMs: it.elapsedMs,
+        before: {
+          score: it.before.score,
+          result: scrubCase({ ...it.before.result, audioFile: beforeOk ? `audio/chaos/immunized-${it.nodeId}-before.mp3` : undefined }),
+          peaks: beforeOk ? peaksOf(beforeSrc) : [],
+        },
+        after: {
+          score: it.after.score,
+          result: scrubCase({ ...it.after.result, audioFile: afterOk ? `audio/chaos/immunized-${it.nodeId}-after.mp3` : undefined }),
+          peaks: afterOk ? peaksOf(afterSrc) : [],
+        },
+      });
+    }
+  }
+
+  const chaosOut = { runId: run.runId, startedAt: run.startedAt, finishedAt: run.finishedAt, summary: run.summary, nodes, immunized: items };
+  assertPublicSafe(chaosOut, secrets);
+  writeFileSync(join(publicDataDir, "chaos.json"), JSON.stringify(chaosOut, null, 2));
+  console.log(`exported ChaosVoice: ${nodes.length} nodes, ${clips} clips, ${items.length} immunized`);
+} else {
+  console.log("no out/chaos/latest.json — skipping chaos export");
+}
+
+// ---- Shield rules (baseline + auto) ----
+for (const [src, name] of [
+  ["data/shield-rules.json", "shield-rules.json"],
+  ["data/shield-auto-rules.json", "shield-auto-rules.json"],
+] as const) {
+  if (existsSync(src)) {
+    const parsed = JSON.parse(readFileSync(src, "utf8"));
+    assertPublicSafe(parsed, secrets);
+    writeFileSync(join(publicDataDir, name), JSON.stringify(parsed, null, 2));
+  }
+}
+console.log("exported shield rules");

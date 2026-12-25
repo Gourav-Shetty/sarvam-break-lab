@@ -12,8 +12,16 @@ if (!apiKey || !ttsModel) {
 const client = new SarvamClient({ apiKey, ttsModel, outDir: "out" });
 console.log("ChaosVoice fuzzer: 8 seeds -> gen 1 (all seeds) -> gen 2 (top 3) -> gen 3 (top 3)");
 
+const num = (v: string | undefined, fallback: number) => {
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : fallback;
+};
+
 const run = await runChaos(client, {
   outDir: "out",
+  generations: num(process.env.CHAOS_GENERATIONS, 3),
+  children: num(process.env.CHAOS_CHILDREN, 3),
+  topK: num(process.env.CHAOS_TOPK, 3),
   onProgress: (m) => console.log(m),
 });
 

@@ -110,6 +110,29 @@ export function computeMetrics(wav: WavInfo): AudioMetrics {
   };
 }
 
+/** Downsampled peak envelope for waveform rendering (values 0..1). */
+export function computePeaks(wav: WavInfo, bars = 60): number[] {
+  const n = wav.samples.length;
+  if (n === 0) return [];
+  const bucket = Math.max(1, Math.floor(n / bars));
+  const out: number[] = [];
+  for (let b = 0; b < bars; b++) {
+    const start = b * bucket;
+    const end = Math.min(n, start + bucket);
+    if (start >= n) {
+      out.push(0);
+      continue;
+    }
+    let peak = 0;
+    for (let i = start; i < end; i++) {
+      const a = Math.abs(wav.samples[i]);
+      if (a > peak) peak = a;
+    }
+    out.push(Math.round((peak / 32768) * 1000) / 1000);
+  }
+  return out;
+}
+
 /** Decode any ffmpeg-readable audio buffer to mono 16 kHz PCM16 WAV. */
 export function toWav(buf: Buffer, _ext: string): Promise<Buffer> {
   return new Promise((resolve, reject) => {

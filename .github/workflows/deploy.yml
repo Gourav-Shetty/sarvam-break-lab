@@ -3,6 +3,9 @@ name: Deploy Break Board
 on:
   push:
     branches: [main]
+  workflow_run:
+    workflows: ["ChaosVoice fuzz"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
