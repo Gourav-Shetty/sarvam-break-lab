@@ -112,7 +112,10 @@ export function Chaos() {
           <strong>Sarvam's latest TTS model</strong>. Offline, 105B mutates the worst prompts; Saaras + ffmpeg judge every clip;
           the healer compiles a safe JSON rule and proves the break score drops.
         </p>
-        <p className="meta">Run {chaos.runId} · {chaos.nodes.length} nodes · {chaos.summary.breaks} breaks (score ≥ 35)</p>
+        <p className="meta">
+          Run {chaos.runId} · {chaos.nodes.length} nodes · {chaos.summary.breaks} breaks (score ≥ 35) ·{" "}
+          <a href="#/ecosystem">Ecosystem pass: Document AI, Dictate, dubbing, critic →</a>
+        </p>
       </section>
 
       <section className="stats" aria-label="Chaos summary">
