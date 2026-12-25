@@ -11,7 +11,7 @@
 **Live:** https://gourav-shetty.github.io/sarvam-break-lab/ · **Repo:** https://github.com/Gourav-Shetty/sarvam-break-lab
 *(The repo is named `sarvam-break-lab`; the product is ChaosVoice.)*
 
-<!-- TODO: paste the unlisted demo video link here once uploaded, e.g. **Demo film (2:46):** https://youtu.be/... -->
+**Demo film (2:46):** https://youtu.be/OEHnijj5Xxw
 
 ![ChaosVoice home](docs/assets/chaos-home.png)
 
@@ -309,4 +309,4 @@ This repository intentionally does **not** name the early-access model or link t
 - **Event:** Sarvam Year-End Hackathon, Dec 25–30, 2026 (online)
 - **Track:** Beta Testers — early access to an unreleased model; push it to the limit, build creative apps or test harnesses, share hands-on feedback
 - **Built with:** Sarvam's latest TTS model (early access), Saaras, Sarvam 105B, Sarvam Prism, Mayura / Sarvam Translate, Bulbul v4 Flash (public baseline), Document AI Parse, Dictate, Content Studio Dubbing, Token Factory (critic on DeepSeek V4.1 Flash)
-- **Demo film:** 2:46, 1920×1080, narrated by Sarvam's latest TTS model — script in [`docs/demo-script.md`](docs/demo-script.md)
+- **Demo film:** 2:46, 1920×1080, narrated by Sarvam's latest TTS model — [watch on YouTube](https://youtu.be/OEHnijj5Xxw) · script in [`docs/demo-script.md`](docs/demo-script.md)

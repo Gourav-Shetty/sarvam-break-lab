@@ -22,7 +22,7 @@ Prepare these fields:
 - **Project description** — autonomous red-teaming fuzzer (8 seeds → 105B mutator → 3 generations → Saaras + ffmpeg judge) + sub-millisecond deterministic preflight shield (`shield(text)`) + healer that compiles and verifies safe JSON rules + Attack Tree / dual-waveform / Immunize UI + cloud runner. Ecosystem pass: Mayura 10-language expansion, Prism triage, Bulbul v4 Flash baseline, Document AI PDF preflight, Dictate differential + mic, Content Studio dubbing (Hindi + Tamil), Token Factory critic.
 - **GitHub URL** — https://github.com/Gourav-Shetty/sarvam-break-lab
 - **Live demo URL** — https://gourav-shetty.github.io/sarvam-break-lab/
-- **Demo video URL** — `C:\Users\unusu\chaosvoice-video\output\cut-v4.mp4` (2:46, includes the Ecosystem pass; 720p copy `chaosvoice-demo-720p.mp4`), upload unlisted, paste link
+- **Demo video URL** — https://youtu.be/OEHnijj5Xxw (2:46, unlisted, includes the Ecosystem pass; source `C:\Users\unusu\chaosvoice-video\output\cut-v4.mp4`)
 - **Sarvam products used** — Sarvam's latest TTS model (early access), Saaras (STT judge), Sarvam 105B (mutator + healer), Sarvam Prism (triage + script-variant choice), Mayura / Sarvam Translate (10-language expansion), Bulbul v4 Flash (public baseline), Document AI Parse (PDF preflight), Dictate (finished-text differential + mic), Content Studio Dubbing (Hindi + Tamil), Token Factory (critic on DeepSeek V4.1 Flash)
 
 ## 2. Product feedback form (+10 leaderboard points)
@@ -62,7 +62,7 @@ npm run web:build
 
 - [ ] All tests pass
 - [ ] Secret check prints `clean`
-- [ ] Live URL loads and shows the latest ChaosVoice run (44 nodes / 30 breaks / max 70 / 4 immunized)
+- [ ] Live URL loads and shows the latest ChaosVoice run (54 nodes / 25 breaks / max 70 / 5 immunized)
 - [ ] Ecosystem tab loads: Document AI preflight, Dictate differential, Content Studio dubbing, Token Factory critic
 - [ ] README has the live link and no model ID / preview URL
 - [ ] Demo video does not show the model ID or preview URL
