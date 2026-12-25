@@ -25,3 +25,6 @@ Thumbs.db
 
 # superpowers scratch
 .superpowers/
+
+# local agent handoff (hackathon logistics; not part of the public repo)
+HANDOFF.md
