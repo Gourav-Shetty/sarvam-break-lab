@@ -4,6 +4,8 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
 import { applyHumanVerdict, runSuite } from "../runner/run";
 import { buildFeedbackReport } from "../runner/report";
+import { loadAllRules, shield } from "../runner/shield";
+import type { ImmunizedItem } from "../runner/chaos";
 import type { HumanVerdict, RunResult } from "../runner/types";
 import type { SarvamClient } from "../runner/sarvam";
 
@@ -14,6 +16,7 @@ export interface AppDeps {
   health?: { keyConfigured: boolean; modelConfigured: boolean };
   runSuiteImpl?: typeof runSuite;
   showcaseImpl?: () => Promise<unknown>;
+  immunizeImpl?: (caseId: string) => Promise<ImmunizedItem>;
 }
 
 interface RunEntry {
@@ -96,6 +99,25 @@ export function createApp(deps: AppDeps): express.Express {
     mkdirSync(join(deps.outDir, "runs"), { recursive: true });
     writeFileSync(join(deps.outDir, "runs", `${next.runId}.json`), JSON.stringify(next, null, 2));
     res.json({ case: next.cases.find((c) => c.caseId === caseId) });
+  });
+
+  app.post("/api/shield", (req, res) => {
+    const { text } = req.body as { text?: unknown };
+    if (typeof text !== "string") return res.status(400).json({ error: "text is required" });
+    if (text.length > 5000) return res.status(400).json({ error: "text is longer than 5000 chars" });
+    res.json(shield(text, loadAllRules()));
+  });
+
+  app.post("/api/immunize", async (req, res) => {
+    if (!deps.immunizeImpl) return res.status(501).json({ error: "immunize not configured" });
+    const { caseId } = req.body as { caseId?: unknown };
+    if (typeof caseId !== "string" || !caseId) return res.status(400).json({ error: "caseId is required" });
+    try {
+      res.json(await deps.immunizeImpl(caseId));
+    } catch (e: unknown) {
+      const message = e instanceof Error ? e.message : String(e);
+      res.status(message.startsWith("node not found") ? 404 : 500).json({ error: message });
+    }
   });
 
   app.post("/api/showcase", async (_req, res) => {

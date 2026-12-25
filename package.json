@@ -13,6 +13,8 @@
     "run:suite": "tsx scripts/run-suite.ts",
     "report": "tsx scripts/build-report.ts",
     "showcase": "tsx scripts/build-showcase.ts",
+    "chaos": "tsx scripts/run-chaos.ts",
+    "immunize": "tsx scripts/immunize.ts",
     "draft:showcase": "tsx scripts/draft-showcase.ts",
     "export:site": "tsx scripts/export-site.ts",
     "check:secrets": "tsx scripts/check-secrets.ts",

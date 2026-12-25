@@ -108,6 +108,31 @@ describe("API", () => {
     expect(res.body.title).toBe("The Last Train Home");
   });
 
+  it("POST /api/shield returns shielded text, chunks and elapsedMs", async () => {
+    const app = makeApp();
+    const res = await request(app).post("/api/shield").send({ text: '<break time="1s"/>Wait for it.' });
+    expect(res.status).toBe(200);
+    expect(res.body.text).toBe("... Wait for it.");
+    expect(Array.isArray(res.body.chunks)).toBe(true);
+    expect(typeof res.body.elapsedMs).toBe("number");
+  });
+
+  it("POST /api/immunize returns 501 without impl, 200 with impl, 404 for unknown node", async () => {
+    const without = makeApp();
+    expect((await request(without).post("/api/immunize").send({ caseId: "x" })).status).toBe(501);
+    const withImpl = makeApp({
+      immunizeImpl: async (caseId: string) => {
+        if (caseId === "missing") throw new Error("node not found: missing");
+        return { nodeId: caseId, rule: { id: "auto-x-1", type: "verbalize_inr" }, shielded: "ok", chunks: ["ok"], applied: [], elapsedMs: 0.2, before: { score: 50, result: caseResult }, after: { score: 0, result: caseResult } };
+      },
+    });
+    const ok = await request(withImpl).post("/api/immunize").send({ caseId: "node-1" });
+    expect(ok.status).toBe(200);
+    expect(ok.body.nodeId).toBe("node-1");
+    const missing = await request(withImpl).post("/api/immunize").send({ caseId: "missing" });
+    expect(missing.status).toBe(404);
+  });
+
   it("export report writes markdown and json after a run", async () => {
     const dir = tmp();
     const app = makeApp({ outDir: dir });
