@@ -264,6 +264,8 @@ export function AttackFlow({ nodes }: { nodes: ChaosNodePublic[] }) {
             const tx = labelRight ? n.x + layout.nodeW + 10 : labelCenter ? n.x + layout.nodeW / 2 : n.x - 10;
             const anchor = labelRight ? "start" : labelCenter ? "middle" : "end";
             const ty = n.y + n.h / 2 + 4;
+            const pillW = Math.max(66, n.label.length * 7.4 + 14);
+            const pillH = 20;
             return (
               <g key={n.id}>
                 <rect
@@ -277,6 +279,20 @@ export function AttackFlow({ nodes }: { nodes: ChaosNodePublic[] }) {
                 >
                   <title>{`${n.label} · ${Math.round(n.passRatio * 100)}% defended`}</title>
                 </rect>
+                {labelCenter && (
+                  <rect
+                    x={tx - pillW / 2}
+                    y={n.y + n.h / 2 - pillH / 2}
+                    width={pillW}
+                    height={pillH}
+                    rx={10}
+                    fill="#14171d"
+                    fillOpacity={0.92}
+                    stroke="#2a303c"
+                    strokeWidth={1}
+                    pointerEvents="none"
+                  />
+                )}
                 <text
                   x={tx}
                   y={ty}

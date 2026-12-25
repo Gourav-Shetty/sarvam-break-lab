@@ -3,7 +3,7 @@
 **Break it, then heal it.** An autonomous red-teaming fuzzer and a sub-millisecond deterministic preflight shield for **Sarvam's latest TTS model** — built for the **Sarvam Year-End Hackathon 2026**, Beta Testers track.
 
 [![Live site](https://img.shields.io/badge/live-gourav--shetty.github.io%2Fsarvam--break--lab-f2b544?style=flat-square)](https://gourav-shetty.github.io/sarvam-break-lab/)
-[![Tests](https://img.shields.io/badge/tests-144%20passing-5fd38d?style=flat-square)](#quick-start)
+[![Tests](https://img.shields.io/badge/tests-159%20passing-5fd38d?style=flat-square)](#quick-start)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178c6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Node](https://img.shields.io/badge/Node-24-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Hackathon](https://img.shields.io/badge/Sarvam%20Year--End%20Hackathon-2026%20%C2%B7%20Beta%20Testers-ff6b5e?style=flat-square)](https://www.sarvam.ai/year-end-hackathon)
@@ -33,7 +33,7 @@ Then it goes further: the **Ecosystem pass** runs one trap through the rest of t
 | Break Board | **54 / 6 / 7** PASS / WARN / FAIL of 67 cases |
 | Public baseline (Bulbul v4 Flash) | **38 / 6 / 23** on the same suite |
 | Indian languages | [**10 / 10**](#indian-languages--10--10) work end-to-end |
-| Tests | **144** passing |
+| Tests | **159** passing |
 
 ## Quick tour
 
@@ -252,7 +252,7 @@ npm run export:site    # scrub + copy public data and clips into web/public
 npm run web:build      # build the static site into web/dist
 npm run dev            # local server on http://localhost:8787/sarvam-break-lab/
 npm run web:dev        # Vite dev server on http://localhost:5173/sarvam-break-lab/
-npm test               # vitest (144 tests)
+npm test               # vitest (159 tests)
 npm run check:secrets  # scan tracked files + git history for secrets
 ```
 
