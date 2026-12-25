@@ -83,6 +83,85 @@ export interface BaselinePublic {
   cases: { caseId: string; title: string; dimension: string; verdict: string; latencyMs: number; findings: { rule: string; severity: string; message: string }[] }[];
 }
 
+export interface PdfHazard {
+  rule: string;
+  label: string;
+  count: number;
+  examples: string[];
+}
+
+export interface PdfAudio {
+  ok: boolean;
+  text: string;
+  transcript?: string;
+  durationSec?: number;
+  latencyMs?: number;
+  error?: string;
+  audioFile?: string;
+  peaks: number[];
+}
+
+export interface PdfPreflightPublic {
+  source: { file: string; pages: number; blocks: number; layoutTags: string[] };
+  preflight: {
+    pages: number;
+    blocks: number;
+    raw: string;
+    shielded: string;
+    chunks: string[];
+    applied: { ruleId: string; description: string; before: string; after: string }[];
+    hazards: PdfHazard[];
+    stats: { rawChars: number; shieldedChars: number; chunks: number; htmlTags: number; inrAmounts: number; urls: number; emoji: number; tableBlocks: number };
+  };
+  audio: { before: PdfAudio; after: PdfAudio };
+}
+
+export interface DictateItemPublic {
+  id: string;
+  title: string;
+  language_code: string;
+  mode?: string;
+  audioFile?: string;
+  peaks: number[];
+  saaras: string;
+  dictateTranscript: string;
+  dictateText: string;
+  corrections: { heard: string; wrote: string; source: string }[];
+  degraded: string | null;
+  changed: boolean;
+  change?: string;
+  note?: string;
+  latencyMs: number;
+  ok: boolean;
+  error?: string;
+}
+
+export interface DictatePublic {
+  items: DictateItemPublic[];
+}
+
+export interface CriticPublic {
+  report: {
+    model: string;
+    verdict: "ship" | "ship-with-caveats" | "block";
+    summary: string;
+    strengths: string[];
+    risks: string[];
+    fixes: { nodeId: string; verdict: "ship" | "revise" | "reject"; reason: string }[];
+    latencyMs: number;
+  };
+  run: { total: number; breaks: number; maxScore: number; generations: number };
+  baseline?: { pass: number; warn: number; fail: number; total: number };
+}
+
+export interface DubbingPublic {
+  source: { file: string; durationSec: number; transcript: string; audioFile?: string; peaks: number[] };
+  languages: { language_code: string; language: string; audioFile?: string; peaks: number[]; srt?: string; status: string; error?: string }[];
+  elapsedMs: number;
+  ok: boolean;
+  error?: string;
+}
+
 export interface ImmunizedPublic {
   nodeId: string;
   rule: ShieldRule | null;
@@ -141,6 +220,30 @@ export async function loadBaseline(): Promise<BaselinePublic | null> {
   const res = await fetch(`${base}data/baseline.json`, fresh);
   if (!res.ok) return null;
   return (await res.json()) as BaselinePublic;
+}
+
+export async function loadPdfPreflight(): Promise<PdfPreflightPublic | null> {
+  const res = await fetch(`${base}data/pdf-preflight.json`, fresh);
+  if (!res.ok) return null;
+  return (await res.json()) as PdfPreflightPublic;
+}
+
+export async function loadDictate(): Promise<DictatePublic | null> {
+  const res = await fetch(`${base}data/dictate.json`, fresh);
+  if (!res.ok) return null;
+  return (await res.json()) as DictatePublic;
+}
+
+export async function loadCritic(): Promise<CriticPublic | null> {
+  const res = await fetch(`${base}data/critic.json`, fresh);
+  if (!res.ok) return null;
+  return (await res.json()) as CriticPublic;
+}
+
+export async function loadDubbing(): Promise<DubbingPublic | null> {
+  const res = await fetch(`${base}data/dubbing.json`, fresh);
+  if (!res.ok) return null;
+  return (await res.json()) as DubbingPublic;
 }
 
 export async function loadShieldRules(): Promise<ShieldRule[]> {

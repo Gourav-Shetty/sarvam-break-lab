@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Chaos } from "./pages/Chaos";
 import { Board } from "./pages/Board";
+import { Ecosystem } from "./pages/Ecosystem";
 import { Method } from "./pages/Method";
 import { Lab } from "./pages/Lab";
 import { Showcase } from "./pages/Showcase";
@@ -18,6 +19,7 @@ function useHashRoute(): string {
 const NAV = [
   { route: "", label: "Chaos" },
   { route: "board", label: "Break Board" },
+  { route: "ecosystem", label: "Ecosystem" },
   { route: "showcase", label: "Showcase" },
   { route: "lab", label: "Lab" },
   { route: "method", label: "Method" },
@@ -43,10 +45,11 @@ export function App() {
       <main className="main">
         {route === "" && <Chaos />}
         {route === "board" && <Board />}
+        {route === "ecosystem" && <Ecosystem />}
         {route === "showcase" && <Showcase />}
         {route === "lab" && <Lab />}
         {route === "method" && <Method />}
-        {!["", "board", "showcase", "lab", "method"].includes(route) && (
+        {!["", "board", "ecosystem", "showcase", "lab", "method"].includes(route) && (
           <section className="panel">
             <h2>Not found</h2>
             <p>That page does not exist. <a href="#/">Back to ChaosVoice</a>.</p>
@@ -55,7 +58,7 @@ export function App() {
       </main>
       <footer className="footer">
         <span>ChaosVoice · Sarvam Year-End Hackathon · Beta Testers track</span>
-        <span>Built with Sarvam's latest TTS model, Saaras, Sarvam 105B and Sarvam Prism.</span>
+        <span>Built with Sarvam's latest TTS model, Saaras, Sarvam 105B, Sarvam Prism, Mayura, Document AI, Dictate, Content Studio and Token Factory.</span>
       </footer>
     </div>
   );

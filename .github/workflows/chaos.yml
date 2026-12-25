@@ -19,6 +19,10 @@ on:
         description: "How many break nodes to pre-immunize (default 5)"
         required: false
         default: "5"
+      dubbing:
+        description: "Run Content Studio dubbing (default true; costs ~₹40/min per language)"
+        required: false
+        default: "true"
 
 permissions:
   contents: write
@@ -67,6 +71,31 @@ jobs:
           PREVIEW_HOST: ${{ secrets.PREVIEW_HOST }}
       - name: Baseline comparison (public Bulbul v4 Flash)
         run: npm run baseline
+        env:
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+          TTS_MODEL: ${{ secrets.TTS_MODEL }}
+          PREVIEW_HOST: ${{ secrets.PREVIEW_HOST }}
+      - name: Document AI preflight (PDF -> shield)
+        run: npm run pdf:preflight
+        env:
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+          TTS_MODEL: ${{ secrets.TTS_MODEL }}
+          PREVIEW_HOST: ${{ secrets.PREVIEW_HOST }}
+      - name: Dictate differential (Saaras vs Dictate)
+        run: npm run dictate:diff
+        env:
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+          TTS_MODEL: ${{ secrets.TTS_MODEL }}
+          PREVIEW_HOST: ${{ secrets.PREVIEW_HOST }}
+      - name: Token Factory critic
+        run: npm run critic
+        env:
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+          TTS_MODEL: ${{ secrets.TTS_MODEL }}
+          PREVIEW_HOST: ${{ secrets.PREVIEW_HOST }}
+      - name: Content Studio dubbing (Hindi + Tamil)
+        if: ${{ inputs.dubbing != 'false' }}
+        run: npm run dubbing
         env:
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
           TTS_MODEL: ${{ secrets.TTS_MODEL }}

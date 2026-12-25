@@ -1,0 +1,250 @@
+import { useEffect, useState } from "react";
+import type { CriticPublic, DictatePublic, DubbingPublic, PdfPreflightPublic } from "../lib/data";
+import { audioUrl, loadCritic, loadDictate, loadDubbing, loadPdfPreflight } from "../lib/data";
+import { formatMs } from "../lib/format";
+
+const PRODUCTS = [
+  "Sarvam's latest TTS model",
+  "Saaras",
+  "Sarvam 105B",
+  "Sarvam Prism",
+  "Mayura",
+  "Document AI",
+  "Dictate",
+  "Content Studio",
+  "Token Factory",
+];
+
+function verdictTone(v: string): string {
+  if (v === "ship") return "pass";
+  if (v === "ship-with-caveats" || v === "revise") return "warn";
+  return "fail";
+}
+
+function verdictLabel(v: string): string {
+  if (v === "ship-with-caveats") return "ship with caveats";
+  return v;
+}
+
+export function Ecosystem() {
+  const [pdf, setPdf] = useState<PdfPreflightPublic | null | undefined>(undefined);
+  const [dictate, setDictate] = useState<DictatePublic | null | undefined>(undefined);
+  const [critic, setCritic] = useState<CriticPublic | null | undefined>(undefined);
+  const [dubbing, setDubbing] = useState<DubbingPublic | null | undefined>(undefined);
+
+  useEffect(() => {
+    loadPdfPreflight().then(setPdf).catch(() => setPdf(null));
+    loadDictate().then(setDictate).catch(() => setDictate(null));
+    loadCritic().then(setCritic).catch(() => setCritic(null));
+    loadDubbing().then(setDubbing).catch(() => setDubbing(null));
+  }, []);
+
+  if (pdf === undefined && dictate === undefined && critic === undefined && dubbing === undefined) {
+    return (
+      <section className="panel">
+        <p className="muted">Loading the ecosystem pass…</p>
+      </section>
+    );
+  }
+
+  return (
+    <div className="ecosystem">
+      <section className="hero">
+        <p className="eyebrow">Sarvam Ecosystem Pass</p>
+        <h1>One trap, every product.</h1>
+        <p className="lede">
+          ChaosVoice doesn't stop at TTS. The same trap travels through Mayura, Document AI, Dictate, Content Studio and
+          Token Factory — each product doing the job it was built for. Every number below is from a real run.
+        </p>
+        <div className="eco-products">
+          {PRODUCTS.map((p) => (
+            <span key={p} className="badge">{p}</span>
+          ))}
+        </div>
+      </section>
+
+      {pdf && (
+        <section className="section">
+          <h2>Document AI preflight <span className="count">parse → shield → speak</span></h2>
+          <p className="lede">
+            A narration brief goes through Document AI Parse, which returns its text blocks — tables as HTML. The shield
+            strips the markup, reads rupees in lakhs, removes the URL and emoji, and chunks the page under 500 characters
+            before a single character reaches TTS.
+          </p>
+          <div className="stats">
+            <div className="stat"><span className="stat-num">{pdf.source.pages}</span><span className="stat-label">page parsed</span></div>
+            <div className="stat"><span className="stat-num">{pdf.source.blocks}</span><span className="stat-label">text blocks</span></div>
+            <div className="stat warn"><span className="stat-num">{pdf.preflight.hazards.length}</span><span className="stat-label">hazard types</span></div>
+            <div className="stat pass"><span className="stat-num">{pdf.preflight.chunks.length}</span><span className="stat-label">safe chunks</span></div>
+          </div>
+
+          <div className="eco-hazards">
+            {pdf.preflight.hazards.map((h) => (
+              <div key={h.rule} className="eco-hazard">
+                <div className="eco-hazard-head">
+                  <code>{h.rule}</code>
+                  <span className="chip warn">×{h.count}</span>
+                </div>
+                <p>{h.label}</p>
+                <p className="eco-examples">{h.examples.join("  ·  ")}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="dual-wave">
+            <div className="wave-card bad">
+              <div className="wave-title">Before <span>{pdf.audio.before.durationSec ? `${pdf.audio.before.durationSec.toFixed(1)}s` : "raw"}</span></div>
+              <p className="eco-excerpt">{pdf.audio.before.text}</p>
+              {pdf.audio.before.audioFile && <audio controls preload="none" src={audioUrl(pdf.audio.before.audioFile)} />}
+              {pdf.audio.before.transcript && <p className="eco-transcript">Saaras: “{pdf.audio.before.transcript}”</p>}
+            </div>
+            <div className="wave-card good">
+              <div className="wave-title">After <span>{pdf.audio.after.durationSec ? `${pdf.audio.after.durationSec.toFixed(1)}s` : "shielded"}</span></div>
+              <p className="eco-excerpt">{pdf.audio.after.text}</p>
+              {pdf.audio.after.audioFile && <audio controls preload="none" src={audioUrl(pdf.audio.after.audioFile)} />}
+              {pdf.audio.after.transcript && <p className="eco-transcript">Saaras: “{pdf.audio.after.transcript}”</p>}
+            </div>
+          </div>
+
+          <div className="eco-text-grid">
+            <div>
+              <p className="label">Raw parse · {pdf.preflight.stats.rawChars} chars</p>
+              <pre className="eco-pre">{pdf.preflight.raw}</pre>
+            </div>
+            <div>
+              <p className="label">Shielded · {pdf.preflight.stats.shieldedChars} chars · {pdf.preflight.chunks.length} chunks</p>
+              <pre className="eco-pre">{pdf.preflight.shielded}</pre>
+            </div>
+          </div>
+          <ul className="applied-list">
+            {pdf.preflight.applied.map((a, i) => (
+              <li key={i}><code>{a.ruleId}</code> {a.description}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {dictate && (
+        <section className="section">
+          <h2>Dictate differential <span className="count">Saaras hears · Dictate finishes</span></h2>
+          <p className="lede">
+            Saaras writes what it heard; Dictate writes what the person meant. The same five clips from the Break Board,
+            through both products.
+          </p>
+          <div className="eco-dictate-grid">
+            {dictate.items.map((it) => (
+              <article key={it.id} className={`eco-dictate ${it.ok ? "" : "bad"}`}>
+                <div className="eco-dictate-head">
+                  <span className="eco-dictate-title">{it.title}</span>
+                  <code>{it.language_code}</code>
+                  {it.change && <span className="chip warn">{it.change}</span>}
+                </div>
+                {it.audioFile && <audio controls preload="none" src={audioUrl(it.audioFile)} />}
+                <div className="eco-dictate-cols">
+                  <div>
+                    <p className="label">Saaras · raw</p>
+                    <p className="eco-dictate-text">{it.saaras}</p>
+                  </div>
+                  <div>
+                    <p className="label">Dictate · finished</p>
+                    <p className="eco-dictate-text">{it.dictateText}</p>
+                  </div>
+                </div>
+                {it.note && <p className="eco-note">{it.note}</p>}
+                <p className="meta">{formatMs(it.latencyMs)} · {it.ok ? "both ok" : it.error ?? "failed"}</p>
+              </article>
+            ))}
+          </div>
+          <p className="muted eco-footnote">
+            Want to try your own voice? The <a href="#/lab">local Lab</a> has a mic recorder that sends a clip to Saaras and
+            Dictate side by side (needs <code>npm run dev</code>).
+          </p>
+        </section>
+      )}
+
+      {dubbing && (
+        <section className="section">
+          <h2>Content Studio dubbing <span className="count">one job → {dubbing.languages.length} languages</span></h2>
+          <p className="lede">
+            The {dubbing.source.durationSec.toFixed(0)}-second intro of the demo film, dubbed by the Content Studio Dubbing
+            API — one job, voice cloning on, audio and SRT back for every language.
+          </p>
+          <div className="eco-dub-source">
+            <div>
+              <p className="label">Source · English</p>
+              <p className="eco-dictate-text">{dubbing.source.transcript}</p>
+            </div>
+            {dubbing.source.audioFile && <audio controls preload="none" src={audioUrl(dubbing.source.audioFile)} />}
+          </div>
+          <div className="eco-dub-grid">
+            {dubbing.languages.map((l) => (
+              <article key={l.language_code} className={`eco-dub ${l.status === "completed" ? "" : "bad"}`}>
+                <div className="eco-dictate-head">
+                  <span className="eco-dictate-title">{l.language}</span>
+                  <code>{l.language_code}</code>
+                  <span className={`chip ${l.status === "completed" ? "pass" : "fail"}`}>{l.status}</span>
+                </div>
+                {l.audioFile && <audio controls preload="none" src={audioUrl(l.audioFile)} />}
+                {l.srt && <pre className="eco-pre eco-srt">{l.srt}</pre>}
+              </article>
+            ))}
+          </div>
+          <p className="meta">Job finished in {Math.round(dubbing.elapsedMs / 1000)}s · {dubbing.languages.filter((l) => l.audioFile).length}/{dubbing.languages.length} audio tracks returned</p>
+        </section>
+      )}
+
+      {critic && (
+        <section className="section">
+          <h2>Token Factory critic <span className="count">a second model reviews the fixes</span></h2>
+          <p className="lede">
+            The healer (Sarvam 105B) writes the rules. A different Token Factory model reviews them and the run, and returns
+            a release-readiness verdict with structured output.
+          </p>
+          <div className={`eco-critic ${verdictTone(critic.report.verdict)}`}>
+            <div className="eco-critic-head">
+              <span className={`chip ${verdictTone(critic.report.verdict)}`}>{verdictLabel(critic.report.verdict)}</span>
+              <span className="badge">{critic.report.model}</span>
+              <span className="meta">{formatMs(critic.report.latencyMs)}</span>
+            </div>
+            <p className="eco-critic-summary">{critic.report.summary}</p>
+            <div className="eco-critic-cols">
+              <div>
+                <p className="label">Strengths</p>
+                <ul className="eco-list">
+                  {critic.report.strengths.map((s, i) => <li key={i}>{s}</li>)}
+                </ul>
+              </div>
+              <div>
+                <p className="label">Residual risks</p>
+                <ul className="eco-list">
+                  {critic.report.risks.map((s, i) => <li key={i}>{s}</li>)}
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Fix</th><th>Critic verdict</th><th>Reason</th></tr>
+              </thead>
+              <tbody>
+                {critic.report.fixes.map((f) => (
+                  <tr key={f.nodeId}>
+                    <td><code>{f.nodeId}</code></td>
+                    <td><span className={`chip ${verdictTone(f.verdict)}`}>{f.verdict}</span></td>
+                    <td>{f.reason}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="meta">
+            Run under review: {critic.run.total} nodes · {critic.run.breaks} breaks · max score {critic.run.maxScore} ·{" "}
+            {critic.run.generations} generations
+            {critic.baseline ? ` · public Flash baseline ${critic.baseline.pass}/${critic.baseline.warn}/${critic.baseline.fail}` : ""}
+          </p>
+        </section>
+      )}
+    </div>
+  );
+}

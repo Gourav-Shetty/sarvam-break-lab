@@ -13,14 +13,18 @@
 - **10 Indian languages:** Mayura translates one trap into Hindi, Bengali, Tamil, Telugu, Gujarati, Kannada, Malayalam, Marathi, Punjabi and Odia; the shield cleans it, the early-access model speaks it, Saaras transcribes it back — 10/10 work.
 - **Prism triage:** Sarvam Prism (44ms decisions) classifies every node's severity (trivial → critical) and trap category.
 - **Baseline comparison:** the same 67-case suite run against the public **Bulbul v4 Flash** — 38 PASS / 6 WARN / 23 FAIL vs the early-access model's 54 / 6 / 7; Flash is faster, the new model's tag handling is dramatically better.
-- **Cloud runner:** `.github/workflows/chaos.yml` (`workflow_dispatch`) runs fuzzing + healing + multilingual + baseline + export on GitHub's Ubuntu runner and commits the cached data and clips; `deploy.yml` redeploys via `workflow_run`.
-- **Kept from Break Lab:** Break Board (67-case suite + human verdicts + baseline comparison), Showcase ("The Last Train Home"), local Lab, Method.
+- **Document AI preflight:** a narration-brief PDF goes through Document AI Parse (tables come back as HTML), then the shield strips 21 HTML tags, verbalizes 5 rupee amounts, removes the URL and emoji, and chunks the page under 500 characters. The same paragraph drops from 28.0s to 13.8s of audio.
+- **Dictate differential:** the same five Break Board clips through Saaras (raw) and Dictate (finished) — `100000 → 1 lakh`, fillers removed, Hinglish kept in Latin script. The local Lab adds a mic recorder that calls both live.
+- **Content Studio dubbing:** the 29-second demo-film intro dubbed into Hindi and Tamil in one job (voice cloning on), with audio and SRT back.
+- **Token Factory critic:** a second Token Factory model (DeepSeek V4.1 Flash) reviews the healer's fixes and the run, and returns a structured release-readiness verdict (`ship with caveats`).
+- **Cloud runner:** `.github/workflows/chaos.yml` (`workflow_dispatch`) runs fuzzing + healing + multilingual + baseline + Document AI + Dictate + critic + dubbing + export on GitHub's Ubuntu runner and commits the cached data and clips; `deploy.yml` redeploys via `workflow_run`.
+- **Kept from Break Lab:** Break Board (67-case suite + human verdicts + baseline comparison), Showcase ("The Last Train Home"), local Lab, Method. The **Ecosystem** tab collects the Document AI, Dictate, dubbing and critic results.
 
 ## Latest run
 
-- **Attack Tree:** 45 nodes across 4 generations (8 seeds → 23 → 5 → 9), **27 breaks** (score ≥ 35), max score **80**.
-- **Immunized:** 4 pre-cached before/after pairs — 70 → 10, 70 → 30, 80 → 69, 70 → 50 — each with a compiled `auto-*` rule, verified audio and 60-bar waveform peaks.
-- **Auto rules:** 4 compiled rules in `data/shield-auto-rules.json` (SSML `<break>`, `<laugh>…</laugh>`, `[/LAUGH]`, and a compound `<break>`/`<i>` rule).
+- **Attack Tree:** 44 nodes across 4 generations (8 seeds → 24 → 6 → 6), **30 breaks** (score ≥ 35), max score **70**.
+- **Immunized:** 4 pre-cached before/after pairs — 70 → 20, 70 → 30, 70 → 20, 70 → 20 — all covered by baseline rules (`ssml-break`, `strip-html`, `collapse-spaces`); the healer only adds an auto rule when the baseline does not already fix the input.
+- **Auto rules:** `data/shield-auto-rules.json` is empty after this run — every top break was already covered by the baseline shield.
 - **Break Board:** 54 PASS / 6 WARN / 7 FAIL of 67 cases (see `web/public/data/break-board.json`).
 
 ## Repo layout
@@ -29,13 +33,19 @@
 | --- | --- |
 | `runner/shield-core.ts` | Pure shield engine: rules, INR verbalizer, stray-angle stripper, tag-balanced 500-char chunker, ReDoS guard, golden set |
 | `runner/shield.ts` | fs helpers: load/save/append rules; baseline + auto merge |
-| `runner/chaos.ts` | `breakScore`, `mutateSeeds` (105B), `healFailure` (105B + verification), `runChaos` (3-gen loop), seeds |
-| `runner/sarvam.ts` | Sarvam client: TTS, Saaras STT, 105B chat, Prism |
+| `runner/chaos.ts` | `breakScore`, `mutateSeeds` (105B), `healFailure` (105B + verification), `runChaos` (3-gen loop), Prism `triageNode`, seeds |
+| `runner/multilingual.ts` | Mayura translate → shield → TTS → Saaras across 10 Indian languages |
+| `runner/pdf-preflight.ts` | Document AI blocks → hazards + shield preflight |
+| `runner/dictate.ts` | Saaras-vs-Dictate differential and change labels |
+| `runner/critic.ts` | Token Factory critic (structured release-readiness verdict) |
+| `runner/dubbing.ts` | Content Studio dubbing job orchestration |
+| `runner/sarvam.ts` | Sarvam client: TTS, Saaras STT, Translate, Dictate, Document AI, Token Factory chat, Prism, Dubbing |
 | `runner/audio.ts` | WAV parsing, RMS/clipping/silence, leading silence, stalls, peaks |
 | `runner/oracles.ts`, `runner/run.ts` | Per-case verdicts and suite runner |
-| `server/` | Local Express API: `/api/shield`, `/api/immunize`, runs, review, showcase, report |
-| `web/` | Vite + React: Chaos, Break Board, Showcase, Lab, Method |
-| `scripts/` | `run-chaos`, `immunize`, `export-site`, `run-suite`, `build-showcase`, `build-report`, `check-secrets`, `smoke` |
+| `server/` | Local Express API: `/api/shield`, `/api/immunize`, `/api/dictate`, runs, review, showcase, report |
+| `web/` | Vite + React: Chaos, Break Board, Ecosystem, Showcase, Lab, Method |
+| `scripts/` | `run-chaos`, `immunize`, `multilingual`, `run-baseline`, `pdf-preflight`, `dictate-diff`, `critic`, `dubbing`, `export-site`, `run-suite`, `build-showcase`, `build-report`, `check-secrets`, `smoke` |
+| `assets/` | Sample PDF + source HTML for the Document AI preflight, and the 29s dubbing source clip |
 | `data/shield-rules.json` | Baseline deterministic rules |
 | `data/shield-auto-rules.json` | Auto-compiled rules (starts empty; healer appends verified rules) |
 | `.github/workflows/chaos.yml` | Cloud fuzz + immunize + export + commit |
@@ -50,6 +60,10 @@ npm run chaos          # run the 3-generation fuzzer (writes out/chaos/latest.js
 npm run immunize       # pre-immunize the top 5 distinct breaks (writes out/chaos/immunized.json)
 npm run multilingual   # Mayura -> shield -> TTS -> Saaras across 10 Indian languages
 npm run baseline       # run the same 67-case suite against public Bulbul v4 Flash
+npm run pdf:preflight  # Document AI Parse -> shield preflight on the sample PDF
+npm run dictate:diff   # Saaras vs Dictate on five Break Board clips
+npm run critic         # Token Factory critic reviews the fixes and the run
+npm run dubbing        # Content Studio dubbing: 29s intro -> Hindi + Tamil
 npm run export:site    # scrub + copy public data and clips into web/public
 npm run web:build      # build the static site into web/dist
 npm run dev            # local server on http://localhost:8787/sarvam-break-lab/
@@ -69,7 +83,7 @@ Or trigger the cloud runner: **Actions → ChaosVoice fuzz → Run workflow** (n
 | `phonetic_map` | Plain-text respelling or tag mapping | `SQL` → `sequel`; `<खुश>` → `<happy>` |
 | `strip_stray_angles` | Removes stray `<` `>` while keeping the 12 valid tags | `Hello < world` → `Hello world` |
 
-Baseline rules live in `data/shield-rules.json`; auto-compiled rules in `data/shield-auto-rules.json`. The healer checks must-change against auto rules only, so baseline rules never starve it. `validateRule` rejects nested/stacked quantifiers (ReDoS guard), and the golden-set check rejects any candidate that changes clean text or takes ≥5 ms.
+Baseline rules live in `data/shield-rules.json`; auto-compiled rules in `data/shield-auto-rules.json`. The healer checks must-change against auto rules only, so baseline rules never starve it. `validateRule` rejects nested/stacked quantifiers (ReDoS guard), and the golden-set check rejects any candidate that changes clean text or takes ≥10 ms (best of two warmed passes).
 
 ## Confidentiality
 
@@ -79,4 +93,4 @@ This repository intentionally does **not** name the early-access model or link t
 
 - Event: Sarvam Year-End Hackathon, Dec 25–30, 2026 (online)
 - Track: Beta Testers — early access to an unreleased model; push it to the limit, build creative apps or test harnesses, share hands-on feedback
-- Built with: Sarvam's latest TTS model (early access), Saaras (STT judge), Sarvam 105B (mutator + healer), Sarvam Prism (triage + script-variant choice), Mayura / Sarvam Translate (10-language expansion), Bulbul v4 Flash (public baseline)
+- Built with: Sarvam's latest TTS model (early access), Saaras (STT judge), Sarvam 105B (mutator + healer), Sarvam Prism (triage + script-variant choice), Mayura / Sarvam Translate (10-language expansion), Bulbul v4 Flash (public baseline), Document AI Parse (PDF preflight), Dictate (finished-text differential), Content Studio Dubbing (Hindi + Tamil), Token Factory (critic on DeepSeek V4.1 Flash)

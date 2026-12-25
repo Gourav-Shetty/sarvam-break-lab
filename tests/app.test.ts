@@ -157,4 +157,19 @@ describe("API", () => {
     expect(existsSync(join(dir, "feedback-report.json"))).toBe(true);
     expect(start.body.runId).toBeTruthy();
   });
+
+  it("POST /api/dictate returns Saaras and Dictate side by side", async () => {
+    const client = {
+      stt: async () => ({ ok: true, transcript: "The total is 100000 rupees." }),
+      dictate: async () => ({ ok: true, transcript: "The total is 100000 rupees.", text: "The total is 1 lakh rupees.", corrections: [], degraded: null, languageCode: "en-IN" }),
+    } as never;
+    const app = makeApp({ client });
+    const res = await request(app).post("/api/dictate?language_code=en-IN").set("Content-Type", "audio/webm").send(Buffer.from("fake-webm"));
+    expect(res.status).toBe(200);
+    expect(res.body.saaras).toBe("The total is 100000 rupees.");
+    expect(res.body.dictateText).toBe("The total is 1 lakh rupees.");
+    expect(res.body.changed).toBe(true);
+    expect(res.body.change).toBe("Indian numbering");
+    expect((await request(app).post("/api/dictate").set("Content-Type", "audio/webm").send(Buffer.alloc(0))).status).toBe(400);
+  });
 });

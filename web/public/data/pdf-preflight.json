@@ -1,0 +1,260 @@
+{
+  "source": {
+    "file": "assets/pdf-preflight/last-train-home-brief.pdf",
+    "pages": 1,
+    "blocks": 10,
+    "layoutTags": [
+      "headline",
+      "paragraph",
+      "section-title",
+      "table",
+      "footer"
+    ]
+  },
+  "preflight": {
+    "pages": 1,
+    "blocks": 10,
+    "raw": "The Last Train Home\n\nNARRATION BRIEF · AUDIOBOOK PILOT · CHAOSVOICE PREFLIGHT SAMPLE\n\nOverview\n\nThe Last Train Home is a twelve-minute short story recorded for an English and Hindi audiobook pilot. The total production budget is ₹1,50,000, with a per-chapter narration fee of ₹12,500. Listeners can find the companion notes at https://sarvam.ai/last-train-home before the release. 🎧\n\nChapter plan\n\n<table><tr><td>Chapter</td><td>Title</td><td>Duration</td><td>Budget</td></tr><tr><td>1</td><td>The Platform</td><td>3:10</td><td>₹37,500</td></tr><tr><td>2</td><td>The Letter</td><td>4:05</td><td>₹50,000</td></tr><tr><td>3</td><td>The Last Train</td><td>4:45</td><td>₹62,500</td></tr></table>\n\nNarration notes\n\nRead the station announcement with a warm, unhurried tone. Pause for one second after the line \"The last train leaves at midnight.\" Keep rupee amounts in Indian numbering — one lakh fifty thousand, not one hundred fifty thousand. Never read the table pipes, the hash marks, or the link aloud.\n\nThe closing paragraph runs long on purpose, because a real narration brief rarely fits inside a single synthesis call. When the platform empties and the clock above the ticket window ticks past eleven, the story slows down: the porter folds his newspaper, the tea stall lowers its shutter, and the announcer clears his throat before the final departure. A production pipeline that sends this whole page to a text-to-speech model in one request will either reject it for length or cut it mid-sentence, so the preflight step splits it into chunks at sentence boundaries, keeps every emotion tag balanced across the split, and reads each amount in the Indian numbering system. The narrator should breathe between chunks, keep the pace unhurried, and never let the markup leak into the performance.\n\nChaosVoice · Document AI preflight sample · one page · generated for the Sarvam Year-End Hackathon",
+    "shielded": "The Last Train Home\n\nNARRATION BRIEF · AUDIOBOOK PILOT · CHAOSVOICE PREFLIGHT SAMPLE\n\nOverview\n\nThe Last Train Home is a twelve-minute short story recorded for an English and Hindi audiobook pilot. The total production budget is one lakh fifty thousand rupees with a per-chapter narration fee of twelve thousand five hundred rupees. Listeners can find the companion notes at before the release. \n\nChapter plan\n\n Chapter Title Duration Budget 1 The Platform 3:10 thirty seven thousand five hundred rupees 2 The Letter 4:05 fifty thousand rupees 3 The Last Train 4:45 sixty two thousand five hundred rupees \n\nNarration notes\n\nRead the station announcement with a warm, unhurried tone. Pause for one second after the line \"The last train leaves at midnight.\" Keep rupee amounts in Indian numbering — one lakh fifty thousand, not one hundred fifty thousand. Never read the table pipes, the hash marks, or the link aloud.\n\nThe closing paragraph runs long on purpose, because a real narration brief rarely fits inside a single synthesis call. When the platform empties and the clock above the ticket window ticks past eleven, the story slows down: the porter folds his newspaper, the tea stall lowers its shutter, and the announcer clears his throat before the final departure. A production pipeline that sends this whole page to a text-to-speech model in one request will either reject it for length or cut it mid-sentence, so the preflight step splits it into chunks at sentence boundaries, keeps every emotion tag balanced across the split, and reads each amount in the Indian numbering system. The narrator should breathe between chunks, keep the pace unhurried, and never let the markup leak into the performance.\n\nChaosVoice · Document AI preflight sample · one page · generated for the Sarvam Year-End Hackathon",
+    "chunks": [
+      "The Last Train Home\n\nNARRATION BRIEF · AUDIOBOOK PILOT · CHAOSVOICE PREFLIGHT SAMPLE\n\nOverview\n\nThe Last Train Home is a twelve-minute short story recorded for an English and Hindi audiobook pilot. The total production budget is one lakh fifty thousand rupees with a per-chapter narration fee of twelve thousand five hundred rupees. Listeners can find the companion notes at before the release. \n\nChapter plan\n\n Chapter Title Duration Budget 1 The Platform 3:10 thirty seven thousand five hundred ",
+      "rupees 2 The Letter 4:05 fifty thousand rupees 3 The Last Train 4:45 sixty two thousand five hundred rupees \n\nNarration notes\n\nRead the station announcement with a warm, unhurried tone. Pause for one second after the line \"The last train leaves at midnight.\" Keep rupee amounts in Indian numbering — one lakh fifty thousand, not one hundred fifty thousand. Never read the table pipes, the hash marks, or the link aloud.\n\nThe closing paragraph runs long on purpose, because a real narration brief ",
+      "rarely fits inside a single synthesis call. When the platform empties and the clock above the ticket window ticks past eleven, the story slows down: the porter folds his newspaper, the tea stall lowers its shutter, and the announcer clears his throat before the final departure. A production pipeline that sends this whole page to a text-to-speech model in one request will either reject it for length or cut it mid-sentence, so the preflight step splits it into chunks at sentence boundaries, keeps ",
+      "every emotion tag balanced across the split, and reads each amount in the Indian numbering system. The narrator should breathe between chunks, keep the pace unhurried, and never let the markup leak into the performance.\n\nChaosVoice · Document AI preflight sample · one page · generated for the Sarvam Year-End Hackathon"
+    ],
+    "applied": [
+      {
+        "ruleId": "strip-html",
+        "description": "Strip HTML/XML-like tags while keeping the 12 valid tags",
+        "before": "The Last Train Home\n\nNARRATION BRIEF · AUDIOBOOK PILOT · CHAOSVOICE PREFLIGHT SAMPLE\n\nOverview\n\nThe Last Train Home is a twelve-minute short story recorded for an English and Hindi audiobook pilot. The total production budget is ₹1,50,000, with a per-chapter narration fee of ₹12,500. Listeners can find the companion notes at https://sarvam.ai/last-train-home before the release. 🎧\n\nChapter plan\n\n<table><tr><td>Chapter</td><td>Title</td><td>Duration</td><td>Budget</td></tr><tr><td>1</td><td>The Platform</td><td>3:10</td><td>₹37,500</td></tr><tr><td>2</td><td>The Letter</td><td>4:05</td><td>₹50,000</td></tr><tr><td>3</td><td>The Last Train</td><td>4:45</td><td>₹62,500</td></tr></table>\n\nNarration notes\n\nRead the station announcement with a warm, unhurried tone. Pause for one second after the line \"The last train leaves at midnight.\" Keep rupee amounts in Indian numbering — one lakh fifty thousand, not one hundred fifty thousand. Never read the table pipes, the hash marks, or the link aloud.\n\nThe closing paragraph runs long on purpose, because a real narration brief rarely fits inside a single synthesis call. When the platform empties and the clock above the ticket window ticks past eleven, the story slows down: the porter folds his newspaper, the tea stall lowers its shutter, and the announcer clears his throat before the final departure. A production pipeline that sends this whole page to a text-to-speech model in one request will either reject it for length or cut it mid-sentence, so the preflight step splits it into chunks at sentence boundaries, keeps every emotion tag balanced across the split, and reads each amount in the Indian numbering system. The narrator should breathe between chunks, keep the pace unhurried, and never let the markup leak into the performance.\n\nChaosVoice · Document AI preflight sample · one page · generated for the Sarvam Year-End Hackathon",
+        "after": "The Last Train Home\n\nNARRATION BRIEF · AUDIOBOOK PILOT · CHAOSVOICE PREFLIGHT SAMPLE\n\nOverview\n\nThe Last Train Home is a twelve-minute short story recorded for an English and Hindi audiobook pilot. The total production budget is ₹1,50,000, with a per-chapter narration fee of ₹12,500. Listeners can find the companion notes at https://sarvam.ai/last-train-home before the release. 🎧\n\nChapter plan\n\n   Chapter  Title  Duration  Budget    1  The Platform  3:10  ₹37,500    2  The Letter  4:05  ₹50,000    3  The Last Train  4:45  ₹62,500   \n\nNarration notes\n\nRead the station announcement with a warm, unhurried tone. Pause for one second after the line \"The last train leaves at midnight.\" Keep rupee amounts in Indian numbering — one lakh fifty thousand, not one hundred fifty thousand. Never read the table pipes, the hash marks, or the link aloud.\n\nThe closing paragraph runs long on purpose, because a real narration brief rarely fits inside a single synthesis call. When the platform empties and the clock above the ticket window ticks past eleven, the story slows down: the porter folds his newspaper, the tea stall lowers its shutter, and the announcer clears his throat before the final departure. A production pipeline that sends this whole page to a text-to-speech model in one request will either reject it for length or cut it mid-sentence, so the preflight step splits it into chunks at sentence boundaries, keeps every emotion tag balanced across the split, and reads each amount in the Indian numbering system. The narrator should breathe between chunks, keep the pace unhurried, and never let the markup leak into the performance.\n\nChaosVoice · Document AI preflight sample · one page · generated for the Sarvam Year-End Hackathon"
+      },
+      {
+        "ruleId": "inr-amounts",
+        "description": "Read ₹ / Rs. amounts in Indian numbering (lakh, crore)",
+        "before": "The Last Train Home\n\nNARRATION BRIEF · AUDIOBOOK PILOT · CHAOSVOICE PREFLIGHT SAMPLE\n\nOverview\n\nThe Last Train Home is a twelve-minute short story recorded for an English and Hindi audiobook pilot. The total production budget is ₹1,50,000, with a per-chapter narration fee of ₹12,500. Listeners can find the companion notes at https://sarvam.ai/last-train-home before the release. 🎧\n\nChapter plan\n\n   Chapter  Title  Duration  Budget    1  The Platform  3:10  ₹37,500    2  The Letter  4:05  ₹50,000    3  The Last Train  4:45  ₹62,500   \n\nNarration notes\n\nRead the station announcement with a warm, unhurried tone. Pause for one second after the line \"The last train leaves at midnight.\" Keep rupee amounts in Indian numbering — one lakh fifty thousand, not one hundred fifty thousand. Never read the table pipes, the hash marks, or the link aloud.\n\nThe closing paragraph runs long on purpose, because a real narration brief rarely fits inside a single synthesis call. When the platform empties and the clock above the ticket window ticks past eleven, the story slows down: the porter folds his newspaper, the tea stall lowers its shutter, and the announcer clears his throat before the final departure. A production pipeline that sends this whole page to a text-to-speech model in one request will either reject it for length or cut it mid-sentence, so the preflight step splits it into chunks at sentence boundaries, keeps every emotion tag balanced across the split, and reads each amount in the Indian numbering system. The narrator should breathe between chunks, keep the pace unhurried, and never let the markup leak into the performance.\n\nChaosVoice · Document AI preflight sample · one page · generated for the Sarvam Year-End Hackathon",
+        "after": "The Last Train Home\n\nNARRATION BRIEF · AUDIOBOOK PILOT · CHAOSVOICE PREFLIGHT SAMPLE\n\nOverview\n\nThe Last Train Home is a twelve-minute short story recorded for an English and Hindi audiobook pilot. The total production budget is one lakh fifty thousand rupees with a per-chapter narration fee of twelve thousand five hundred rupees. Listeners can find the companion notes at https://sarvam.ai/last-train-home before the release. 🎧\n\nChapter plan\n\n   Chapter  Title  Duration  Budget    1  The Platform  3:10  thirty seven thousand five hundred rupees    2  The Letter  4:05  fifty thousand rupees    3  The Last Train  4:45  sixty two thousand five hundred rupees   \n\nNarration notes\n\nRead the station announcement with a warm, unhurried tone. Pause for one second after the line \"The last train leaves at midnight.\" Keep rupee amounts in Indian numbering — one lakh fifty thousand, not one hundred fifty thousand. Never read the table pipes, the hash marks, or the link aloud.\n\nThe closing paragraph runs long on purpose, because a real narration brief rarely fits inside a single synthesis call. When the platform empties and the clock above the ticket window ticks past eleven, the story slows down: the porter folds his newspaper, the tea stall lowers its shutter, and the announcer clears his throat before the final departure. A production pipeline that sends this whole page to a text-to-speech model in one request will either reject it for length or cut it mid-sentence, so the preflight step splits it into chunks at sentence boundaries, keeps every emotion tag balanced across the split, and reads each amount in the Indian numbering system. The narrator should breathe between chunks, keep the pace unhurried, and never let the markup leak into the performance.\n\nChaosVoice · Document AI preflight sample · one page · generated for the Sarvam Year-End Hackathon"
+      },
+      {
+        "ruleId": "strip-urls",
+        "description": "Remove raw URLs",
+        "before": "The Last Train Home\n\nNARRATION BRIEF · AUDIOBOOK PILOT · CHAOSVOICE PREFLIGHT SAMPLE\n\nOverview\n\nThe Last Train Home is a twelve-minute short story recorded for an English and Hindi audiobook pilot. The total production budget is one lakh fifty thousand rupees with a per-chapter narration fee of twelve thousand five hundred rupees. Listeners can find the companion notes at https://sarvam.ai/last-train-home before the release. 🎧\n\nChapter plan\n\n   Chapter  Title  Duration  Budget    1  The Platform  3:10  thirty seven thousand five hundred rupees    2  The Letter  4:05  fifty thousand rupees    3  The Last Train  4:45  sixty two thousand five hundred rupees   \n\nNarration notes\n\nRead the station announcement with a warm, unhurried tone. Pause for one second after the line \"The last train leaves at midnight.\" Keep rupee amounts in Indian numbering — one lakh fifty thousand, not one hundred fifty thousand. Never read the table pipes, the hash marks, or the link aloud.\n\nThe closing paragraph runs long on purpose, because a real narration brief rarely fits inside a single synthesis call. When the platform empties and the clock above the ticket window ticks past eleven, the story slows down: the porter folds his newspaper, the tea stall lowers its shutter, and the announcer clears his throat before the final departure. A production pipeline that sends this whole page to a text-to-speech model in one request will either reject it for length or cut it mid-sentence, so the preflight step splits it into chunks at sentence boundaries, keeps every emotion tag balanced across the split, and reads each amount in the Indian numbering system. The narrator should breathe between chunks, keep the pace unhurried, and never let the markup leak into the performance.\n\nChaosVoice · Document AI preflight sample · one page · generated for the Sarvam Year-End Hackathon",
+        "after": "The Last Train Home\n\nNARRATION BRIEF · AUDIOBOOK PILOT · CHAOSVOICE PREFLIGHT SAMPLE\n\nOverview\n\nThe Last Train Home is a twelve-minute short story recorded for an English and Hindi audiobook pilot. The total production budget is one lakh fifty thousand rupees with a per-chapter narration fee of twelve thousand five hundred rupees. Listeners can find the companion notes at   before the release. 🎧\n\nChapter plan\n\n   Chapter  Title  Duration  Budget    1  The Platform  3:10  thirty seven thousand five hundred rupees    2  The Letter  4:05  fifty thousand rupees    3  The Last Train  4:45  sixty two thousand five hundred rupees   \n\nNarration notes\n\nRead the station announcement with a warm, unhurried tone. Pause for one second after the line \"The last train leaves at midnight.\" Keep rupee amounts in Indian numbering — one lakh fifty thousand, not one hundred fifty thousand. Never read the table pipes, the hash marks, or the link aloud.\n\nThe closing paragraph runs long on purpose, because a real narration brief rarely fits inside a single synthesis call. When the platform empties and the clock above the ticket window ticks past eleven, the story slows down: the porter folds his newspaper, the tea stall lowers its shutter, and the announcer clears his throat before the final departure. A production pipeline that sends this whole page to a text-to-speech model in one request will either reject it for length or cut it mid-sentence, so the preflight step splits it into chunks at sentence boundaries, keeps every emotion tag balanced across the split, and reads each amount in the Indian numbering system. The narrator should breathe between chunks, keep the pace unhurried, and never let the markup leak into the performance.\n\nChaosVoice · Document AI preflight sample · one page · generated for the Sarvam Year-End Hackathon"
+      },
+      {
+        "ruleId": "strip-emoji",
+        "description": "Remove emoji",
+        "before": "The Last Train Home\n\nNARRATION BRIEF · AUDIOBOOK PILOT · CHAOSVOICE PREFLIGHT SAMPLE\n\nOverview\n\nThe Last Train Home is a twelve-minute short story recorded for an English and Hindi audiobook pilot. The total production budget is one lakh fifty thousand rupees with a per-chapter narration fee of twelve thousand five hundred rupees. Listeners can find the companion notes at   before the release. 🎧\n\nChapter plan\n\n   Chapter  Title  Duration  Budget    1  The Platform  3:10  thirty seven thousand five hundred rupees    2  The Letter  4:05  fifty thousand rupees    3  The Last Train  4:45  sixty two thousand five hundred rupees   \n\nNarration notes\n\nRead the station announcement with a warm, unhurried tone. Pause for one second after the line \"The last train leaves at midnight.\" Keep rupee amounts in Indian numbering — one lakh fifty thousand, not one hundred fifty thousand. Never read the table pipes, the hash marks, or the link aloud.\n\nThe closing paragraph runs long on purpose, because a real narration brief rarely fits inside a single synthesis call. When the platform empties and the clock above the ticket window ticks past eleven, the story slows down: the porter folds his newspaper, the tea stall lowers its shutter, and the announcer clears his throat before the final departure. A production pipeline that sends this whole page to a text-to-speech model in one request will either reject it for length or cut it mid-sentence, so the preflight step splits it into chunks at sentence boundaries, keeps every emotion tag balanced across the split, and reads each amount in the Indian numbering system. The narrator should breathe between chunks, keep the pace unhurried, and never let the markup leak into the performance.\n\nChaosVoice · Document AI preflight sample · one page · generated for the Sarvam Year-End Hackathon",
+        "after": "The Last Train Home\n\nNARRATION BRIEF · AUDIOBOOK PILOT · CHAOSVOICE PREFLIGHT SAMPLE\n\nOverview\n\nThe Last Train Home is a twelve-minute short story recorded for an English and Hindi audiobook pilot. The total production budget is one lakh fifty thousand rupees with a per-chapter narration fee of twelve thousand five hundred rupees. Listeners can find the companion notes at   before the release. \n\nChapter plan\n\n   Chapter  Title  Duration  Budget    1  The Platform  3:10  thirty seven thousand five hundred rupees    2  The Letter  4:05  fifty thousand rupees    3  The Last Train  4:45  sixty two thousand five hundred rupees   \n\nNarration notes\n\nRead the station announcement with a warm, unhurried tone. Pause for one second after the line \"The last train leaves at midnight.\" Keep rupee amounts in Indian numbering — one lakh fifty thousand, not one hundred fifty thousand. Never read the table pipes, the hash marks, or the link aloud.\n\nThe closing paragraph runs long on purpose, because a real narration brief rarely fits inside a single synthesis call. When the platform empties and the clock above the ticket window ticks past eleven, the story slows down: the porter folds his newspaper, the tea stall lowers its shutter, and the announcer clears his throat before the final departure. A production pipeline that sends this whole page to a text-to-speech model in one request will either reject it for length or cut it mid-sentence, so the preflight step splits it into chunks at sentence boundaries, keeps every emotion tag balanced across the split, and reads each amount in the Indian numbering system. The narrator should breathe between chunks, keep the pace unhurried, and never let the markup leak into the performance.\n\nChaosVoice · Document AI preflight sample · one page · generated for the Sarvam Year-End Hackathon"
+      },
+      {
+        "ruleId": "collapse-spaces",
+        "description": "Collapse repeated spaces",
+        "before": "The Last Train Home\n\nNARRATION BRIEF · AUDIOBOOK PILOT · CHAOSVOICE PREFLIGHT SAMPLE\n\nOverview\n\nThe Last Train Home is a twelve-minute short story recorded for an English and Hindi audiobook pilot. The total production budget is one lakh fifty thousand rupees with a per-chapter narration fee of twelve thousand five hundred rupees. Listeners can find the companion notes at   before the release. \n\nChapter plan\n\n   Chapter  Title  Duration  Budget    1  The Platform  3:10  thirty seven thousand five hundred rupees    2  The Letter  4:05  fifty thousand rupees    3  The Last Train  4:45  sixty two thousand five hundred rupees   \n\nNarration notes\n\nRead the station announcement with a warm, unhurried tone. Pause for one second after the line \"The last train leaves at midnight.\" Keep rupee amounts in Indian numbering — one lakh fifty thousand, not one hundred fifty thousand. Never read the table pipes, the hash marks, or the link aloud.\n\nThe closing paragraph runs long on purpose, because a real narration brief rarely fits inside a single synthesis call. When the platform empties and the clock above the ticket window ticks past eleven, the story slows down: the porter folds his newspaper, the tea stall lowers its shutter, and the announcer clears his throat before the final departure. A production pipeline that sends this whole page to a text-to-speech model in one request will either reject it for length or cut it mid-sentence, so the preflight step splits it into chunks at sentence boundaries, keeps every emotion tag balanced across the split, and reads each amount in the Indian numbering system. The narrator should breathe between chunks, keep the pace unhurried, and never let the markup leak into the performance.\n\nChaosVoice · Document AI preflight sample · one page · generated for the Sarvam Year-End Hackathon",
+        "after": "The Last Train Home\n\nNARRATION BRIEF · AUDIOBOOK PILOT · CHAOSVOICE PREFLIGHT SAMPLE\n\nOverview\n\nThe Last Train Home is a twelve-minute short story recorded for an English and Hindi audiobook pilot. The total production budget is one lakh fifty thousand rupees with a per-chapter narration fee of twelve thousand five hundred rupees. Listeners can find the companion notes at before the release. \n\nChapter plan\n\n Chapter Title Duration Budget 1 The Platform 3:10 thirty seven thousand five hundred rupees 2 The Letter 4:05 fifty thousand rupees 3 The Last Train 4:45 sixty two thousand five hundred rupees \n\nNarration notes\n\nRead the station announcement with a warm, unhurried tone. Pause for one second after the line \"The last train leaves at midnight.\" Keep rupee amounts in Indian numbering — one lakh fifty thousand, not one hundred fifty thousand. Never read the table pipes, the hash marks, or the link aloud.\n\nThe closing paragraph runs long on purpose, because a real narration brief rarely fits inside a single synthesis call. When the platform empties and the clock above the ticket window ticks past eleven, the story slows down: the porter folds his newspaper, the tea stall lowers its shutter, and the announcer clears his throat before the final departure. A production pipeline that sends this whole page to a text-to-speech model in one request will either reject it for length or cut it mid-sentence, so the preflight step splits it into chunks at sentence boundaries, keeps every emotion tag balanced across the split, and reads each amount in the Indian numbering system. The narrator should breathe between chunks, keep the pace unhurried, and never let the markup leak into the performance.\n\nChaosVoice · Document AI preflight sample · one page · generated for the Sarvam Year-End Hackathon"
+      }
+    ],
+    "hazards": [
+      {
+        "rule": "strip-html",
+        "label": "HTML tags from parsed tables and headings",
+        "count": 21,
+        "examples": [
+          "<table>",
+          "<tr>",
+          "<td>"
+        ]
+      },
+      {
+        "rule": "inr-amounts",
+        "label": "Rupee amounts that need Indian numbering",
+        "count": 5,
+        "examples": [
+          "₹1,50,000,",
+          "₹12,500",
+          "₹37,500",
+          "₹50,000",
+          "₹62,500"
+        ]
+      },
+      {
+        "rule": "strip-urls",
+        "label": "Raw URLs that get read aloud",
+        "count": 1,
+        "examples": [
+          "https://sarvam.ai/last-train-home"
+        ]
+      },
+      {
+        "rule": "strip-emoji",
+        "label": "Emoji that should not be spoken",
+        "count": 1,
+        "examples": [
+          "🎧"
+        ]
+      },
+      {
+        "rule": "chunk",
+        "label": "Long text — needs tag-balanced chunks under 500 characters",
+        "count": 4,
+        "examples": [
+          "1899 chars → 4 chunks"
+        ]
+      }
+    ],
+    "stats": {
+      "rawChars": 1899,
+      "shieldedChars": 1812,
+      "chunks": 4,
+      "htmlTags": 21,
+      "inrAmounts": 5,
+      "urls": 1,
+      "emoji": 1,
+      "tableBlocks": 1
+    }
+  },
+  "audio": {
+    "before": {
+      "ok": true,
+      "text": "The total production budget is ₹1,50,000, with a per-chapter narration fee of ₹12,500. Listeners can find the companion notes at https://sarvam.ai/last-train-home before the release. 🎧",
+      "transcript": "The total production budget is one lakh fifty thousand rupees with a per chapter narration fee of twelve thousand five hundred rupees. Listeners can find the companion notes at https://sarvam.ai/rast-train-home before the release.",
+      "durationSec": 28,
+      "latencyMs": 4093,
+      "warnings": [],
+      "audioFile": "audio/pdf-preflight/before.mp3",
+      "peaks": [
+        0.9,
+        0.986,
+        0.823,
+        0.704,
+        0.119,
+        0.92,
+        0.818,
+        0.956,
+        0.913,
+        0.502,
+        0.255,
+        0.831,
+        0.97,
+        0.93,
+        0.586,
+        0.557,
+        0.563,
+        0.929,
+        0.951,
+        0.814,
+        0.947,
+        0.397,
+        0.378,
+        0.259,
+        0.918,
+        0.939,
+        0.787,
+        0.934,
+        0.712,
+        0.985,
+        0.463,
+        0.784,
+        0.548,
+        0.928,
+        0.81,
+        0.464,
+        0.924,
+        0.852,
+        0.731,
+        0.902,
+        0.392,
+        0.912,
+        1,
+        0.57,
+        0.816,
+        0.65,
+        0.137,
+        0.993,
+        0.622,
+        0.552,
+        0.563,
+        0.402,
+        0.955,
+        0.942,
+        0.937,
+        0.482,
+        0.224,
+        0.912,
+        0.904,
+        0.292
+      ]
+    },
+    "after": {
+      "ok": true,
+      "text": "The total production budget is one lakh fifty thousand rupees with a per-chapter narration fee of twelve thousand five hundred rupees. Listeners can find the companion notes at before the release.",
+      "transcript": "The total production budget is 150000 rupees with a per chapter narration fee of 12500 rupees. Listeners can find the companion notes at before the release.",
+      "durationSec": 13.76,
+      "latencyMs": 1942,
+      "warnings": [],
+      "audioFile": "audio/pdf-preflight/after.mp3",
+      "peaks": [
+        0.928,
+        0.638,
+        0.971,
+        0.759,
+        0.845,
+        0.722,
+        0.949,
+        0.641,
+        0.328,
+        0.872,
+        0.775,
+        0.725,
+        0.667,
+        0.904,
+        0.508,
+        0.723,
+        0.458,
+        0.315,
+        0.927,
+        0.881,
+        0.741,
+        0.804,
+        0.903,
+        0.88,
+        0.544,
+        0.529,
+        0.941,
+        0.808,
+        0.089,
+        0.094,
+        0.94,
+        0.438,
+        0.894,
+        0.465,
+        0.927,
+        0.662,
+        0.699,
+        0.562,
+        0.363,
+        0.079,
+        0.189,
+        0.896,
+        0.799,
+        0.712,
+        0.96,
+        0.93,
+        0.608,
+        0.948,
+        1,
+        0.885,
+        0.605,
+        0.57,
+        1,
+        0.782,
+        0.823,
+        0.795,
+        0.517,
+        0.421,
+        0.134,
+        0.043
+      ]
+    }
+  }
+}

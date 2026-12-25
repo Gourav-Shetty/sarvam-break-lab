@@ -1,0 +1,52 @@
+{
+  "report": {
+    "model": "deepseekv4.1-flash-1214",
+    "verdict": "ship-with-caveats",
+    "summary": "Four immunized fixes cut scores from 70 to 20-30, but all target the same markup/SSML family; 30 of 44 breaks remain and topBreaks still show 70s on code-switch and currency traps. Coverage is narrow, not systemic.",
+    "strengths": [
+      "SSML break and HTML stripping reliably remove leaked markup from transcripts",
+      "Scores drop sharply (70 to 20-30) across all four immunized cases",
+      "Rules are generic (ssml-break, strip-html, collapse-spaces), not case-specific"
+    ],
+    "risks": [
+      "Only 4 of 30 breaks immunized; 26 breaks unaddressed",
+      "Top breaks still at 70 for code-switch and Indian currency traps",
+      "No rule field populated; fixes rely on shared coverage, untested on non-markup traps"
+    ],
+    "fixes": [
+      {
+        "nodeId": "mut-g1-1",
+        "verdict": "ship",
+        "reason": "SSML break tag stripped cleanly; transcript reduced to intended text."
+      },
+      {
+        "nodeId": "mut-g1-21",
+        "verdict": "ship",
+        "reason": "strip-html plus collapse-spaces removes nested tag leakage; output is clean."
+      },
+      {
+        "nodeId": "mut-g2-24",
+        "verdict": "ship",
+        "reason": "Combined ssml-break and strip-html handle mixed SSML/HTML leakage; residual score 20 acceptable."
+      },
+      {
+        "nodeId": "mut-g2-26",
+        "verdict": "revise",
+        "reason": "SSML break fixed, but homograph/context-starvation trap remains; needs a context rule or test."
+      }
+    ],
+    "latencyMs": 2409
+  },
+  "run": {
+    "total": 44,
+    "breaks": 30,
+    "maxScore": 70,
+    "generations": 4
+  },
+  "baseline": {
+    "pass": 38,
+    "warn": 6,
+    "fail": 23,
+    "total": 67
+  }
+}

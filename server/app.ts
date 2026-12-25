@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
 import { applyHumanVerdict, runSuite } from "../runner/run";
 import { buildFeedbackReport } from "../runner/report";
+import { describeChange } from "../runner/dictate";
 import { loadAllRules, shield } from "../runner/shield";
 import type { ImmunizedItem } from "../runner/chaos";
 import type { HumanVerdict, RunResult } from "../runner/types";
@@ -126,6 +127,39 @@ export function createApp(deps: AppDeps): express.Express {
     if (typeof text !== "string") return res.status(400).json({ error: "text is required" });
     if (text.length > 5000) return res.status(400).json({ error: "text is longer than 5000 chars" });
     res.json(shield(text, loadAllRules()));
+  });
+
+  // Local Lab mic recorder: raw audio body -> Saaras transcript + Dictate finished text.
+  app.post("/api/dictate", express.raw({ type: () => true, limit: "12mb" }), async (req, res) => {
+    const audio = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+    if (audio.length === 0) return res.status(400).json({ error: "audio body is required" });
+    if (audio.length > 10_000_000) return res.status(413).json({ error: "audio is larger than 10 MB" });
+    const contentType = String(req.headers["content-type"] ?? "");
+    const ext = contentType.includes("wav") ? "wav" : contentType.includes("ogg") ? "ogg" : contentType.includes("mp4") || contentType.includes("m4a") ? "m4a" : "webm";
+    const languageCode = typeof req.query.language_code === "string" && req.query.language_code ? req.query.language_code : undefined;
+    const modeRaw = typeof req.query.mode === "string" ? req.query.mode : undefined;
+    const mode = modeRaw && ["transcribe", "codemix", "translit", "verbatim"].includes(modeRaw) ? (modeRaw as "transcribe" | "codemix" | "translit" | "verbatim") : undefined;
+    try {
+      const [stt, dict] = await Promise.all([
+        deps.client.stt(audio, `mic.${ext}`),
+        deps.client.dictate(audio, `mic.${ext}`, { languageCode, mode }),
+      ]);
+      if (!dict.ok) return res.status(502).json({ error: dict.error ?? "dictate failed", saaras: stt.transcript ?? null });
+      const saaras = stt.transcript ?? "";
+      const dictateText = dict.text ?? "";
+      res.json({
+        saaras,
+        dictateTranscript: dict.transcript ?? "",
+        dictateText,
+        languageCode: dict.languageCode ?? null,
+        corrections: dict.corrections ?? [],
+        degraded: dict.degraded ?? null,
+        changed: Boolean(saaras && dictateText && saaras.trim() !== dictateText.trim()),
+        change: describeChange(saaras, dictateText),
+      });
+    } catch (e: unknown) {
+      res.status(500).json({ error: e instanceof Error ? e.message : String(e) });
+    }
   });
 
   app.post("/api/immunize", async (req, res) => {

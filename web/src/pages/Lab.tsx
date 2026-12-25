@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { CaseResult, RunResult } from "../../../runner/types";
+import { DictateMic } from "../components/DictateMic";
 import { formatMs, verdictClass } from "../lib/format";
 
 interface RunState {
@@ -121,6 +122,8 @@ export function Lab() {
           your own ears. Everything here talks to the local server; nothing is exposed publicly.
         </p>
       </section>
+
+      <DictateMic />
 
       <section className="lab-controls">
         <button className="btn primary" onClick={startRun} disabled={starting || running}>

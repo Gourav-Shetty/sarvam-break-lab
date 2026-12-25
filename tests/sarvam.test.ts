@@ -112,4 +112,114 @@ describe("SarvamClient", () => {
     expect(url).toBe("https://api.sarvam.ai/speech-to-text");
     expect((init.headers as Record<string, string>)["api-subscription-key"]).toBe("k");
   });
+  it("dictate posts multipart to /v2/dictate and returns transcript + finished text", async () => {
+    const fetchImpl = vi.fn(async () =>
+      new Response(
+        JSON.stringify({
+          transcript: "Ah, ah, no.",
+          text: "No.",
+          language_code: "en-IN",
+          corrections: [],
+          degraded: null,
+          model: "dictate-v1-2026-11-11",
+        }),
+        { status: 200 },
+      ),
+    );
+    const c = new SarvamClient({ apiKey: "k", ttsModel: "m", outDir: tmp(), fetchImpl: fetchImpl as unknown as typeof fetch });
+    const out = await c.dictate(Buffer.from("RIFF...."), "clip.wav", { languageCode: "en-IN", mode: "codemix" });
+    expect(out.ok).toBe(true);
+    expect(out.transcript).toBe("Ah, ah, no.");
+    expect(out.text).toBe("No.");
+    const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("https://api.sarvam.ai/v2/dictate");
+    const form = init.body as FormData;
+    expect(form.get("language_code")).toBe("en-IN");
+    expect(form.get("mode")).toBe("codemix");
+  });
+  it("parseDocument submits, polls and returns blocks in reading order", async () => {
+    let call = 0;
+    const fetchImpl = vi.fn(async (url: string) => {
+      call++;
+      if (call === 1) return new Response(JSON.stringify({ job_id: "job_1", status: "pending" }), { status: 201 });
+      if (url.endsWith("/status")) return new Response(JSON.stringify({ status: "completed" }), { status: 200 });
+      return new Response(
+        JSON.stringify({
+          documents: [
+            {
+              page_count: 1,
+              pages: [
+                {
+                  page_num: 1,
+                  blocks: [
+                    { text: "Second", layout_tag: "paragraph", reading_order: 2 },
+                    { text: "First", layout_tag: "headline", reading_order: 1 },
+                  ],
+                },
+              ],
+            },
+          ],
+        }),
+        { status: 200 },
+      );
+    });
+    const c = new SarvamClient({ apiKey: "k", ttsModel: "m", outDir: tmp(), fetchImpl: fetchImpl as unknown as typeof fetch, sleep: async () => {} });
+    const out = await c.parseDocument(Buffer.from("%PDF-1.4"), "doc.pdf", { language: "en-IN", pollMs: 1 });
+    expect(out.ok).toBe(true);
+    expect(out.pages).toBe(1);
+    expect(out.blocks?.map((b) => b.text)).toEqual(["First", "Second"]);
+    expect(String(fetchImpl.mock.calls[0][0])).toBe("https://api.sarvam.ai/doc-ai/v1/job/parse");
+    expect(String(fetchImpl.mock.calls[1][0])).toBe("https://api.sarvam.ai/doc-ai/v1/job/job_1/status");
+    expect(String(fetchImpl.mock.calls[2][0])).toBe("https://api.sarvam.ai/doc-ai/v1/job/job_1/results");
+  });
+  it("chatWith sends model, response_format and reasoning_effort", async () => {
+    const fetchImpl = vi.fn(async () => new Response(JSON.stringify({ choices: [{ message: { content: '{"ok":true}' } }] }), { status: 200 }));
+    const c = new SarvamClient({ apiKey: "k", ttsModel: "m", outDir: tmp(), fetchImpl: fetchImpl as unknown as typeof fetch });
+    const out = await c.chatWith("deepseekv4.1-flash-1214", [{ role: "user", content: "hi" }], {
+      responseFormat: { type: "json_object" },
+      reasoningEffort: "none",
+      maxTokens: 100,
+    });
+    expect(out).toBe('{"ok":true}');
+    const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("https://api.sarvam.ai/v2/chat/completions");
+    const body = JSON.parse(String(init.body));
+    expect(body.model).toBe("deepseekv4.1-flash-1214");
+    expect(body.response_format).toEqual({ type: "json_object" });
+    expect(body.reasoning_effort).toBe("none");
+    expect(body.max_tokens).toBe(100);
+  });
+  it("dubbing helpers call the right endpoints and headers", async () => {
+    const fetchImpl = vi.fn(async (url: string, init?: RequestInit) => {
+      if (url.endsWith("/dubbing/jobs")) {
+        return new Response(JSON.stringify({ data: { job_id: "dub_1", upload_url: "https://upload.example/u" } }), { status: 200 });
+      }
+      if (url === "https://upload.example/u") return new Response("", { status: 201 });
+      if (url.endsWith("/start")) return new Response("{}", { status: 200 });
+      if (url.includes("/live-status")) return new Response(JSON.stringify({ data: { status: "completed", progress: 100, current_step_label: "Done" } }), { status: 200 });
+      if (url.includes("/export-status")) {
+        return new Response(
+          JSON.stringify({ data: { exports: [{ target_language: "hi-IN", export_type: "audio", status: "completed", download_url: "https://dl/a.wav" }] } }),
+          { status: 200 },
+        );
+      }
+      return new Response("{}", { status: 200 });
+    });
+    const c = new SarvamClient({ apiKey: "k", ttsModel: "m", outDir: tmp(), fetchImpl: fetchImpl as unknown as typeof fetch });
+    const created = await c.createDub({ srcLang: "en-IN", targetLangs: ["hi-IN"], exportOptions: ["audio", "srt"], jobName: "x" });
+    expect(created).toEqual({ ok: true, jobId: "dub_1", uploadUrl: "https://upload.example/u" });
+    const createBody = JSON.parse(String((fetchImpl.mock.calls[0] as unknown as [string, RequestInit])[1].body));
+    expect(createBody.src_lang).toBe("en-IN");
+    expect(createBody.target_langs).toEqual(["hi-IN"]);
+    expect(createBody.editor_flow).toBeUndefined();
+    expect(await c.uploadDub("https://upload.example/u", Buffer.from("abc"), "audio/wav")).toEqual({ ok: true });
+    const uploadInit = (fetchImpl.mock.calls[1] as unknown as [string, RequestInit])[1];
+    expect((uploadInit.headers as Record<string, string>)["x-ms-blob-type"]).toBe("BlockBlob");
+    expect((uploadInit.headers as Record<string, string>)["api-subscription-key"]).toBeUndefined();
+    expect(await c.startDub("dub_1")).toEqual({ ok: true });
+    const st = await c.getDubStatus("dub_1");
+    expect(st.status).toBe("completed");
+    const ex = await c.getDubExports("dub_1");
+    expect(ex.exports?.[0]).toEqual({ targetLanguage: "hi-IN", exportType: "audio", status: "completed", downloadUrl: "https://dl/a.wav" });
+  });
 });

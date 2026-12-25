@@ -223,6 +223,109 @@ if (existsSync(baselinePath)) {
   console.log(`exported baseline: ${b.summary.pass} PASS / ${b.summary.warn} WARN / ${b.summary.fail} FAIL`);
 }
 
+// ---- Document AI PDF preflight ----
+const pdfPath = join("out", "pdf-preflight", "latest.json");
+if (existsSync(pdfPath)) {
+  const p = JSON.parse(readFileSync(pdfPath, "utf8")) as {
+    source: { file: string; pages: number; blocks: number; layoutTags: string[] };
+    preflight: unknown;
+    audio: Record<"before" | "after", { ok: boolean; file?: string; text: string; transcript?: string; durationSec?: number; latencyMs?: number; error?: string }>;
+  };
+  const dir = join(publicAudioDir, "pdf-preflight");
+  mkdirSync(dir, { recursive: true });
+  const audio: Record<string, unknown> = {};
+  for (const key of ["before", "after"] as const) {
+    const a = p.audio[key];
+    let audioFile: string | undefined;
+    let peaks: number[] = [];
+    if (a.file) {
+      const src = join("out", a.file);
+      const dest = join(dir, `${key}.mp3`);
+      if (existsSync(src) && toMp3(src, dest)) {
+        audioFile = `audio/pdf-preflight/${key}.mp3`;
+        peaks = peaksOf(src);
+      }
+    }
+    audio[key] = { ...a, file: undefined, audioFile, peaks };
+  }
+  const pdfOut = { source: p.source, preflight: p.preflight, audio };
+  assertPublicSafe(pdfOut, secrets);
+  writeFileSync(join(publicDataDir, "pdf-preflight.json"), JSON.stringify(pdfOut, null, 2));
+  console.log("exported Document AI preflight");
+}
+
+// ---- Dictate differential (Saaras vs Dictate) ----
+const dictatePath = join("out", "dictate", "latest.json");
+if (existsSync(dictatePath)) {
+  const d = JSON.parse(readFileSync(dictatePath, "utf8")) as {
+    items: { id: string; audioFile: string; [k: string]: unknown }[];
+  };
+  const dir = join(publicAudioDir, "dictate");
+  mkdirSync(dir, { recursive: true });
+  const items = d.items.map((it) => {
+    let audioFile: string | undefined;
+    let peaks: number[] = [];
+    const src = join("out", it.audioFile);
+    if (existsSync(src)) {
+      const dest = join(dir, `${it.id}.mp3`);
+      if (toMp3(src, dest)) {
+        audioFile = `audio/dictate/${it.id}.mp3`;
+        peaks = peaksOf(src);
+      }
+    }
+    return { ...it, audioFile, peaks };
+  });
+  const dictateOut = { items };
+  assertPublicSafe(dictateOut, secrets);
+  writeFileSync(join(publicDataDir, "dictate.json"), JSON.stringify(dictateOut, null, 2));
+  console.log(`exported Dictate differential: ${items.length} clips`);
+}
+
+// ---- Token Factory critic ----
+const criticPath = join("out", "critic", "latest.json");
+if (existsSync(criticPath)) {
+  const c = JSON.parse(readFileSync(criticPath, "utf8")) as { report: { verdict: string; model: string }; input: { run: unknown; baseline?: unknown } };
+  const criticOut = { report: c.report, run: c.input.run, baseline: c.input.baseline };
+  assertPublicSafe(criticOut, secrets);
+  writeFileSync(join(publicDataDir, "critic.json"), JSON.stringify(criticOut, null, 2));
+  console.log(`exported Token Factory critic: ${c.report.verdict} (${c.report.model})`);
+}
+
+// ---- Content Studio dubbing ----
+const dubPath = join("out", "dubbing", "latest.json");
+if (existsSync(dubPath)) {
+  const d = JSON.parse(readFileSync(dubPath, "utf8")) as {
+    source: { file: string; durationSec: number; transcript: string };
+    languages: { language_code: string; language: string; audioFile?: string; srt?: string; status: string; error?: string }[];
+    elapsedMs: number;
+    ok: boolean;
+    error?: string;
+  };
+  const dir = join(publicAudioDir, "dubbing");
+  mkdirSync(dir, { recursive: true });
+  const convert = (srcRel: string, name: string) => {
+    const src = srcRel.startsWith("out/") || existsSync(srcRel) ? srcRel : join("out", srcRel);
+    const dest = join(dir, `${name}.mp3`);
+    if (!existsSync(src) || !toMp3(src, dest)) return { audioFile: undefined as string | undefined, peaks: [] as number[] };
+    return { audioFile: `audio/dubbing/${name}.mp3`, peaks: peaksOf(src) };
+  };
+  const sourceAudio = convert(d.source.file, "source");
+  const languages = d.languages.map((l) => {
+    const a = l.audioFile ? convert(l.audioFile, l.language_code) : { audioFile: undefined, peaks: [] };
+    return { ...l, audioFile: a.audioFile, peaks: a.peaks };
+  });
+  const dubOut = {
+    source: { ...d.source, ...sourceAudio },
+    languages,
+    elapsedMs: d.elapsedMs,
+    ok: d.ok,
+    error: d.error,
+  };
+  assertPublicSafe(dubOut, secrets);
+  writeFileSync(join(publicDataDir, "dubbing.json"), JSON.stringify(dubOut, null, 2));
+  console.log(`exported Content Studio dubbing: ${languages.filter((l) => l.audioFile).length}/${languages.length} languages`);
+}
+
 // ---- Shield rules (baseline + auto) ----
 for (const [src, name] of [
   ["data/shield-rules.json", "shield-rules.json"],
