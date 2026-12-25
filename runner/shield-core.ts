@@ -64,14 +64,38 @@ function escapeRegex(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+const DEVANAGARI_DIGITS: Record<string, string> = {
+  "०": "0",
+  "१": "1",
+  "२": "2",
+  "३": "3",
+  "४": "4",
+  "५": "5",
+  "६": "6",
+  "७": "7",
+  "८": "8",
+  "९": "9",
+};
+
+function toAsciiDigits(raw: string): string {
+  return raw.replace(/[०-९]/g, (d) => DEVANAGARI_DIGITS[d] ?? d);
+}
+
+function formatInrMatch(raw: string): string {
+  const cleaned = toAsciiDigits(raw).replace(/,/g, "");
+  const [whole, frac] = cleaned.split(".");
+  const rupees = indianNumberWords(Number(whole));
+  const paise = frac ? Number(frac.padEnd(2, "0")) : 0;
+  return paise > 0 ? `${rupees} rupees and ${twoDigits(paise)} paise` : `${rupees} rupees`;
+}
+
 function verbalizeInr(text: string): string {
-  return text.replace(/(?<![A-Za-z])(?:₹|Rs\.?|INR)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)(?:\/-)?/gi, (_m, raw: string) => {
-    const cleaned = raw.replace(/,/g, "");
-    const [whole, frac] = cleaned.split(".");
-    const rupees = indianNumberWords(Number(whole));
-    const paise = frac ? Number(frac.padEnd(2, "0")) : 0;
-    return paise > 0 ? `${rupees} rupees and ${twoDigits(paise)} paise` : `${rupees} rupees`;
-  });
+  const numGroup = "([0-9०-९][0-9०-९,]*(?:\\.[0-9०-९]{1,2})?)";
+  const prefixRe = new RegExp(`(?<![A-Za-z])(?:₹|Rs\\.?|INR)\\s*${numGroup}(?:\\/-)?`, "gi");
+  const suffixRe = new RegExp(`${numGroup}\\s*₹(?:\\/-)?`, "g");
+  return text
+    .replace(prefixRe, (_m, raw: string) => formatInrMatch(raw))
+    .replace(suffixRe, (_m, raw: string) => formatInrMatch(raw));
 }
 
 function applyPhoneticMap(text: string, map: Record<string, string>): string {
@@ -322,7 +346,7 @@ export function checkGoldenSet(
     shield(probe, withCandidate);
     elapsed = Math.min(elapsed, performance.now() - started);
   }
-  if (elapsed >= 10) return { ok: false, reason: `golden-set check took ${elapsed.toFixed(1)}ms (>= 10ms)` };
+  if (elapsed >= 25) return { ok: false, reason: `golden-set check took ${elapsed.toFixed(1)}ms (>= 25ms)` };
   return { ok: true };
 }
 

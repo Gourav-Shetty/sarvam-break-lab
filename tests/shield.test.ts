@@ -46,6 +46,14 @@ describe("shield", () => {
     expect(run("The total is ₹1,50,000/-, payable today.").text).toBe("The total is one lakh fifty thousand rupees, payable today.");
     expect(run("Rs. 2,50,00,000 due").text).toBe("two crore fifty lakh rupees due");
     expect(run("Only ₹99").text).toBe("Only ninety nine rupees");
+    expect(run("Arre yaar, ₹500 ka bill aaya, kya karein?").text).toBe("Arre yaar, five hundred rupees ka bill aaya, kya karein?");
+    expect(run("बिल ₹५०० आया।").text).toBe("बिल five hundred rupees आया।");
+    expect(run("Total 1,50,000 ₹ payable").text).toBe("Total one lakh fifty thousand rupees payable");
+  });
+  it("unescapes backslashed quotes and respells sound-alike pairs", () => {
+    expect(run('<break time=\\"1s\\"/>Wait for it.').text).toBe("... Wait for it.");
+    expect(run('She said \\"wait\\" now.').text).toBe('She said "wait" now.');
+    expect(run("Confirm Celexa vs Celebrex.").text).toBe("Confirm seh-LEK-suh vs SEL-uh-breks.");
   });
   it("respells phonetic-map words and strips URLs and emoji", () => {
     expect(run("SQL on Koramangala").text).toBe("sequel on Koramangala");

@@ -2,6 +2,14 @@
   "version": 1,
   "rules": [
     {
+      "id": "strip-escaped-quotes",
+      "type": "regex_replace",
+      "pattern": "\\\\([\"'])",
+      "flags": "g",
+      "replacement": "$1",
+      "description": "Unescape backslashed quotes from LLM-generated markup so 'backslash' is not read aloud"
+    },
+    {
       "id": "ssml-break",
       "type": "regex_replace",
       "pattern": "<break\\b[^>]*?/?>",
@@ -85,9 +93,13 @@
         "API": "A P I",
         "URL": "U R L",
         "JSON": "jason",
-        "OAuth": "oh auth"
+        "OAuth": "oh auth",
+        "Celexa": "seh-LEK-suh",
+        "Celebrex": "SEL-uh-breks",
+        "Xanax": "ZAN-aks",
+        "Zantac": "ZAN-tak"
       },
-      "description": "Plain-text respelling for words the model mispronounces"
+      "description": "Plain-text respelling for words and sound-alike pairs the model mispronounces"
     },
     {
       "id": "strip-urls",
