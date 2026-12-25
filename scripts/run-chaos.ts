@@ -1,12 +1,19 @@
 import "dotenv/config";
+import { writeFileSync } from "node:fs";
 import { SarvamClient } from "../runner/sarvam";
 import { runChaos } from "../runner/chaos";
+import { AUTO_RULES_PATH } from "../runner/shield";
 
 const apiKey = process.env.SARVAM_API_KEY?.trim();
 const ttsModel = process.env.TTS_MODEL?.trim();
 if (!apiKey || !ttsModel) {
   console.error("Missing SARVAM_API_KEY or TTS_MODEL in .env");
   process.exit(1);
+}
+
+if (process.env.CHAOS_RESET_RULES !== "false") {
+  writeFileSync(AUTO_RULES_PATH, JSON.stringify({ version: 1, rules: [] }, null, 2) + "\n");
+  console.log("Reset data/shield-auto-rules.json — fresh auto rules for this run");
 }
 
 const client = new SarvamClient({ apiKey, ttsModel, outDir: "out" });
