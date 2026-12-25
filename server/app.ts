@@ -6,8 +6,8 @@ import { applyHumanVerdict, runSuite } from "../runner/run";
 import { buildFeedbackReport } from "../runner/report";
 import { describeChange } from "../runner/dictate";
 import { loadAllRules, shield } from "../runner/shield";
-import type { ImmunizedItem } from "../runner/chaos";
-import type { HumanVerdict, RunResult } from "../runner/types";
+import { VOICE_LANG, type ImmunizedItem } from "../runner/chaos";
+import type { HumanVerdict, RunResult, TtsRequest } from "../runner/types";
 import type { SarvamClient } from "../runner/sarvam";
 
 export interface AppDeps {
@@ -29,6 +29,30 @@ interface RunEntry {
 }
 
 const SAFE_NAME = /^[A-Za-z0-9._-]+$/;
+
+const PROXY_VOICE_MAP: Record<string, string> = {
+  alloy: "aparna_en_companion",
+  amber: "varun_en_ads",
+  ash: "dev_en_conversational",
+  coral: "chandrika_en_stories",
+  echo: "rustom_en_suspense",
+  fable: "neha_en_latenight",
+  nova: "ishita_enhi_companion",
+  onyx: "mukul_hi_suspense",
+  sage: "roopa_hi_companion",
+  shimmer: "nupur_en_kids",
+};
+
+const PROXY_FORMAT_MAP: Record<string, { codec: "mp3" | "opus" | "linear16" | "wav"; contentType: string; sampleRate?: 24000 }> = {
+  mp3: { codec: "mp3", contentType: "audio/mpeg" },
+  opus: { codec: "opus", contentType: "audio/ogg; codecs=opus", sampleRate: 24000 },
+  pcm: { codec: "linear16", contentType: "audio/pcm" },
+  wav: { codec: "wav", contentType: "audio/wav" },
+};
+
+const PROXY_MODEL_ALIASES: Record<string, () => string | undefined> = {
+  "sarvam-tts": () => process.env.TTS_MODEL,
+};
 
 export function createApp(deps: AppDeps): express.Express {
   const app = express();
@@ -180,6 +204,68 @@ export function createApp(deps: AppDeps): express.Express {
       res.json(await deps.showcaseImpl());
     } catch (e: unknown) {
       res.status(500).json({ error: e instanceof Error ? e.message : String(e) });
+    }
+  });
+
+  // OpenAI-compatible drop-in TTS proxy (local server only; never exposes internal model IDs).
+  app.post("/v1/audio/speech", async (req, res) => {
+    const body = (req.body ?? {}) as {
+      model?: unknown;
+      input?: unknown;
+      voice?: unknown;
+      response_format?: unknown;
+    };
+    if (typeof body.input !== "string" || body.input.trim().length === 0) {
+      return res.status(400).json({ error: { message: "input is required", type: "invalid_request_error" } });
+    }
+    const alias = typeof body.model === "string" && body.model.trim() ? body.model.trim() : "sarvam-tts";
+    const resolveModel = PROXY_MODEL_ALIASES[alias];
+    if (!resolveModel) {
+      return res.status(400).json({ error: { message: `unsupported model alias: ${alias}`, type: "invalid_request_error" } });
+    }
+    // Resolve via env without leaking the real model ID in headers or errors.
+    void resolveModel();
+
+    const voiceRaw = typeof body.voice === "string" && body.voice.trim() ? body.voice.trim() : "alloy";
+    const primarySpeaker = PROXY_VOICE_MAP[voiceRaw] ?? (VOICE_LANG[voiceRaw] ? voiceRaw : "aparna_en_companion");
+    const primaryLang = VOICE_LANG[primarySpeaker] ?? "en-IN";
+    const fallbackSpeaker = primarySpeaker === "aparna_en_companion" ? "dev_en_conversational" : "aparna_en_companion";
+    const fallbackLang = VOICE_LANG[fallbackSpeaker] ?? "en-IN";
+
+    const fmtKey = typeof body.response_format === "string" && body.response_format.trim() ? body.response_format.trim().toLowerCase() : "mp3";
+    const fmt = PROXY_FORMAT_MAP[fmtKey];
+    if (!fmt) {
+      return res.status(400).json({ error: { message: `unsupported response_format: ${fmtKey}`, type: "invalid_request_error" } });
+    }
+
+    const buildReq = (speaker: string, language_code: string): TtsRequest =>
+      ({
+        text: body.input,
+        language_code,
+        speaker,
+        output_audio_codec: fmt.codec,
+        ...(fmt.sampleRate ? { speech_sample_rate: fmt.sampleRate } : {}),
+      }) as TtsRequest;
+
+    try {
+      let attempt = await deps.client.tts(buildReq(primarySpeaker, primaryLang));
+      let fallbacks = 0;
+      if (!attempt.ok || !attempt.audio) {
+        fallbacks = 1;
+        attempt = await deps.client.tts(buildReq(fallbackSpeaker, fallbackLang));
+      }
+      if (!attempt.ok || !attempt.audio) {
+        res.setHeader("x-litellm-attempted-fallbacks", String(fallbacks));
+        res.setHeader("x-litellm-model-id", alias);
+        return res.status(502).json({ error: { message: attempt.error ?? "TTS proxy failed", type: "api_error" } });
+      }
+      res.setHeader("Content-Type", fmt.contentType);
+      res.setHeader("x-litellm-attempted-fallbacks", String(fallbacks));
+      res.setHeader("x-litellm-model-id", alias);
+      return res.status(200).send(attempt.audio);
+    } catch (e: unknown) {
+      res.setHeader("x-litellm-model-id", alias);
+      return res.status(500).json({ error: { message: e instanceof Error ? e.message : String(e), type: "api_error" } });
     }
   });
 

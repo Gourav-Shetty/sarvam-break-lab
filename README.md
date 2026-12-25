@@ -258,6 +258,17 @@ npm run check:secrets  # scan tracked files + git history for secrets
 
 Or trigger the cloud runner: **Actions → ChaosVoice fuzz → Run workflow** (needs repo secrets `SARVAM_API_KEY`, `TTS_MODEL`, `PREVIEW_HOST`). It runs tests, typecheck, fuzzing, healing, multilingual, baseline, Document AI, Dictate, critic, dubbing and export on GitHub's Ubuntu runner, commits the cached data and clips, and `deploy.yml` redeploys GitHub Pages via `workflow_run`.
 
+### Local OpenAI-compatible TTS proxy (`/v1/audio/speech`)
+
+When running the local server (`npm run dev`), ChaosVoice also exposes a drop-in OpenAI-shaped speech endpoint on `http://localhost:8787/v1/audio/speech`. It maps the logical alias `sarvam-tts` to `TTS_MODEL` from `.env`, translates OpenAI voice names (`alloy`, `amber`, `ash`, `coral`, `echo`, `fable`, `nova`, `onyx`, `sage`, `shimmer`) and formats (`mp3`, `opus`, `pcm`, `wav`), and retries once on a fallback speaker (`x-litellm-attempted-fallbacks: 1`, `x-litellm-model-id: sarvam-tts`).
+
+```bash
+curl -X POST http://localhost:8787/v1/audio/speech \
+  -H "Content-Type: application/json" \
+  -d '{"model":"sarvam-tts","input":"hello","voice":"alloy","response_format":"mp3"}' \
+  --output out.mp3
+```
+
 ## Repo layout
 
 | Path | What it does |

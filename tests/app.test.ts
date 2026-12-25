@@ -172,4 +172,49 @@ describe("API", () => {
     expect(res.body.change).toBe("Indian numbering");
     expect((await request(app).post("/api/dictate").set("Content-Type", "audio/webm").send(Buffer.alloc(0))).status).toBe(400);
   });
+
+  it("POST /v1/audio/speech proxies OpenAI-shaped requests with safe alias headers", async () => {
+    const seen: Record<string, unknown>[] = [];
+    const client = {
+      tts: async (req: Record<string, unknown>) => {
+        seen.push(req);
+        return { ok: true, status: 200, warnings: [], latencyMs: 50, audio: Buffer.from("ID3mp3") };
+      },
+    } as never;
+    const app = makeApp({ client });
+    const res = await request(app)
+      .post("/v1/audio/speech")
+      .send({ model: "sarvam-tts", input: "hello", voice: "alloy", response_format: "mp3" });
+    expect(res.status).toBe(200);
+    expect(res.headers["content-type"]).toMatch(/audio\/mpeg/);
+    expect(res.headers["x-litellm-attempted-fallbacks"]).toBe("0");
+    expect(res.headers["x-litellm-model-id"]).toBe("sarvam-tts");
+    expect(seen[0].speaker).toBe("aparna_en_companion");
+    expect(seen[0].output_audio_codec).toBe("mp3");
+    expect((await request(app).post("/v1/audio/speech").send({ model: "sarvam-tts", input: "" })).status).toBe(400);
+  });
+
+  it("POST /v1/audio/speech retries once with a fallback speaker when the primary call fails", async () => {
+    const speakers: unknown[] = [];
+    let call = 0;
+    const client = {
+      tts: async (req: Record<string, unknown>) => {
+        speakers.push(req.speaker);
+        call += 1;
+        if (call === 1) return { ok: false, status: 503, warnings: [], latencyMs: 50, error: "busy" };
+        return { ok: true, status: 200, warnings: [], latencyMs: 50, audio: Buffer.from("ID3fb") };
+      },
+    } as never;
+    const app = makeApp({ client });
+    const res = await request(app)
+      .post("/v1/audio/speech")
+      .send({ model: "sarvam-tts", input: "hello fallback", voice: "onyx", response_format: "opus" });
+    expect(res.status).toBe(200);
+    expect(res.headers["content-type"]).toMatch(/audio\/ogg/);
+    expect(res.headers["x-litellm-attempted-fallbacks"]).toBe("1");
+    expect(res.headers["x-litellm-model-id"]).toBe("sarvam-tts");
+    expect(speakers).toHaveLength(2);
+    expect(speakers[0]).toBe("mukul_hi_suspense");
+    expect(speakers[1]).toBe("aparna_en_companion");
+  });
 });
