@@ -1,5 +1,14 @@
 import { describe, it, expect } from "vitest";
-import { buildEvidencePack, evidenceHash, loadCoworkSourceData, parseEvidenceFacts, type EvidenceFact } from "../runner/cowork";
+import {
+  buildEvidencePack,
+  evidenceHash,
+  loadCoworkSourceData,
+  parseCoworkBrief,
+  parseEvidenceFacts,
+  verifyCoworkBrief,
+  type CoworkBriefClaim,
+  type EvidenceFact,
+} from "../runner/cowork";
 
 const fact = (facts: EvidenceFact[], key: string) => facts.find((f) => f.key === key);
 
@@ -46,5 +55,138 @@ describe("evidence pack", () => {
     const data = loadCoworkSourceData();
     data.critic.report.fixes.push({ ...data.critic.report.fixes[0] });
     expect(() => buildEvidencePack(data)).toThrow(/Duplicate evidence key/);
+  });
+});
+
+const EVIDENCE = [
+  "- `critic.run.breaks` = 25  [stored]",
+  "- `critic.run.total` = 54  [stored]",
+  '- `critic.model` = "deepseekv4.1-flash-1214"  [stored]',
+  '- `critic.summary` = "Fixes cut leakage 70→30; two still miss."  [stored]',
+  "- `chaos.summary.breaks` = 25  [stored]",
+  "- `fixes[mut-g2-27].after` = 62  [stored]",
+  "- `fixes.target` = 30  [policy]",
+  "- `dubbing.amount` = 150000  [derived]",
+  "- `fixes.reachedTarget` = 3  [derived]",
+].join("\n");
+
+const brief = (block: unknown, before = "## Verdict\n\nShip with caveats.\n\n") =>
+  `${before}\`\`\`json\n${JSON.stringify(block, null, 2)}\n\`\`\`\n`;
+
+const validBlock = {
+  verdict: "ship-with-caveats",
+  headline: "Most fixes land; two still miss.",
+  claims: [
+    { claim: "The fuzzer found 25 breaks in 54 nodes.", facts: ["critic.run.breaks", "critic.run.total", "chaos.summary.breaks"] },
+    { claim: "Two fixes still miss the target score of 30; one lands at 62.", facts: ["fixes.target", "fixes[mut-g2-27].after"] },
+  ],
+  risks: ["Residual leakage above target."],
+  nextActions: ["Revise the two weak rules."],
+  gaps: [],
+};
+
+describe("parseCoworkBrief", () => {
+  it("parses the fenced contract block and keeps the raw reply", () => {
+    const md = brief(validBlock);
+    const parsed = parseCoworkBrief(md);
+    expect(parsed.verdict).toBe("ship-with-caveats");
+    expect(parsed.headline).toBe("Most fixes land; two still miss.");
+    expect(parsed.claims).toHaveLength(2);
+    expect(parsed.risks).toEqual(["Residual leakage above target."]);
+    expect(parsed.rawBrief).toBe(md.trimEnd());
+    expect(parsed.prose).toBe("## Verdict\n\nShip with caveats.");
+    expect(parsed.prose).not.toContain("```json");
+  });
+
+  it("uses the last valid block when the reply has several json fences", () => {
+    const first = { verdict: "ship", headline: "draft", claims: [] };
+    const md =
+      "Example (not the answer):\n```json\n" + JSON.stringify(first) + "\n```\n\n" +
+      "Not json at all:\n```json\n{oops}\n```\n\n" + brief(validBlock);
+    expect(parseCoworkBrief(md).verdict).toBe("ship-with-caveats");
+  });
+
+  it("tolerates CRLF and trailing spaces from Windows copy-paste", () => {
+    const md = brief(validBlock).replace(/\n/g, "  \r\n");
+    expect(parseCoworkBrief(md).claims).toHaveLength(2);
+    expect(parseEvidenceFacts(EVIDENCE.split("\n").join("  \r\n"))).toHaveLength(9);
+  });
+
+  it("defaults missing optional lists to []", () => {
+    const parsed = parseCoworkBrief(brief({ verdict: "hold", headline: "Stop.", claims: [{ claim: "No 25 breaks.", facts: ["critic.run.breaks"] }] }));
+    expect(parsed.risks).toEqual([]);
+    expect(parsed.nextActions).toEqual([]);
+    expect(parsed.gaps).toEqual([]);
+  });
+
+  it("rejects replies that break the contract", () => {
+    expect(() => parseCoworkBrief("no code block here")).toThrow(/fenced/i);
+    expect(() => parseCoworkBrief(brief({ ...validBlock, verdict: "ship-ish" }))).toThrow(/verdict/i);
+    expect(() => parseCoworkBrief(brief({ ...validBlock, claims: [] }))).toThrow(/claims/i);
+    expect(() => parseCoworkBrief(brief({ ...validBlock, headline: "  " }))).toThrow(/headline/i);
+    expect(() => parseCoworkBrief(brief({ ...validBlock, claims: [{ claim: "x", facts: "critic.run.breaks" }] }))).toThrow(/facts/i);
+    expect(() => parseCoworkBrief(brief({ ...validBlock, claims: [{ claim: "x", facts: [""] }] }))).toThrow(/facts/i);
+  });
+
+  it("keeps an empty facts array parseable so the verifier can mark it uncited", () => {
+    const parsed = parseCoworkBrief(brief({ ...validBlock, claims: [{ claim: "One fix sits at 62.", facts: [] }] }));
+    expect(parsed.claims[0].facts).toEqual([]);
+    const { claims } = verifyCoworkBrief(parsed, EVIDENCE);
+    expect(claims[0].status).toBe("uncited");
+  });
+});
+
+describe("verifyCoworkBrief", () => {
+  const check = (claims: CoworkBriefClaim[]) => verifyCoworkBrief({ claims }, EVIDENCE);
+
+  it("marks fully cited claims backed and counts figures", () => {
+    const { claims, checks } = check(validBlock.claims);
+    expect(claims[0].status).toBe("backed");
+    expect(claims[0].figures).toEqual(["25", "54"]);
+    expect(claims[0].unbackedFigures).toEqual([]);
+    expect(claims[1].status).toBe("backed");
+    expect(checks).toEqual({ claims: 2, backed: 2, mismatch: 0, uncited: 0, figures: 4, figuresBacked: 4 });
+  });
+
+  it("marks a right figure under the wrong key as mismatch", () => {
+    const { claims } = check([{ claim: "The fuzzer found 54 breaks.", facts: ["critic.run.breaks"] }]);
+    expect(claims[0].status).toBe("mismatch");
+    expect(claims[0].unbackedFigures).toEqual(["54"]);
+  });
+
+  it("marks unknown keys as mismatch", () => {
+    const { claims } = check([{ claim: "Two fixes miss.", facts: ["fixes.missedTarget"] }]);
+    expect(claims[0].status).toBe("mismatch");
+    expect(claims[0].unknownFacts).toEqual(["fixes.missedTarget"]);
+  });
+
+  it("canonicalizes grouped and decimal figures", () => {
+    const { claims } = check([
+      { claim: "The quote is 1,50,000 rupees.", facts: ["dubbing.amount"] },
+      { claim: "The target is 30.0 and three reach it.", facts: ["fixes.target", "fixes.reachedTarget"] },
+    ]);
+    expect(claims[0].figures).toEqual(["150000"]);
+    expect(claims[0].status).toBe("backed");
+    expect(claims[1].status).toBe("backed");
+  });
+
+  it("never treats an uncited claim as backed, even when its digits are real", () => {
+    const { claims, checks } = check([{ claim: "One fix still sits at 62.", facts: [] }]);
+    expect(claims[0].status).toBe("uncited");
+    expect(claims[0].unbackedFigures).toEqual(["62"]);
+    expect(checks.uncited).toBe(1);
+    expect(checks.backed).toBe(0);
+  });
+
+  it("does not let a text fact back a figure", () => {
+    const { claims } = check([{ claim: "Model 1214 fixed it.", facts: ["critic.model", "critic.summary"] }]);
+    expect(claims[0].status).toBe("mismatch");
+    expect(claims[0].unbackedFigures).toEqual(["1214"]);
+  });
+
+  it("accepts a digit-free claim whose keys exist", () => {
+    const ok = verifyCoworkBrief({ claims: [{ claim: "The critic recommends shipping with caveats.", facts: ["critic.summary"] }] }, EVIDENCE);
+    expect(ok.claims[0].status).toBe("backed");
+    expect(ok.claims[0].figures).toEqual([]);
   });
 });

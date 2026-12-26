@@ -259,3 +259,171 @@ export function parseEvidenceFacts(markdown: string): EvidenceFact[] {
   }
   return facts;
 }
+
+// ---- Cowork's reply contract ----
+
+export interface CoworkBriefClaim {
+  claim: string;
+  facts: string[];
+}
+
+export interface ParsedCoworkBrief {
+  verdict: CoworkVerdict;
+  headline: string;
+  claims: CoworkBriefClaim[];
+  risks: string[];
+  nextActions: string[];
+  gaps: string[];
+  /** Text before the contract block (derived for display only). */
+  prose: string;
+  /** The whole reply, verbatim. */
+  rawBrief: string;
+}
+
+export type CitationStatus = "backed" | "mismatch" | "uncited";
+
+export interface CoworkClaimCheck extends CoworkBriefClaim {
+  /** Digit tokens found in the claim text, canonicalized (`1,50,000` → `150000`, `30.0` → `30`). */
+  figures: string[];
+  unknownFacts: string[];
+  unbackedFigures: string[];
+  /**
+   * `backed` = every cited key exists and every digit in the claim is backed by a cited numeric fact;
+   * `mismatch` = an unknown key or an unbacked figure; `uncited` = no facts cited.
+   * This is a citation check, not a judgement check; number words are not scanned.
+   */
+  status: CitationStatus;
+}
+
+export interface CoworkChecks {
+  claims: number;
+  backed: number;
+  mismatch: number;
+  uncited: number;
+  figures: number;
+  figuresBacked: number;
+}
+
+export interface CoworkVerifyResult {
+  claims: CoworkClaimCheck[];
+  checks: CoworkChecks;
+}
+
+const JSON_FENCE = /```json[ \t]*\r?\n([\s\S]*?)```/gi;
+
+/**
+ * Parses Cowork's reply: prose followed by a fenced ```json block with
+ * `verdict`, `headline`, `claims[]`, `risks[]`, `nextActions[]`, `gaps[]`.
+ * Picks the LAST fenced json block that has a string `verdict` and an array
+ * `claims` (Cowork replies may quote an example block first). Throws when the
+ * contract is broken — never patch a reply by hand; re-run Cowork instead.
+ */
+export function parseCoworkBrief(markdown: string): ParsedCoworkBrief {
+  let chosen: { obj: Record<string, unknown>; start: number } | null = null;
+  let lastParseError: string | null = null;
+  JSON_FENCE.lastIndex = 0;
+  for (let m = JSON_FENCE.exec(markdown); m; m = JSON_FENCE.exec(markdown)) {
+    try {
+      const parsed: unknown = JSON.parse(m[1]);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        const obj = parsed as Record<string, unknown>;
+        if (typeof obj.verdict === "string" && Array.isArray(obj.claims)) chosen = { obj, start: m.index };
+      }
+    } catch (e) {
+      lastParseError = e instanceof Error ? e.message : String(e);
+    }
+  }
+  if (!chosen) {
+    throw new Error(
+      "Cowork brief: no fenced json block with verdict and claims" + (lastParseError ? ` (last parse error: ${lastParseError})` : ""),
+    );
+  }
+  const o = chosen.obj;
+  const verdict = typeof o.verdict === "string" ? o.verdict.trim() : "";
+  if (!(COWORK_VERDICTS as readonly string[]).includes(verdict)) {
+    throw new Error(`Cowork brief: verdict must be one of ${COWORK_VERDICTS.join(", ")} (got "${String(o.verdict)}")`);
+  }
+  const headline = typeof o.headline === "string" ? o.headline.trim() : "";
+  if (!headline) throw new Error("Cowork brief: headline must be a non-empty string");
+  if (!Array.isArray(o.claims) || o.claims.length === 0) throw new Error("Cowork brief: claims must be a non-empty array");
+  const claims: CoworkBriefClaim[] = o.claims.map((raw, i) => {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+      throw new Error(`Cowork brief: claim ${i + 1} must be an object with claim and facts`);
+    }
+    const c = raw as Record<string, unknown>;
+    const claim = typeof c.claim === "string" ? c.claim.trim() : "";
+    if (!claim) throw new Error(`Cowork brief: claim ${i + 1} needs a non-empty claim string`);
+    // An empty facts array is allowed here on purpose: the verifier marks it `uncited`.
+    if (!Array.isArray(c.facts) || c.facts.some((f) => typeof f !== "string" || f.trim() === "")) {
+      throw new Error(`Cowork brief: claim ${i + 1} facts must be an array of non-empty fact-key strings`);
+    }
+    return { claim, facts: (c.facts as string[]).map((f) => f.trim()) };
+  });
+  const list = (key: "risks" | "nextActions" | "gaps"): string[] => {
+    const v = o[key];
+    if (v === undefined) return [];
+    if (!Array.isArray(v) || v.some((x) => typeof x !== "string")) throw new Error(`Cowork brief: ${key} must be an array of strings`);
+    return v as string[];
+  };
+  return {
+    verdict: verdict as CoworkVerdict,
+    headline,
+    claims,
+    risks: list("risks"),
+    nextActions: list("nextActions"),
+    gaps: list("gaps"),
+    prose: markdown.slice(0, chosen.start).trim(),
+    rawBrief: markdown.trimEnd(),
+  };
+}
+
+function canonicalFigure(raw: string): string {
+  return String(Number(raw.replace(/,/g, "")));
+}
+
+function extractFigures(text: string): string[] {
+  const tokens = text.match(/\d[\d,]*(?:\.\d+)?/g) ?? [];
+  return tokens.map(canonicalFigure);
+}
+
+/** Only facts whose value is a number can back a claim figure — never free text such as summaries or ids. */
+function isNumericFact(fact: EvidenceFact): boolean {
+  return /^-?\d+(\.\d+)?$/.test(fact.value.trim());
+}
+
+function numericValue(fact: EvidenceFact): string {
+  return String(Number(fact.value.trim()));
+}
+
+/**
+ * Checks every claim's citations against the evidence pack it was given:
+ * cited keys must exist, and every digit in the claim must appear in a cited
+ * numeric fact. Status precedence: uncited (no facts) → mismatch → backed.
+ * Number words ("three", "five") are not scanned; the prose is not fact-checked.
+ */
+export function verifyCoworkBrief(parsed: { claims: CoworkBriefClaim[] }, evidenceMarkdown: string): CoworkVerifyResult {
+  const registry = new Map(parseEvidenceFacts(evidenceMarkdown).map((f) => [f.key, f]));
+  const claims: CoworkClaimCheck[] = parsed.claims.map((raw) => {
+    const facts = raw.facts.map((f) => f.trim());
+    const unknownFacts = facts.filter((k) => !registry.has(k));
+    const figures = extractFigures(raw.claim);
+    const backed = new Set<string>();
+    for (const key of facts) {
+      const fact = registry.get(key);
+      if (fact && isNumericFact(fact)) backed.add(numericValue(fact));
+    }
+    const unbackedFigures = figures.filter((f) => !backed.has(f));
+    const status: CitationStatus =
+      facts.length === 0 ? "uncited" : unknownFacts.length > 0 || unbackedFigures.length > 0 ? "mismatch" : "backed";
+    return { claim: raw.claim, facts, figures, unknownFacts, unbackedFigures, status };
+  });
+  const checks: CoworkChecks = {
+    claims: claims.length,
+    backed: claims.filter((c) => c.status === "backed").length,
+    mismatch: claims.filter((c) => c.status === "mismatch").length,
+    uncited: claims.filter((c) => c.status === "uncited").length,
+    figures: claims.reduce((n, c) => n + c.figures.length, 0),
+    figuresBacked: claims.reduce((n, c) => n + c.figures.length - c.unbackedFigures.length, 0),
+  };
+  return { claims, checks };
+}
