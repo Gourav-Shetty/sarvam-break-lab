@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import type { CriticPublic, DictatePublic, DubbingPublic, PdfPreflightPublic, VoiceAgentPublic } from "../lib/data";
-import { audioUrl, loadCritic, loadDictate, loadDubbing, loadPdfPreflight, loadVoiceAgent } from "../lib/data";
-import { formatMs } from "../lib/format";
+import type { CoworkPublic, CriticPublic, DictatePublic, DubbingPublic, PdfPreflightPublic, VoiceAgentPublic } from "../lib/data";
+import { audioUrl, loadCowork, loadCritic, loadDictate, loadDubbing, loadPdfPreflight, loadVoiceAgent } from "../lib/data";
+import { formatDate, formatMs } from "../lib/format";
 
 const PRODUCTS = [
   "Sarvam's latest TTS model",
@@ -14,6 +14,7 @@ const PRODUCTS = [
   "Content Studio",
   "Token Factory",
   "Voice Agents (Samvaad)",
+  "Cowork",
 ];
 
 function verdictTone(v: string): string {
@@ -33,6 +34,7 @@ export function Ecosystem() {
   const [critic, setCritic] = useState<CriticPublic | null | undefined>(undefined);
   const [dubbing, setDubbing] = useState<DubbingPublic | null | undefined>(undefined);
   const [voiceAgent, setVoiceAgent] = useState<VoiceAgentPublic | null | undefined>(undefined);
+  const [cowork, setCowork] = useState<CoworkPublic | null | undefined>(undefined);
 
   useEffect(() => {
     loadPdfPreflight().then(setPdf).catch(() => setPdf(null));
@@ -40,9 +42,17 @@ export function Ecosystem() {
     loadCritic().then(setCritic).catch(() => setCritic(null));
     loadDubbing().then(setDubbing).catch(() => setDubbing(null));
     loadVoiceAgent().then(setVoiceAgent).catch(() => setVoiceAgent(null));
+    loadCowork().then(setCowork).catch(() => setCowork(null));
   }, []);
 
-  if (pdf === undefined && dictate === undefined && critic === undefined && dubbing === undefined && voiceAgent === undefined) {
+  if (
+    pdf === undefined &&
+    dictate === undefined &&
+    critic === undefined &&
+    dubbing === undefined &&
+    voiceAgent === undefined &&
+    cowork === undefined
+  ) {
     return (
       <section className="panel">
         <p className="muted">Loading the ecosystem pass…</p>
@@ -57,8 +67,8 @@ export function Ecosystem() {
         <h1>One trap, every product.</h1>
         <p className="lede">
           ChaosVoice doesn't stop at TTS. The same trap travels through Mayura, Document AI, Dictate, Content Studio,
-          Token Factory and Voice Agents — each product doing the job it was built for. Every number below is from a real
-          run.
+          Token Factory, Voice Agents and Cowork — each product doing the job it was built for. Every number below is from
+          a real run.
         </p>
         <div className="eco-products">
           {PRODUCTS.map((p) => (
@@ -319,6 +329,95 @@ export function Ecosystem() {
             {voiceAgent.agent} · v{voiceAgent.appVersion} · run <code>{voiceAgent.runId}</code> · {new Date(voiceAgent.runAt).toLocaleString()}
           </p>
           <p className="muted eco-footnote">{voiceAgent.note}</p>
+        </section>
+      )}
+
+      {cowork && (
+        <section className="section">
+          <h2>Cowork — Release Readiness <span className="count">Indus Cowork · {cowork.skill}</span></h2>
+          <p className="lede">
+            The eleventh product is a teammate, not a model call: an <strong>Indus Cowork</strong> skill receives the same
+            public evidence pack this site is built from and writes the ship / no-ship brief on its own. Every claim cites
+            fact keys from the pack, and ChaosVoice re-checks each citation against the data before publishing. Cowork's
+            answer is below verbatim — the verdict, risks and gaps are its judgement on the evidence snapshot.
+          </p>
+          <div className={`eco-critic ${verdictTone(cowork.verdict)}`}>
+            <div className="eco-critic-head">
+              <span className={`chip ${verdictTone(cowork.verdict)}`}>{verdictLabel(cowork.verdict)}</span>
+              <span className="badge">Cowork · {cowork.agent}</span>
+              {cowork.stale && <span className="chip warn">stale evidence snapshot</span>}
+              <span className="meta">{formatDate(cowork.runAt)}</span>
+            </div>
+            <p className="eco-critic-summary">{cowork.headline}</p>
+          </div>
+          <div className="stats">
+            <div className={`stat ${cowork.checks.mismatch === 0 ? "pass" : "fail"}`}>
+              <span className="stat-num">{cowork.checks.backed}/{cowork.checks.claims}</span>
+              <span className="stat-label">citations backed</span>
+            </div>
+            <div className={`stat ${cowork.checks.figuresBacked === cowork.checks.figures ? "pass" : "fail"}`}>
+              <span className="stat-num">{cowork.checks.figuresBacked}/{cowork.checks.figures}</span>
+              <span className="stat-label">claim figures backed</span>
+            </div>
+            <div className={`stat ${cowork.checks.mismatch === 0 ? "pass" : "fail"}`}>
+              <span className="stat-num">{cowork.checks.mismatch}</span>
+              <span className="stat-label">citation mismatches</span>
+            </div>
+            <div className={`stat ${cowork.checks.uncited === 0 ? "pass" : "warn"}`}>
+              <span className="stat-num">{cowork.checks.uncited}</span>
+              <span className="stat-label">uncited claims</span>
+            </div>
+          </div>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Claim</th><th>Cited facts</th><th>Citation check</th></tr>
+              </thead>
+              <tbody>
+                {cowork.claims.map((c, i) => (
+                  <tr key={i}>
+                    <td>{c.claim}</td>
+                    <td>
+                      {c.facts.slice(0, 3).map((f) => (
+                        <span key={f}><code>{f}</code>{" "}</span>
+                      ))}
+                      {c.facts.length > 3 && <span className="meta">+{c.facts.length - 3} more</span>}
+                      {c.facts.length === 0 && <span className="meta">none</span>}
+                    </td>
+                    <td>
+                      <span className={`chip ${c.status === "backed" ? "pass" : c.status === "uncited" ? "warn" : "fail"}`}>{c.status}</span>
+                      {c.unknownFacts.length > 0 && <p className="meta">unknown key: <code>{c.unknownFacts.join(", ")}</code></p>}
+                      {c.unbackedFigures.length > 0 && <p className="meta">unbacked figure: <code>{c.unbackedFigures.join(", ")}</code></p>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="eco-critic-cols">
+            <div>
+              <p className="label">Open risks · Cowork's judgement</p>
+              <ul className="eco-list">{cowork.risks.map((r, i) => <li key={i}>{r}</li>)}</ul>
+            </div>
+            <div>
+              <p className="label">Next actions</p>
+              <ul className="eco-list">{cowork.nextActions.map((r, i) => <li key={i}>{r}</li>)}</ul>
+            </div>
+          </div>
+          {cowork.gaps.length > 0 && (
+            <>
+              <p className="label">Gaps in the evidence</p>
+              <ul className="eco-list">{cowork.gaps.map((g, i) => <li key={i}>{g}</li>)}</ul>
+            </>
+          )}
+          <details className="eco-va-transcript">
+            <summary>Verbatim Cowork brief</summary>
+            <pre className="eco-pre">{cowork.rawBrief}</pre>
+          </details>
+          <p className="meta">
+            {cowork.skill} · {cowork.agent} · run {formatDate(cowork.runAt)} · evidence snapshot <code>{cowork.evidenceSha256.slice(0, 12)}</code>
+          </p>
+          <p className="muted eco-footnote">{cowork.note}</p>
         </section>
       )}
     </div>

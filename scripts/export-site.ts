@@ -8,6 +8,7 @@ import type { CaseResult, RunResult } from "../runner/types";
 import type { ShowcaseResult } from "../runner/showcase";
 import type { ChaosRun, ImmunizedItem } from "../runner/chaos";
 import type { VoiceAgentRun } from "../runner/voice-agent";
+import type { CoworkRun } from "../runner/cowork";
 
 const modelId = process.env.TTS_MODEL?.trim() ?? "";
 const previewHost = process.env.PREVIEW_HOST?.trim() ?? "";
@@ -339,6 +340,19 @@ if (existsSync(voiceAgentPath)) {
   );
 } else {
   console.log("no out/voice-agent/latest.json — keeping the committed voice-agent.json (if any)");
+}
+
+// ---- Indus Cowork (release-readiness analyst) ----
+const coworkPath = join("out", "cowork", "latest.json");
+if (existsSync(coworkPath)) {
+  const cowork = JSON.parse(readFileSync(coworkPath, "utf8")) as CoworkRun;
+  assertPublicSafe(cowork, secrets);
+  writeFileSync(join(publicDataDir, "cowork.json"), JSON.stringify(cowork, null, 2));
+  console.log(
+    `exported Cowork release brief: ${cowork.verdict} · ${cowork.checks.backed}/${cowork.checks.claims} citations backed${cowork.stale ? " · STALE evidence" : ""}`,
+  );
+} else {
+  console.log("no out/cowork/latest.json — keeping the committed cowork.json (if any)");
 }
 
 // ---- Shield rules (baseline + auto) ----
