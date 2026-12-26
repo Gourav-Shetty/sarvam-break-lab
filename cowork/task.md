@@ -1,0 +1,1 @@
+Using the attached ChaosVoice release evidence pack (`evidence.md`) and your `chaosvoice-release-readiness` skill, write the release-readiness brief for ChaosVoice now: the Markdown brief, then the single fenced JSON block with `verdict`, `headline`, 4–6 `claims` citing fact keys, `risks`, `nextActions` and `gaps`.

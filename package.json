@@ -26,7 +26,8 @@
     "check:secrets": "tsx scripts/check-secrets.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "voice-agent": "tsx scripts/voice-agent.ts"
+    "voice-agent": "tsx scripts/voice-agent.ts",
+    "cowork": "tsx scripts/cowork.ts"
   },
   "dependencies": {
     "dotenv": "^16.4.5",

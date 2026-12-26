@@ -1,12 +1,16 @@
 import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
 import {
+  buildCoworkRun,
   buildEvidencePack,
+  COWORK_SKILL_NAME,
   evidenceHash,
   loadCoworkSourceData,
   parseCoworkBrief,
   parseEvidenceFacts,
   verifyCoworkBrief,
   type CoworkBriefClaim,
+  type CoworkRunMeta,
   type EvidenceFact,
 } from "../runner/cowork";
 
@@ -188,5 +192,55 @@ describe("verifyCoworkBrief", () => {
     const ok = verifyCoworkBrief({ claims: [{ claim: "The critic recommends shipping with caveats.", facts: ["critic.summary"] }] }, EVIDENCE);
     expect(ok.claims[0].status).toBe("backed");
     expect(ok.claims[0].figures).toEqual([]);
+  });
+});
+
+describe("buildCoworkRun", () => {
+  const evidence = EVIDENCE + "\n";
+  const sha = evidenceHash(parseEvidenceFacts(evidence));
+  const meta: CoworkRunMeta = {
+    skill: COWORK_SKILL_NAME,
+    agent: "ChaosVoice Release Analyst",
+    task: "Produce the release-readiness brief.",
+    runAt: "2026-12-26T21:30:00+05:30",
+    evidenceSha256: sha,
+  };
+  const input = { meta, evidenceMarkdown: evidence, briefMarkdown: brief(validBlock), currentEvidenceSha256: sha };
+
+  it("builds a publishable run with provenance", () => {
+    const run = buildCoworkRun(input);
+    expect(run.skill).toBe("chaosvoice-release-readiness");
+    expect(run.verdict).toBe("ship-with-caveats");
+    expect(run.checks.backed).toBe(2);
+    expect(run.stale).toBe(false);
+    expect(run.evidenceSha256).toBe(sha);
+    expect(run.rawBrief).toContain("```json");
+    expect(run.note).toContain("judgement");
+  });
+
+  it("flags stale data when the current pack hash differs", () => {
+    expect(buildCoworkRun({ ...input, currentEvidenceSha256: "0".repeat(64) }).stale).toBe(true);
+  });
+
+  it("refuses a run whose evidence.md does not hash to meta.evidenceSha256", () => {
+    expect(() => buildCoworkRun({ ...input, meta: { ...meta, evidenceSha256: "f".repeat(64) } })).toThrow(/evidence/i);
+    expect(() => buildCoworkRun({ ...input, evidenceMarkdown: evidence + "\n- `sneaky.key` = 1  [stored]\n" })).toThrow(/evidence/i);
+  });
+
+  it("refuses an empty evidence pack", () => {
+    expect(() =>
+      buildCoworkRun({ ...input, evidenceMarkdown: "# nothing here", meta: { ...meta, evidenceSha256: evidenceHash([]) } }),
+    ).toThrow(/no facts/i);
+  });
+});
+
+describe("cowork skill and task files", () => {
+  it("commits the skill contract and the confidentiality rule", () => {
+    const skill = readFileSync("cowork/skill/SKILL.md", "utf8");
+    expect(skill).toContain(COWORK_SKILL_NAME);
+    for (const needle of ['"verdict"', '"claims"', '"headline"', '"facts"', "ship-with-caveats", "Sarvam's latest TTS model", "fact keys"]) {
+      expect(skill).toContain(needle);
+    }
+    expect(readFileSync("cowork/task.md", "utf8").trim().length).toBeGreaterThan(40);
   });
 });

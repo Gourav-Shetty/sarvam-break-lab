@@ -427,3 +427,82 @@ export function verifyCoworkBrief(parsed: { claims: CoworkBriefClaim[] }, eviden
   };
   return { claims, checks };
 }
+
+// ---- A saved Cowork run (cowork/runs/<date>/) ----
+
+export interface CoworkRunMeta {
+  skill: string;
+  agent: string;
+  task: string;
+  runAt: string;
+  evidenceSha256: string;
+}
+
+export interface CoworkRun {
+  skill: string;
+  agent: string;
+  task: string;
+  runAt: string;
+  verdict: CoworkVerdict;
+  headline: string;
+  claims: CoworkClaimCheck[];
+  risks: string[];
+  nextActions: string[];
+  gaps: string[];
+  checks: CoworkChecks;
+  evidenceSha256: string;
+  stale: boolean;
+  rawBrief: string;
+  note: string;
+}
+
+/**
+ * Builds the publishable record of one Cowork run from the three files the
+ * human saved (meta.json, evidence.md, brief.md). The evidence pack must hash
+ * to `meta.evidenceSha256` (a hand-edited or drifted pack is refused); if the
+ * current pack differs from the run's snapshot the run is marked `stale`.
+ */
+export function buildCoworkRun(input: {
+  meta: CoworkRunMeta;
+  evidenceMarkdown: string;
+  briefMarkdown: string;
+  currentEvidenceSha256: string;
+}): CoworkRun {
+  const { meta, evidenceMarkdown, briefMarkdown, currentEvidenceSha256 } = input;
+  for (const key of ["skill", "agent", "task"] as const) {
+    if (typeof meta[key] !== "string" || meta[key].trim() === "") throw new Error(`meta.json: ${key} must be a non-empty string`);
+  }
+  if (typeof meta.runAt !== "string" || Number.isNaN(Date.parse(meta.runAt))) {
+    throw new Error(`meta.json: runAt must be an ISO timestamp (got "${String(meta.runAt)}")`);
+  }
+  if (typeof meta.evidenceSha256 !== "string" || !/^[0-9a-f]{64}$/i.test(meta.evidenceSha256.trim())) {
+    throw new Error("meta.json: evidenceSha256 must be a 64-character sha256 hex string");
+  }
+  const facts = parseEvidenceFacts(evidenceMarkdown);
+  if (facts.length === 0) throw new Error("evidence.md has no facts");
+  const actual = evidenceHash(facts);
+  if (actual !== meta.evidenceSha256.trim().toLowerCase()) {
+    throw new Error(`evidence.md hash (${actual}) does not match meta.json evidenceSha256 (${meta.evidenceSha256})`);
+  }
+  const parsed = parseCoworkBrief(briefMarkdown);
+  const { claims, checks } = verifyCoworkBrief(parsed, evidenceMarkdown);
+  const stale = actual !== currentEvidenceSha256;
+  const note = `Indus Cowork is invite-only and runs in the dashboard: the skill (${meta.skill}), the evidence pack (${facts.length} facts) and Cowork's reply are committed verbatim under cowork/runs/, and npm run cowork re-checks every citation against the cited facts. The verdict, risks, next actions and gaps are Cowork's judgement on that snapshot, not the citation check's.`;
+  return {
+    skill: meta.skill,
+    agent: meta.agent,
+    task: meta.task,
+    runAt: meta.runAt,
+    verdict: parsed.verdict,
+    headline: parsed.headline,
+    claims,
+    risks: parsed.risks,
+    nextActions: parsed.nextActions,
+    gaps: parsed.gaps,
+    checks,
+    evidenceSha256: actual,
+    stale,
+    rawBrief: parsed.rawBrief,
+    note,
+  };
+}
