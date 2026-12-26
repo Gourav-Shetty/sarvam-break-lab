@@ -32,9 +32,11 @@ Then it goes further: the **Ecosystem pass** runs one trap through the rest of t
 | Pre-immunized fixes | **5** before/after pairs (70 → 30–62) |
 | Break Board | **54 / 6 / 7** PASS / WARN / FAIL of 67 cases |
 | Public baseline (Bulbul v4 Flash) | **38 / 3 / 26** on the same suite |
-| Indian languages | [**10 / 10**](#indian-languages--10--10) work end-to-end |
+| Indian languages | [**10 / 10**](#indian-languages--10--10) work end-to-end — Hindi, Bengali, Tamil, Telugu, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Odia |
 | Voice agent regression (Samvaad) | **5 / 6** cases · **9** behaviours passed, **1** failed, **3** not graded — the judge caught an English-only reply to a Hinglish caller |
 | Tests | **172** passing |
+
+**Indian languages — 10 of 10 work end-to-end:** Hindi (`hi-IN`), Bengali (`bn-IN`), Tamil (`ta-IN`), Telugu (`te-IN`), Gujarati (`gu-IN`), Kannada (`kn-IN`), Malayalam (`ml-IN`), Marathi (`mr-IN`), Punjabi (`pa-IN`), Odia (`od-IN`) — each translated by Mayura, shielded, spoken by Sarvam's latest TTS model and transcribed back by Saaras. See [Indian languages — 10 / 10](#indian-languages--10--10) and [`web/public/data/multilingual.json`](web/public/data/multilingual.json).
 
 ## Quick tour: the 67-second film
 
