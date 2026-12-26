@@ -22,7 +22,7 @@ Prepare these fields:
 - **Project description** — autonomous red-teaming fuzzer (8 seeds → 105B mutator → 3 generations → Saaras + ffmpeg judge) + sub-millisecond deterministic preflight shield (`shield(text)`) + healer that compiles and verifies safe JSON rules + Attack Tree / dual-waveform / Immunize UI + cloud runner. Ecosystem pass: Mayura 10-language expansion, Prism triage, Bulbul v4 Flash baseline, Document AI PDF preflight, Dictate differential + mic, Content Studio dubbing (Hindi + Tamil), Token Factory critic.
 - **GitHub URL** — https://github.com/Gourav-Shetty/sarvam-break-lab
 - **Live demo URL** — https://gourav-shetty.github.io/sarvam-break-lab/
-- **Demo video URL** — https://youtu.be/OEHnijj5Xxw (2:46, unlisted, includes the Ecosystem pass; source `C:\Users\unusu\chaosvoice-video\output\cut-v4.mp4`)
+- **Demo video URL** — https://youtu.be/OEHnijj5Xxw (2:46, unlisted, includes the Ecosystem pass; source `C:\Users\unusu\chaosvoice-video\output\cut-v4.mp4`). **New v5 launch cut (67.7 s, 1080p30, beat-cut) is final at `C:\Users\unusu\chaosvoice-video\v5\output\cut-v5-1080p.mp4` (+ `cut-v5-720p.mp4`) — upload unlisted and put that link here, in `README.md` (line 14 + Demo film link) and in the submission form.**
 - **Sarvam products used** — Sarvam's latest TTS model (early access), Saaras (STT judge), Sarvam 105B (mutator + healer), Sarvam Prism (triage + script-variant choice), Mayura / Sarvam Translate (10-language expansion), Bulbul v4 Flash (public baseline), Document AI Parse (PDF preflight), Dictate (finished-text differential + mic), Content Studio Dubbing (Hindi + Tamil), Token Factory (critic on DeepSeek V4.1 Flash)
 
 ## 2. Product feedback form (+10 leaderboard points)
