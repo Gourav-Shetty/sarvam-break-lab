@@ -11,7 +11,7 @@
 **Live:** https://gourav-shetty.github.io/sarvam-break-lab/ · **Repo:** https://github.com/Gourav-Shetty/sarvam-break-lab
 *(The repo is named `sarvam-break-lab`; the product is ChaosVoice.)*
 
-**Demo film:** [67-second launch film — every still below is a frame from it](#quick-tour-the-67-second-film) · [2:46 narrated walkthrough](https://youtu.be/OEHnijj5Xxw)
+**Demo film (67 s):** [watch on YouTube](https://youtu.be/ZlSAupb2uJo) — every still below is a frame from it · **long walkthrough (2:46):** [watch on YouTube](https://youtu.be/OEHnijj5Xxw)
 
 ![ChaosVoice — title frame from the 67-second launch film](docs/assets/film/01-brand.png)
 
@@ -37,7 +37,7 @@ Then it goes further: the **Ecosystem pass** runs one trap through the rest of t
 
 ## Quick tour: the 67-second film
 
-The launch film is code-rendered from the same real runs as the app — no mock-ups. Every still below is a frame from it, in story order.
+The [67-second launch film](https://youtu.be/ZlSAupb2uJo) is code-rendered from the same real runs as the app — no mock-ups. Every still below is a frame from it, in story order.
 
 ### 1. It only took one sentence
 
@@ -337,4 +337,4 @@ This repository intentionally does **not** name the early-access model or link t
 - **Event:** Sarvam Year-End Hackathon, Dec 25–30, 2026 (online)
 - **Track:** Beta Testers — early access to an unreleased model; push it to the limit, build creative apps or test harnesses, share hands-on feedback
 - **Built with:** Sarvam's latest TTS model (early access), Saaras, Sarvam 105B, Sarvam Prism, Mayura / Sarvam Translate, Bulbul v4 Flash (public baseline), Document AI Parse, Dictate, Content Studio Dubbing, Token Factory (critic on DeepSeek V4.1 Flash)
-- **Demo film:** 67-second launch cut, 1920×1080, 30 fps, 158 beats at 140 BPM — every still above is a frame from it; the 2:46 narrated walkthrough is on [YouTube](https://youtu.be/OEHnijj5Xxw) · script in [`docs/demo-script.md`](docs/demo-script.md)
+- **Demo film:** 67-second launch cut, 1920×1080, 30 fps, 158 beats at 140 BPM — [watch on YouTube](https://youtu.be/ZlSAupb2uJo); every still in [the quick tour](#quick-tour-the-67-second-film) is a frame from it · 2:46 narrated walkthrough: [YouTube](https://youtu.be/OEHnijj5Xxw) · script in [`docs/demo-script.md`](docs/demo-script.md)
