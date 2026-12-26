@@ -11,9 +11,9 @@
 **Live:** https://gourav-shetty.github.io/sarvam-break-lab/ · **Repo:** https://github.com/Gourav-Shetty/sarvam-break-lab
 *(The repo is named `sarvam-break-lab`; the product is ChaosVoice.)*
 
-**Demo film (2:46):** https://youtu.be/OEHnijj5Xxw
+**Demo film:** [67-second launch film — every still below is a frame from it](#quick-tour-the-67-second-film) · [2:46 narrated walkthrough](https://youtu.be/OEHnijj5Xxw)
 
-![ChaosVoice home](docs/assets/chaos-home.png)
+![ChaosVoice — title frame from the 67-second launch film](docs/assets/film/01-brand.png)
 
 ## What is ChaosVoice?
 
@@ -21,7 +21,7 @@ Recorded audio ships in batches — audiobooks, IVR prompts, e-learning modules.
 
 ChaosVoice does two things about that:
 
-1. **Breaks the model offline.** An evolutionary fuzzer starts from 8 trap prompts, has **Sarvam 105B** mutate the worst ones into harder children over three generations, and judges every clip with **Saaras** + ffmpeg on a 0–100 break score.
+1. **Breaks the model offline.** An evolutionary fuzzer starts from 9 trap prompts, has **Sarvam 105B** mutate the worst ones into harder children over three generations, and judges every clip with **Saaras** + ffmpeg on a 0–100 break score.
 2. **Heals it before synthesis.** A healer compiles a safe JSON rule, proves it with a fresh TTS + Saaras pass, and the deterministic `shield(text)` runs in **under a millisecond** before text ever reaches the TTS API. No LLM in the hot path.
 
 Then it goes further: the **Ecosystem pass** runs one trap through the rest of the Sarvam stack — Mayura, Document AI, Dictate, Content Studio and Token Factory — and a second model family reviews the fixes.
@@ -35,25 +35,59 @@ Then it goes further: the **Ecosystem pass** runs one trap through the rest of t
 | Indian languages | [**10 / 10**](#indian-languages--10--10) work end-to-end |
 | Tests | **162** passing |
 
-## Quick tour
+## Quick tour: the 67-second film
 
-### 1. Pick a red node in the Attack Tree
+The launch film is code-rendered from the same real runs as the app — no mock-ups. Every still below is a frame from it, in story order.
 
-Eight seeds → 24 → 6 → 6 children. Every node is a real TTS call, judged and scored; ⚡ marks the pre-immunized ones.
+### 1. It only took one sentence
 
-![Attack Tree](docs/assets/attack-tree.png)
+One plain sentence — `<break time="3s"/>Wait for it.` — and the model reads the markup aloud: *"Less than break time equals backslash 3 s backslash by greater than. Wait for it."* The film opens on that real broken clip, its waveform, and the transcript (word-drop WER 4.00).
 
-### 2. Hear the break, then see the shield heal it
+![It only took one sentence — the cold open](docs/assets/film/02-one-sentence.png)
 
-The selected node shows the prompt, **Prism triage** (severity + trap category), findings, the Saaras transcript and the unshielded clip. Below it, the Immunize panel shows the before/after waveforms, the rules applied, the score drop and the healed clip.
+### 2. Break it — 54 nodes, 25 breaks, max score 70
 
-![Selected node and Immunize panel](docs/assets/immunize.png)
+Nine seeds → 27 → 9 → 9 children. Every node is a real TTS call, judged and scored; ⚡ marks the pre-immunized ones.
 
-### 3. Run the shield yourself
+![Attack Tree — 54 nodes, 25 breaks, max score 70](docs/assets/film/03-attack-tree.png)
 
-The **Shield Playground** runs entirely in your browser — no backend. Type anything, or use one of the example buttons.
+### 3. Name it — Prism triage
 
-![Shield Playground and 10 Indian languages](docs/assets/shield-playground.png)
+**Prism** reads the failure on the real node card and names it: severity **major**, category **markup**, confidence **0.55** — FAIL word-drop WER 4.00 > 0.25, and the warning that the conflicting emotion tags resolved to `<shout>`.
+
+![Prism reads the failure, and names it](docs/assets/film/04-prism.png)
+
+### 4. Heal it — 70 → 30 in 0.86 ms
+
+Same prompt, shield on. The **before** clip plays unresolved; the **after** clip plays after the drop — **70 → 30** covered by `strip-escaped-quotes` + `ssml-break`. Then all five compiled fixes are re-scored honestly: three hit the ≤ 30 target, two still miss (62, 60).
+
+![Before 70 / After 30 — the healed clip](docs/assets/film/05-heal-70-30.png)
+
+![Five fixes, re-scored — three hit 30, two still miss](docs/assets/film/06-five-fixes.png)
+
+### 5. Run the shield yourself — under a millisecond
+
+No LLM in the hot path — just deterministic rules in front of the voice. The **Shield Playground** runs entirely in your browser with no backend. Type anything, or use one of the example buttons.
+
+![Under a millisecond — the Shield Playground](docs/assets/film/07-shield.png)
+
+### 6. One trap, ten Indian languages
+
+One trap translated by **Mayura**, cleaned by the shield, spoken by **Sarvam's latest TTS model**, and scored back by **Saaras** — **10 / 10** pass. Real Hindi, Bengali and Tamil clips play in the film; [hear all ten below](#indian-languages--10--10).
+
+![One trap. Ten Indian languages.](docs/assets/film/08-ten-languages.png)
+
+### 7. The Ecosystem pass
+
+The same trap through **Document AI**, **Dictate**, **Content Studio Dubbing** and the **Token Factory critic** — [see the pass below](#the-ecosystem-pass).
+
+### 8. Ship with caveats
+
+The critic reviews the five fixes and returns an honest verdict: **ship with caveats** — three hit 30, two still miss; now you know exactly where to aim. [See the numbers](#latest-run).
+
+### 9. Break it yourself
+
+![ChaosVoice live demo card — scan to break it yourself](docs/assets/film/13-break-it-yourself.png)
 
 ## How it works
 
@@ -61,7 +95,7 @@ The **Shield Playground** runs entirely in your browser — no backend. Type any
 flowchart TB
   subgraph OFF["Offline red-teaming · GitHub Actions"]
     direction LR
-    S["8 seed traps"] --> M["Sarvam 105B<br/>mutator"]
+    S["9 seed traps"] --> M["Sarvam 105B<br/>mutator"]
     M --> T["TTS<br/>Sarvam's latest TTS model"]
     T --> J["Judge<br/>Saaras STT + ffmpeg"]
     J -- "score ≥ 35" --> H["Sarvam 105B<br/>healer"]
@@ -80,8 +114,8 @@ flowchart TB
 
 ### The loop
 
-1. **Seeds** — 8 trap prompts: markup leakage, tag abuse, tag overcrowding, code-switch + Indian currency, limits, phonetic collisions.
-2. **Mutator** — Sarvam 105B turns the worst prompts into harder children over 3 generations (gen 1 expands all 8 seeds; gens 2–3 expand the top 3).
+1. **Seeds** — 9 trap prompts: SSML and Markdown leakage, closed and unknown tags, Devanagari tags, tag overcrowding, whisper, Indian currency + limits, Hinglish code-switching and sound-alike words.
+2. **Mutator** — Sarvam 105B turns the worst prompts into harder children over 3 generations (gen 1 expands all 9 seeds; gens 2–3 expand the top 3).
 3. **Judge** — Saaras STT + ffmpeg audio metrics produce a 0–100 break score.
 4. **Healer** — 105B proposes one safe JSON rule; it must pass the golden set, must-change (vs auto rules), valid-tag preservation, and a before/after TTS + Saaras proof that the break score dropped. If the baseline shield already fixes the input, the node is marked **covered by baseline shield** and no dead auto rule is written.
 5. **Shield** — compiled rules run deterministically before text hits the TTS API.
@@ -134,7 +168,7 @@ Every product below does a real job in ChaosVoice — nothing is a logo on a sli
 | **Sarvam Prism** | Triage: severity (trivial → critical) + trap category for every node; picks the best Showcase script variant | Chaos (selected node), Showcase | 54 / 54 nodes triaged (major / moderate / minor / trivial) |
 | **Mayura / Sarvam Translate** | Translates one trap into 10 Indian languages before the shield, TTS and Saaras round-trip | [Indian languages](#indian-languages--10--10) | 10 / 10 work: Hindi, Bengali, Tamil, Telugu, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Odia |
 | **Bulbul v4 Flash** *(public baseline)* | Runs the same 67-case suite so the early-access model has a reference point | Break Board → Baseline comparison | 38 / 3 / 26 vs 54 / 6 / 7; Flash is faster, the new model's tag handling is dramatically better |
-| **Document AI** (Parse) | Parses a narration-brief PDF into text blocks (tables come back as HTML); the shield preflights the result before TTS | Ecosystem → Document AI preflight | 21 HTML tags, 5 rupee amounts, URL, emoji found; 4 safe chunks; same paragraph **28.0 s → 13.8 s** of audio |
+| **Document AI** (Parse) | Parses a narration-brief PDF into text blocks (tables come back as HTML); the shield preflights the result before TTS | Ecosystem → Document AI preflight | 21 HTML tags, 5 rupee amounts, URL, emoji found; 4 safe chunks; same paragraph **27.5 s → 13.8 s** of audio |
 | **Dictate** | Finished-text layer compared with Saaras on the same clips; the local Lab adds a mic recorder that calls both live | Ecosystem → Dictate differential; Lab → Dictate mic | `100000 → 1 lakh`, fillers removed, Hinglish kept in Latin script; 4 / 5 clips changed |
 | **Content Studio** (Dubbing) | Dubs the 29-second demo-film intro into Hindi and Tamil in one job, voice cloning on | Ecosystem → Content Studio dubbing | Hindi + Tamil audio + SRT, 2 / 2 tracks, 101 s |
 | **Token Factory** | Serves the 105B chat calls and a second model family (**DeepSeek V4.1 Flash**) as a release critic with structured JSON output | Ecosystem → Token Factory critic | Verdict **ship with caveats** — 5 fixes cut 70 → 30–62, two still score 60–62 |
@@ -143,7 +177,11 @@ Every product below does a real job in ChaosVoice — nothing is a logo on a sli
 
 **All 10 Indian languages work end-to-end in the app.** One trap — `<break time="1s"/>The last train leaves at midnight. Please listen carefully.` — is translated by **Mayura**, cleaned by the shield (the SSML `<break>` becomes a pause), spoken by **Sarvam's latest TTS model**, and transcribed back by **Saaras**. Every row below is a real run: click **listen** to play the MP3 from this repo, or open the live [10 Indian languages](https://gourav-shetty.github.io/sarvam-break-lab/#/) section on the Chaos page.
 
-![10 Indian languages — all 10 cards show works](docs/assets/indian-languages.png)
+![Ten out of ten — 10/10 Indian languages pass the Saaras round-trip](docs/assets/film/10-ten-out-of-ten.png)
+
+Three of the ten real native-language clips play in the film — Hindi, Bengali and Tamil:
+
+![Real native-language cards — Hindi, Bengali and Tamil](docs/assets/film/09-language-cards.png)
 
 | # | Language | Code | Voice | Mayura translation | Saaras transcript | Audio | Listen |
 |---|---|---|---|---|---|---|---|
@@ -167,7 +205,7 @@ Every product below does a real job in ChaosVoice — nothing is a logo on a sli
 
 One trap, every product. The **Ecosystem** tab collects the results.
 
-![Ecosystem pass — hero and Document AI preflight](docs/assets/ecosystem.png)
+![The Ecosystem pass — Document AI, Dictate, Dubbing and the Critic](docs/assets/film/11-ecosystem.png)
 
 ### Document AI — PDF preflight
 
@@ -175,7 +213,7 @@ A narration brief goes through **Document AI Parse**, which returns its text blo
 
 - 1 page → 10 blocks → 5 hazard types (`strip-html` ×21, `inr-amounts` ×5, `strip-urls` ×1, `strip-emoji` ×1, `chunk` ×4)
 - 1,899 chars → 1,812 chars in 4 tag-balanced chunks
-- The same paragraph: **28.0 s** raw (URL read aloud) → **13.8 s** shielded
+- The same paragraph: **27.5 s** raw (URL read aloud) → **13.8 s** shielded
 
 ### Dictate — Saaras vs Dictate
 
@@ -189,23 +227,15 @@ Saaras writes what it heard; Dictate writes what the person meant. The same five
 | Markdown markup | Listen to me, underscore, please underscore. | Listen to me, _, please _. | Literal symbols |
 | SSML break tag | Less than break time equals 1 s by greater than… | Less than break time equals 1 s by greater than… | Both read the tag aloud — the break is real |
 
-![Dictate differential](docs/assets/ecosystem-dictate.png)
-
 The **local Lab** has a mic recorder: record up to 25 seconds, send it to `/api/dictate`, and see Saaras and Dictate side by side.
-
-![Lab — Dictate mic](docs/assets/lab-mic.png)
 
 ### Content Studio — dubbing
 
 The 29-second intro of the demo film, dubbed by the **Content Studio Dubbing API** — one job, voice cloning on, audio and SRT back for every language.
 
-![Content Studio dubbing](docs/assets/ecosystem-dubbing.png)
-
 ### Token Factory — critic
 
 The healer (Sarvam 105B) writes the rules. A different Token Factory model (**DeepSeek V4.1 Flash**) reviews them and the run, and returns a structured release-readiness verdict.
-
-![Token Factory critic](docs/assets/ecosystem-critic.png)
 
 > **ship with caveats** — all five immunized fixes cut markup leakage scores substantially (70 → 30–62) via general strip/collapse rules, and the baseline fail rate is unchanged in kind. Residual risk: two fixes still score 60–62, and the `ssml-break` rule may over-strip legitimate pauses.
 
@@ -215,16 +245,12 @@ The healer (Sarvam 105B) writes the rules. A different Token Factory model (**De
 
 Six dimensions: the 12 emotion and sound tags, tag mechanics (fade, closing tags, invalid tags, markup), 11 languages and scripts, limits and edge inputs (499/500/501 chars, empty text, dates, currency, URLs, emoji), voices and settings (pace, pitch, loudness, sample rate, codecs).
 
-![Break Board — baseline comparison](docs/assets/break-board.png)
-
 - **54 PASS / 6 WARN / 7 FAIL** of 67 cases; human spot-checks sit beside automated verdicts (4 confirmed, 1 rejected as a transient latency spike that passed on re-run).
 - **Baseline comparison:** the same suite against public **Bulbul v4 Flash** — 38 / 3 / 26. Flash is faster (p50 576 ms vs 677 ms); the early-access model's tag adherence is 11 / 12 vs 1 / 12.
 
 ### Showcase — "The Last Train Home"
 
 A Hinglish suspense-comedy in twelve lines, performed by Sarvam's latest TTS model with two voices and six emotion/sound tags. Every line was generated in two takes; the clean take was kept.
-
-![Showcase — The Last Train Home](docs/assets/showcase.png)
 
 ### Lab — local runner
 
@@ -290,10 +316,12 @@ curl -X POST http://localhost:8787/v1/audio/speech \
 | `assets/` | Sample PDF + source HTML for the Document AI preflight, and the 29 s dubbing source clip |
 | `data/shield-rules.json` | Baseline deterministic rules |
 | `data/shield-auto-rules.json` | Auto-compiled rules (starts empty; healer appends verified rules) |
-| `docs/assets/` | Screenshots used in this README |
+| `docs/assets/film/` | Stills from the 67-second launch film used in this README (1920×1080 PNG) |
 | `.github/workflows/chaos.yml` | Cloud fuzz + immunize + multilingual + baseline + preflight + critic + dubbing + export + commit |
 
 ## Latest run
+
+![Ship with caveats — five fixes, three hit 30, two still miss](docs/assets/film/12-verdict.png)
 
 - **Attack Tree:** 54 nodes across 4 generations (9 seeds → 27 → 9 → 9, incl. `trap-sound-alike` and 15 converter-pipeline nodes), **25 breaks** (score ≥ 35), max score **70**.
 - **Immunized:** 5 pre-cached before/after pairs — 70 → 30 (`mut-g1-0`), 70 → 30 (`mut-g1-21`), 70 → 62 (`mut-g2-27`), 70 → 60 (`mut-g2-28`), 70 → 30 (`mut-g2-33`) — all covered by baseline rules (`strip-escaped-quotes`, `ssml-break`, `strip-html`, `markdown-bold`, `markdown-italic-underscore`, `inr-amounts`, `collapse-spaces`); the healer only adds an auto rule when the baseline does not already fix the input.
@@ -309,4 +337,4 @@ This repository intentionally does **not** name the early-access model or link t
 - **Event:** Sarvam Year-End Hackathon, Dec 25–30, 2026 (online)
 - **Track:** Beta Testers — early access to an unreleased model; push it to the limit, build creative apps or test harnesses, share hands-on feedback
 - **Built with:** Sarvam's latest TTS model (early access), Saaras, Sarvam 105B, Sarvam Prism, Mayura / Sarvam Translate, Bulbul v4 Flash (public baseline), Document AI Parse, Dictate, Content Studio Dubbing, Token Factory (critic on DeepSeek V4.1 Flash)
-- **Demo film:** 2:46, 1920×1080, narrated by Sarvam's latest TTS model — [watch on YouTube](https://youtu.be/OEHnijj5Xxw) · script in [`docs/demo-script.md`](docs/demo-script.md)
+- **Demo film:** 67-second launch cut, 1920×1080, 30 fps, 158 beats at 140 BPM — every still above is a frame from it; the 2:46 narrated walkthrough is on [YouTube](https://youtu.be/OEHnijj5Xxw) · script in [`docs/demo-script.md`](docs/demo-script.md)
