@@ -25,6 +25,11 @@ describe("scrub", () => {
   it("throws when the preview host appears", () => expect(() => assertPublicSafe({ url: "https://preview.example.test/x" }, secrets)).toThrow());
   it("throws when a requestId key is present", () => expect(() => assertPublicSafe({ requestId: "r1" }, secrets)).toThrow());
   it("passes clean data", () => expect(() => assertPublicSafe({ title: "Break Board", cases: [] }, secrets)).not.toThrow());
+  it("throws when the Voice Agents API key appears", () => {
+    const withVoice = { ...secrets, voiceAgentsApiKey: "sk_samvaad_secret" };
+    expect(() => assertPublicSafe({ transcript: "key sk_samvaad_secret" }, withVoice)).toThrow(/voiceAgentsApiKey/);
+    expect(() => assertPublicSafe({ transcript: "clean" }, withVoice)).not.toThrow();
+  });
   it("scrubRun removes requestId but keeps humanVerdict", () => {
     const out = scrubRun(sampleRunWithRequestIds());
     expect(JSON.stringify(out)).not.toContain("requestId");

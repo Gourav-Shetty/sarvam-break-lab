@@ -25,7 +25,8 @@
     "export:site": "tsx scripts/export-site.ts",
     "check:secrets": "tsx scripts/check-secrets.ts",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "voice-agent": "tsx scripts/voice-agent.ts"
   },
   "dependencies": {
     "dotenv": "^16.4.5",

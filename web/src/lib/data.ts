@@ -1,5 +1,6 @@
 import type { CaseResult, RunSummary } from "../../../runner/types";
 import type { AppliedRule, ShieldRule } from "../../../runner/shield-core";
+import type { VoiceAgentRun } from "../../../runner/voice-agent";
 
 export interface BoardData {
   runId: string;
@@ -162,6 +163,8 @@ export interface DubbingPublic {
   error?: string;
 }
 
+export type VoiceAgentPublic = VoiceAgentRun;
+
 export interface ImmunizedPublic {
   nodeId: string;
   rule: ShieldRule | null;
@@ -244,6 +247,12 @@ export async function loadDubbing(): Promise<DubbingPublic | null> {
   const res = await fetch(`${base}data/dubbing.json`, fresh);
   if (!res.ok) return null;
   return (await res.json()) as DubbingPublic;
+}
+
+export async function loadVoiceAgent(): Promise<VoiceAgentPublic | null> {
+  const res = await fetch(`${base}data/voice-agent.json`, fresh);
+  if (!res.ok) return null;
+  return (await res.json()) as VoiceAgentPublic;
 }
 
 export async function loadShieldRules(): Promise<ShieldRule[]> {

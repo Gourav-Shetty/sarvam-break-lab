@@ -7,6 +7,7 @@ import { assertPublicSafe, redactRequestIds, scrubRun, type Secrets } from "../r
 import type { CaseResult, RunResult } from "../runner/types";
 import type { ShowcaseResult } from "../runner/showcase";
 import type { ChaosRun, ImmunizedItem } from "../runner/chaos";
+import type { VoiceAgentRun } from "../runner/voice-agent";
 
 const modelId = process.env.TTS_MODEL?.trim() ?? "";
 const previewHost = process.env.PREVIEW_HOST?.trim() ?? "";
@@ -15,7 +16,8 @@ if (!modelId) {
   console.error("TTS_MODEL is not set in .env — refusing to export without a secret scan.");
   process.exit(1);
 }
-const secrets: Secrets = { modelId, previewHost, apiKey };
+const voiceAgentsApiKey = process.env.VOICE_AGENTS_API_KEY?.trim();
+const secrets: Secrets = { modelId, previewHost, apiKey, voiceAgentsApiKey };
 
 const publicAudioDir = join("web", "public", "audio");
 const publicDataDir = join("web", "public", "data");
@@ -324,6 +326,19 @@ if (existsSync(dubPath)) {
   assertPublicSafe(dubOut, secrets);
   writeFileSync(join(publicDataDir, "dubbing.json"), JSON.stringify(dubOut, null, 2));
   console.log(`exported Content Studio dubbing: ${languages.filter((l) => l.audioFile).length}/${languages.length} languages`);
+}
+
+// ---- Voice Agents (Samvaad) regression suite ----
+const voiceAgentPath = join("out", "voice-agent", "latest.json");
+if (existsSync(voiceAgentPath)) {
+  const va = JSON.parse(readFileSync(voiceAgentPath, "utf8")) as VoiceAgentRun;
+  assertPublicSafe(va, secrets);
+  writeFileSync(join(publicDataDir, "voice-agent.json"), JSON.stringify(va, null, 2));
+  console.log(
+    `exported Voice Agents run: ${va.totals.passed}/${va.totals.cases} cases, ${va.totals.behaviorsPassed}/${va.totals.behaviorsGraded} graded behaviours passed, ${va.totals.behaviorsNotGraded} not graded`,
+  );
+} else {
+  console.log("no out/voice-agent/latest.json — keeping the committed voice-agent.json (if any)");
 }
 
 // ---- Shield rules (baseline + auto) ----

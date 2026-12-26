@@ -19,11 +19,11 @@ Prepare these fields:
 - **Track** — **Beta Testers**
 - **Project name** — ChaosVoice
 - **Problem statement** — "Beta testers get early access to an unreleased TTS model; there is no systematic way to find where it breaks, prove it, or patch it before recorded audio ships."
-- **Project description** — autonomous red-teaming fuzzer (8 seeds → 105B mutator → 3 generations → Saaras + ffmpeg judge) + sub-millisecond deterministic preflight shield (`shield(text)`) + healer that compiles and verifies safe JSON rules + Attack Tree / dual-waveform / Immunize UI + cloud runner. Ecosystem pass: Mayura 10-language expansion, Prism triage, Bulbul v4 Flash baseline, Document AI PDF preflight, Dictate differential + mic, Content Studio dubbing (Hindi + Tamil), Token Factory critic.
+- **Project description** — autonomous red-teaming fuzzer (8 seeds → 105B mutator → 3 generations → Saaras + ffmpeg judge) + sub-millisecond deterministic preflight shield (`shield(text)`) + healer that compiles and verifies safe JSON rules + Attack Tree / dual-waveform / Immunize UI + cloud runner. Ecosystem pass: Mayura 10-language expansion, Prism triage, Bulbul v4 Flash baseline, Document AI PDF preflight, Dictate differential + mic, Content Studio dubbing (Hindi + Tamil), Token Factory critic, and a real Voice Agents (Samvaad) agent — ChaosVoice Preflight Line — regression-tested through the Voice Agents Tests API (5/6 cases, 9 behaviours passed, 1 failed, 3 not graded).
 - **GitHub URL** — https://github.com/Gourav-Shetty/sarvam-break-lab
 - **Live demo URL** — https://gourav-shetty.github.io/sarvam-break-lab/
 - **Demo video URL** — **https://youtu.be/ZlSAupb2uJo** — 67-second launch film, 1920×1080, 30 fps (YouTube title: "ChaosVoice - One Sentence Breaks The Voice"); source `C:\Users\unusu\chaosvoice-video\v5\output\cut-v5-1080p.mp4`, phone copy `cut-v5-720p.mp4`. **Note the video ID is `ZlSAupb2uJo` (lowercase L after Z, not capital I).** Long narrated walkthrough (2:46): https://youtu.be/OEHnijj5Xxw (source `output\cut-v4.mp4`). README uses 13 stills from the v5 film (`docs/assets/film/`).
-- **Sarvam products used** — Sarvam's latest TTS model (early access), Saaras (STT judge), Sarvam 105B (mutator + healer), Sarvam Prism (triage + script-variant choice), Mayura / Sarvam Translate (10-language expansion), Bulbul v4 Flash (public baseline), Document AI Parse (PDF preflight), Dictate (finished-text differential + mic), Content Studio Dubbing (Hindi + Tamil), Token Factory (critic on DeepSeek V4.1 Flash)
+- **Sarvam products used (10)** — Sarvam's latest TTS model (early access), Saaras (STT judge), Sarvam 105B (mutator + healer), Sarvam Prism (triage + script-variant choice), Mayura / Sarvam Translate (10-language expansion), Bulbul v4 Flash (public baseline), Document AI Parse (PDF preflight), Dictate (finished-text differential + mic), Content Studio Dubbing (Hindi + Tamil), Token Factory (critic on DeepSeek V4.1 Flash), **Voice Agents (Samvaad)** — ChaosVoice Preflight Line agent, regression-tested via the Voice Agents Tests API (`runner/voice-agent.ts`, `docs/voice-agent.md`, Ecosystem → Voice Agents — Preflight Line). **Tick Voice Agents on the form** — it is real usage now; Cowork stays unticked.
 
 ## 2. Product feedback form (+10 leaderboard points)
 
@@ -63,7 +63,8 @@ npm run web:build
 - [ ] All tests pass
 - [ ] Secret check prints `clean`
 - [ ] Live URL loads and shows the latest ChaosVoice run (54 nodes / 25 breaks / max 70 / 5 immunized)
-- [ ] Ecosystem tab loads: Document AI preflight, Dictate differential, Content Studio dubbing, Token Factory critic
+- [ ] Ecosystem tab loads: Document AI preflight, Dictate differential, Content Studio dubbing, Token Factory critic, **Voice Agents — Preflight Line** (5/6 cases, 1 Hinglish failure, 3 not graded)
+- [ ] Hero shows 10 products including Voice Agents (Samvaad)
 - [ ] README has the live link and no model ID / preview URL
 - [ ] Demo video does not show the model ID or preview URL
 

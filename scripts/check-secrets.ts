@@ -6,13 +6,14 @@ import { scanSecrets, type Secrets } from "../runner/scrub";
 const modelId = process.env.TTS_MODEL?.trim() ?? "";
 const previewHost = process.env.PREVIEW_HOST?.trim() ?? "";
 const apiKey = process.env.SARVAM_API_KEY?.trim();
+const voiceAgentsApiKey = process.env.VOICE_AGENTS_API_KEY?.trim();
 
 if (!modelId) {
   console.error("TTS_MODEL is not set in .env — cannot scan for the model id.");
   process.exit(1);
 }
 
-const secrets: Secrets = { modelId, previewHost, apiKey };
+const secrets: Secrets = { modelId, previewHost, apiKey, voiceAgentsApiKey };
 const hits: string[] = [];
 
 const files = execFileSync("git", ["ls-files", "-z"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 })

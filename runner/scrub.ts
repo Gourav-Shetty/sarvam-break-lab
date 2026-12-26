@@ -4,6 +4,8 @@ export interface Secrets {
   modelId: string;
   previewHost: string;
   apiKey?: string;
+  /** Voice Agents (Samvaad) API key from the dashboard — never exported. */
+  voiceAgentsApiKey?: string;
 }
 
 const REQUEST_ID_KEY = /"request_?id"\s*:/i;
@@ -20,6 +22,9 @@ export function scanSecrets(text: string, secrets: Secrets): string[] {
   if (secrets.modelId && text.includes(secrets.modelId)) hits.push("modelId");
   if (secrets.previewHost && text.includes(secrets.previewHost)) hits.push("previewHost");
   if (secrets.apiKey && secrets.apiKey.length > 0 && text.includes(secrets.apiKey)) hits.push("apiKey");
+  if (secrets.voiceAgentsApiKey && secrets.voiceAgentsApiKey.length > 0 && text.includes(secrets.voiceAgentsApiKey)) {
+    hits.push("voiceAgentsApiKey");
+  }
   return hits;
 }
 

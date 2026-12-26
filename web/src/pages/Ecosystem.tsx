@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import type { CriticPublic, DictatePublic, DubbingPublic, PdfPreflightPublic } from "../lib/data";
-import { audioUrl, loadCritic, loadDictate, loadDubbing, loadPdfPreflight } from "../lib/data";
+import type { CriticPublic, DictatePublic, DubbingPublic, PdfPreflightPublic, VoiceAgentPublic } from "../lib/data";
+import { audioUrl, loadCritic, loadDictate, loadDubbing, loadPdfPreflight, loadVoiceAgent } from "../lib/data";
 import { formatMs } from "../lib/format";
 
 const PRODUCTS = [
@@ -13,6 +13,7 @@ const PRODUCTS = [
   "Dictate",
   "Content Studio",
   "Token Factory",
+  "Voice Agents (Samvaad)",
 ];
 
 function verdictTone(v: string): string {
@@ -31,15 +32,17 @@ export function Ecosystem() {
   const [dictate, setDictate] = useState<DictatePublic | null | undefined>(undefined);
   const [critic, setCritic] = useState<CriticPublic | null | undefined>(undefined);
   const [dubbing, setDubbing] = useState<DubbingPublic | null | undefined>(undefined);
+  const [voiceAgent, setVoiceAgent] = useState<VoiceAgentPublic | null | undefined>(undefined);
 
   useEffect(() => {
     loadPdfPreflight().then(setPdf).catch(() => setPdf(null));
     loadDictate().then(setDictate).catch(() => setDictate(null));
     loadCritic().then(setCritic).catch(() => setCritic(null));
     loadDubbing().then(setDubbing).catch(() => setDubbing(null));
+    loadVoiceAgent().then(setVoiceAgent).catch(() => setVoiceAgent(null));
   }, []);
 
-  if (pdf === undefined && dictate === undefined && critic === undefined && dubbing === undefined) {
+  if (pdf === undefined && dictate === undefined && critic === undefined && dubbing === undefined && voiceAgent === undefined) {
     return (
       <section className="panel">
         <p className="muted">Loading the ecosystem pass…</p>
@@ -53,8 +56,9 @@ export function Ecosystem() {
         <p className="eyebrow">Sarvam Ecosystem Pass</p>
         <h1>One trap, every product.</h1>
         <p className="lede">
-          ChaosVoice doesn't stop at TTS. The same trap travels through Mayura, Document AI, Dictate, Content Studio and
-          Token Factory — each product doing the job it was built for. Every number below is from a real run.
+          ChaosVoice doesn't stop at TTS. The same trap travels through Mayura, Document AI, Dictate, Content Studio,
+          Token Factory and Voice Agents — each product doing the job it was built for. Every number below is from a real
+          run.
         </p>
         <div className="eco-products">
           {PRODUCTS.map((p) => (
@@ -243,6 +247,78 @@ export function Ecosystem() {
             {critic.run.generations} generations
             {critic.baseline ? ` · public Flash baseline ${critic.baseline.pass}/${critic.baseline.warn}/${critic.baseline.fail}` : ""}
           </p>
+        </section>
+      )}
+
+      {voiceAgent && (
+        <section className="section">
+          <h2>Voice Agents — Preflight Line <span className="count">Samvaad · agent v{voiceAgent.appVersion}</span></h2>
+          <p className="lede">
+            The tenth product is an agent, not just a model call: <strong>{voiceAgent.agent}</strong> answers a preflight
+            hotline. Callers describe text on its way to text-to-speech; the agent names what could break and how the
+            shield cleans it. These are simulated callers — the platform's AI judge grades ChaosVoice's own regression
+            suite against the committed agent.
+          </p>
+          <div className="stats">
+            <div className={`stat ${voiceAgent.totals.failed === 0 ? "pass" : "warn"}`}>
+              <span className="stat-num">{voiceAgent.totals.passed}/{voiceAgent.totals.cases}</span>
+              <span className="stat-label">cases passed</span>
+            </div>
+            <div className="stat pass">
+              <span className="stat-num">{voiceAgent.totals.behaviorsPassed}</span>
+              <span className="stat-label">behaviours passed</span>
+            </div>
+            <div className={`stat ${voiceAgent.totals.behaviorsFailed > 0 ? "fail" : ""}`}>
+              <span className="stat-num">{voiceAgent.totals.behaviorsFailed}</span>
+              <span className="stat-label">behaviours failed</span>
+            </div>
+            <div className="stat">
+              <span className="stat-num">{voiceAgent.totals.behaviorsNotGraded}</span>
+              <span className="stat-label">not graded by judge</span>
+            </div>
+          </div>
+          <div className="eco-va-grid">
+            {voiceAgent.cases.map((c) => (
+              <article key={c.testCaseId} className={`eco-va ${c.passed ? "" : "bad"}`}>
+                <div className="eco-dictate-head">
+                  <span className="eco-dictate-title">{c.name}</span>
+                  <code>{c.category}</code>
+                  <span className={`chip ${c.passed ? "pass" : "fail"}`}>{c.passed ? "pass" : "fail"}</span>
+                </div>
+                <ul className="eco-va-behaviors">
+                  {c.behaviors.map((b) => (
+                    <li key={b.name} className={b.graded ? (b.passed ? "pass" : "fail") : "ungraded"}>
+                      <span className={`chip ${b.graded ? (b.passed ? "pass" : "fail") : "warn"}`}>
+                        {b.graded ? (b.passed ? "pass" : "fail") : "not graded"}
+                      </span>
+                      <div>
+                        <strong>{b.name}</strong>
+                        {b.graded && b.reasoning && <p>{b.reasoning}</p>}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                {c.transcript.length > 0 && (
+                  <details className="eco-va-transcript">
+                    <summary>Transcript · {c.transcript.length} turns</summary>
+                    {c.scenario && <p className="eco-note"><strong>Simulated caller brief:</strong> {c.scenario}</p>}
+                    <div className="eco-va-turns">
+                      {c.transcript.map((t, i) => (
+                        <p key={i} className={`eco-va-turn ${t.role === "assistant" ? "agent" : "caller"}`}>
+                          <span>{t.role === "assistant" ? "Agent" : t.role === "user" ? "Caller" : t.role}</span>
+                          {t.text}
+                        </p>
+                      ))}
+                    </div>
+                  </details>
+                )}
+              </article>
+            ))}
+          </div>
+          <p className="meta">
+            {voiceAgent.agent} · v{voiceAgent.appVersion} · run <code>{voiceAgent.runId}</code> · {new Date(voiceAgent.runAt).toLocaleString()}
+          </p>
+          <p className="muted eco-footnote">{voiceAgent.note}</p>
         </section>
       )}
     </div>
