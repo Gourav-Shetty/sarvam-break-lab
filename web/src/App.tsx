@@ -6,6 +6,7 @@ import { Method } from "./pages/Method";
 import { Lab } from "./pages/Lab";
 import { Showcase } from "./pages/Showcase";
 import { Home } from "./pages/Home";
+import { routeFromHash } from "./lib/route";
 
 function useHashRoute(): string {
   const [hash, setHash] = useState(() => window.location.hash || "#/");
@@ -14,7 +15,7 @@ function useHashRoute(): string {
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
-  return hash.replace(/^#\/?/, "");
+  return routeFromHash(hash);
 }
 
 const NAV = [

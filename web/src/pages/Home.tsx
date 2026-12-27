@@ -1,13 +1,12 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Logo, LogoMark } from "../components/Logo";
+import { HeroEditorial } from "../components/HeroEditorial";
+import { Logo } from "../components/Logo";
 import { audioUrl, loadConsumerExamples, readText, type ConsumerExample } from "../lib/api";
 import { detectLanguage, LANGUAGES, MODES, modeById, type ModeId } from "../lib/modes";
 import { runShield } from "../lib/shield-client";
 import { loadShieldRules } from "../lib/data";
 import { plainFixes } from "../../../runner/plain-fixes";
-
-const VoiceOrb = lazy(() => import("../components/VoiceOrb"));
 
 const WAVE_BARS = [30, 55, 40, 70, 85, 60, 45, 75, 90, 65, 50, 80, 95, 70, 55, 85, 60, 40, 75, 90, 65, 50, 80, 70, 45, 60, 85, 50];
 
@@ -23,17 +22,6 @@ const FIX_CARDS = [
 function fmtTime(sec: number): string {
   const s = Math.max(0, Math.floor(Number.isFinite(sec) ? sec : 0));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-}
-
-function canUseWebGL(): boolean {
-  if (typeof window === "undefined") return false;
-  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return false;
-  try {
-    const c = document.createElement("canvas");
-    return !!(c.getContext("webgl2") || c.getContext("webgl"));
-  } catch {
-    return false;
-  }
 }
 
 function SpeakerIcon() {
@@ -137,14 +125,12 @@ export function Home() {
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(0);
   const [copied, setCopied] = useState(false);
-  const [orb3d, setOrb3d] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const resultRef = useRef<HTMLDivElement | null>(null);
   const reduce = useReducedMotion();
 
   useEffect(() => {
     loadConsumerExamples().then(setExamples).catch(() => setExamples([]));
-    setOrb3d(canUseWebGL());
   }, []);
 
   useEffect(() => {
@@ -259,101 +245,7 @@ export function Home() {
   return (
     <div className="cv-app">
       {/* ============ HERO ============ */}
-      <section className="cv-hero">
-        <div className="cv-hero-glow cv-hero-glow-a" aria-hidden="true" />
-        <div className="cv-hero-glow cv-hero-glow-b" aria-hidden="true" />
-        <div className="cv-hero-grain" aria-hidden="true" />
-        <header className="cv-nav">
-          <a className="cv-brand" href="#/" aria-label="ChaosVoice home">
-            <Logo light size={38} />
-          </a>
-          <nav className="cv-nav-links" aria-label="Main">
-            <a href="#demo">Try it</a>
-            <a href="#fixes">What it fixes</a>
-            <a href="#modes">Modes</a>
-            <a href="#/chaos">For developers</a>
-          </nav>
-        </header>
-
-        <div className="cv-hero-inner">
-          <div className="cv-hero-copy">
-            <motion.p className="cv-kicker" initial={reduce ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-              <span className="cv-kicker-dot" /> ChaosVoice · Read anything aloud
-            </motion.p>
-            <motion.h1 initial={reduce ? false : { opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}>
-              Paste it.
-              <br />
-              <span className="cv-grad">Hear it right.</span>
-            </motion.h1>
-            <motion.p className="cv-hero-sub" initial={reduce ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.15 }}>
-              Any text — a bill, a WhatsApp forward, a medicine strip, a story — read aloud properly, in your language.
-              We clean the text before the voice speaks.
-            </motion.p>
-            <motion.div className="cv-hero-cta" initial={reduce ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.25 }}>
-              <a className="cv-cta cv-cta-primary" href="#demo">
-                Try it now <ArrowIcon />
-              </a>
-              <a className="cv-cta cv-cta-ghost" href="#/method">
-                How we tested it
-              </a>
-            </motion.div>
-            <motion.div className="cv-hero-stats" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.4 }}>
-              <span><strong>54</strong> traps tested</span>
-              <span><strong>25</strong> ways it breaks</span>
-              <span><strong>11</strong> languages</span>
-              <span><strong>&lt;1 ms</strong> to clean</span>
-            </motion.div>
-          </div>
-
-          <div className="cv-stage" aria-hidden="true">
-            <div className="cv-orb-wrap">
-              {orb3d ? (
-                <Suspense fallback={<div className="cv-orb-fallback" />}>
-                  <VoiceOrb speaking={speaking} />
-                </Suspense>
-              ) : (
-                <div className="cv-orb-fallback" />
-              )}
-            </div>
-            <div className="cv-ring cv-ring-1" />
-            <div className="cv-ring cv-ring-2" />
-            <div className="cv-phone">
-              <div className="cv-phone-notch" />
-              <div className="cv-phone-screen">
-                <div className="cv-phone-top">
-                  <LogoMark size={22} />
-                  <span>ChaosVoice</span>
-                </div>
-                <p className="cv-phone-label">Read aloud</p>
-                <div className="cv-phone-wave">
-                  {WAVE_BARS.slice(0, 18).map((h, i) => (
-                    <span key={i} style={{ height: `${h}%`, animationDelay: `${i * 0.05}s` }} />
-                  ))}
-                </div>
-                <div className="cv-phone-fixes">
-                  <p>We fixed 3 things</p>
-                  <span><CheckIcon /> Removed **bold** marks</span>
-                  <span><CheckIcon /> Read ₹1,50,000 in Indian words</span>
-                  <span><CheckIcon /> Removed a link and emoji</span>
-                </div>
-                <div className="cv-phone-btn"><PlayIcon /> Play again</div>
-              </div>
-            </div>
-            <div className="cv-float cv-float-a">₹1,50,000 → one lakh fifty thousand rupees</div>
-            <div className="cv-float cv-float-b">**bold** → bold</div>
-            <div className="cv-float cv-float-c">&lt;break/&gt; → a pause</div>
-          </div>
-        </div>
-        <div className="cv-hero-marquee" aria-hidden="true">
-          <div className="cv-marquee-track">
-            {[...Array(2)].map((_, k) => (
-              <span key={k}>
-                हिंदी · English · বাংলা · தமிழ் · తెలుగు · ગુજરાતી · ಕನ್ನಡ · മലയാളം · मराठी · ਪੰਜਾਬੀ · ଓଡ଼ିଆ · हिंदी · English · বাংলা · தமிழ் · తెలుగు · ગુજરાતી · ಕನ್ನಡ · മലയാളം · मराठी · ਪੰਜਾਬੀ · ଓଡ଼ିଆ ·{" "}
-              </span>
-            ))}
-          </div>
-        </div>
-      </section>
+      <HeroEditorial reduce={Boolean(reduce)} />
 
       {/* ============ DEMO ============ */}
       <section className="cv-section cv-demo" id="demo">
