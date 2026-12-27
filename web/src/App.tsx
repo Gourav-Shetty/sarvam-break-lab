@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Chaos } from "./pages/Chaos";
 import { Board } from "./pages/Board";
 import { Ecosystem } from "./pages/Ecosystem";
@@ -7,6 +7,8 @@ import { Lab } from "./pages/Lab";
 import { Showcase } from "./pages/Showcase";
 import { Home } from "./pages/Home";
 import { routeFromHash } from "./lib/route";
+
+const Experience = lazy(() => import("./experience/Experience"));
 
 function useHashRoute(): string {
   const [hash, setHash] = useState(() => window.location.hash || "#/");
@@ -33,6 +35,21 @@ export function App() {
 
   // Consumer app at #/ — light, one job: paste it, hear it right.
   if (route === "") return <Home />;
+
+  // Immersive experience at #/experience — lazy-loaded so the app and lab stay lean.
+  if (route === "experience") {
+    return (
+      <Suspense
+        fallback={
+          <div className="xp-loading" role="status">
+            Loading the experience...
+          </div>
+        }
+      >
+        <Experience />
+      </Suspense>
+    );
+  }
 
   if (!LAB_ROUTES.includes(route)) {
     return (
