@@ -123,6 +123,21 @@ export function Method() {
       </section>
 
       <section className="section">
+        <h2>Use it in your pipeline <span className="count">OpenAI-compatible proxy · local server</span></h2>
+        <p>
+          When the local server is running (<code>npm run dev</code>), <code>POST http://localhost:8787/v1/audio/speech</code>{" "}
+          runs <code>shield(input)</code> before synthesis, chunks long text to ≤ 500 characters with open tags closed and
+          reopened across splits, and returns <code>x-chaosvoice-rules-applied</code>, <code>x-chaosvoice-shield-ms</code> and{" "}
+          <code>x-chaosvoice-chunks</code> on every response. Any OpenAI-style client can point at it with the model alias{" "}
+          <code>sarvam-tts</code>.
+        </p>
+        <pre className="rule-json">{`curl -X POST http://localhost:8787/v1/audio/speech \\
+  -H "Content-Type: application/json" \\
+  -d '{"model":"sarvam-tts","input":"<break time=\\"1s\\"/>**Listen** to ₹1,50,000","voice":"alloy","response_format":"mp3"}' \\
+  --output healed.mp3`}</pre>
+      </section>
+
+      <section className="section">
         <h2>Limitations</h2>
         <ul className="limits-list">
           <li>STT can mishear quiet or whispered speech, so a word-drop verdict is evidence, not proof. Human spot-checks are shown beside automated verdicts.</li>

@@ -13,7 +13,16 @@
 
 **Demo film (67 s):** [watch on YouTube](https://youtu.be/ZlSAupb2uJo) — every still below is a frame from it · **long walkthrough (2:46):** [watch on YouTube](https://youtu.be/OEHnijj5Xxw)
 
-**Try it live (no install):** [open ChaosVoice](https://gourav-shetty.github.io/sarvam-break-lab/) → click any node in the Attack Tree to hear the break, the healed clip and the rules applied · type in the **Shield Playground** on the Chaos tab (runs `shield()` in your browser, no backend) · browse the [Break Board](https://gourav-shetty.github.io/sarvam-break-lab/#/board), the [Ecosystem pass](https://gourav-shetty.github.io/sarvam-break-lab/#/ecosystem) (11 products) and the [Method](https://gourav-shetty.github.io/sarvam-break-lab/#/method). The **Lab** tab explains the local runner, which needs `npm run dev`.
+**Try it live (no install):** [open ChaosVoice](https://gourav-shetty.github.io/sarvam-break-lab/) → click any node in the Attack Tree to hear the break, the healed clip and the rules applied · in the **Shield Playground** on the Chaos tab, load one of the run's 25 real breaks (or paste your own text) and watch `shield()` heal it in your browser — no backend · browse the [Break Board](https://gourav-shetty.github.io/sarvam-break-lab/#/board), the [Ecosystem pass](https://gourav-shetty.github.io/sarvam-break-lab/#/ecosystem) (11 products) and the [Method](https://gourav-shetty.github.io/sarvam-break-lab/#/method). The **Lab** tab explains the local runner, which needs `npm run dev`.
+
+**Judge's 60-second tour**
+
+1. **Watch** the [67-second film](https://youtu.be/ZlSAupb2uJo).
+2. **Open** the [live site](https://gourav-shetty.github.io/sarvam-break-lab/): the Attack Tree is on the first screen — pick a ⚡ node and play the unshielded and shielded clips. Lower down, the **Shield Playground** loads a real break from the run and shows the healed text, the rules applied and the timing.
+3. **Skim** the [Break Board](https://gourav-shetty.github.io/sarvam-break-lab/#/board) (67 cases · 54 / 6 / 7 · human spot-checks beside verdicts) and the [Ecosystem pass](https://gourav-shetty.github.io/sarvam-break-lab/#/ecosystem) (11 Sarvam products, incl. Voice Agents and Cowork).
+4. **Check it offline, no keys:** `npm install && npm test` (198 tests), `npm run typecheck`, `npm run web:build`. Live model calls and the Lab runner need keys — see [Quick start](#quick-start).
+
+**Contents:** [What is ChaosVoice?](#what-is-chaosvoice) · [Quick tour (film)](#quick-tour-the-67-second-film) · [How it works](#how-it-works) · [Sarvam products used](#sarvam-products-used) · [Indian languages](#indian-languages--10--10) · [Ecosystem pass](#the-ecosystem-pass) · [Other tabs](#the-other-tabs) · [Quick start](#quick-start) · [Repo layout](#repo-layout) · [Latest run](#latest-run) · [Confidentiality](#confidentiality) · [Hackathon](#hackathon)
 
 ![ChaosVoice — title frame from the 67-second launch film](docs/assets/film/01-brand.png)
 
@@ -73,7 +82,7 @@ Same prompt, shield on. The **before** clip plays unresolved; the **after** clip
 
 ### 5. Run the shield yourself — under a millisecond
 
-No LLM in the hot path — just deterministic rules in front of the voice. The **Shield Playground** runs entirely in your browser with no backend. Type anything, or use one of the example buttons.
+No LLM in the hot path — just deterministic rules in front of the voice. The **Shield Playground** runs entirely in your browser with no backend: load any of the run's **25 real breaks** (the five pre-immunized fixes show their proven before → after scores), type your own text, or use one of the example buttons.
 
 ![Under a millisecond — the Shield Playground](docs/assets/film/07-shield.png)
 
@@ -316,6 +325,8 @@ npm run web:dev        # Vite dev server on http://localhost:5173/sarvam-break-l
 npm test               # vitest (198 tests)
 npm run check:secrets  # scan tracked files + git history for secrets
 ```
+
+**No keys?** These run fully offline: `npm install`, `npm test` (198 tests), `npm run typecheck`, `npm run web:build`. The fuzz / heal / multilingual scripts, the local server (`npm run dev`) and `export:site` call Sarvam APIs and read keys from `.env`.
 
 Or trigger the cloud runner: **Actions → ChaosVoice fuzz → Run workflow** (needs repo secrets `SARVAM_API_KEY`, `TTS_MODEL`, `PREVIEW_HOST`). It runs tests, typecheck, fuzzing, healing, multilingual, baseline, Document AI, Dictate, critic, dubbing and export on GitHub's Ubuntu runner, commits the cached data and clips, and `deploy.yml` redeploys GitHub Pages via `workflow_run`.
 

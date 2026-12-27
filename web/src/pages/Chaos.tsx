@@ -71,6 +71,13 @@ export function Chaos() {
     [disabledRuleIds],
   );
   const shieldResult = useMemo(() => runShield(shieldText, activeRules), [shieldText, activeRules]);
+  const breaks = useMemo(
+    () => (chaos ? chaos.nodes.filter((n) => n.score >= 35).sort((a, b) => b.score - a.score) : []),
+    [chaos],
+  );
+  const loadedBreak = breaks.find((n) => n.text === shieldText) ?? null;
+  const loadedImmunized = loadedBreak ? chaos?.immunized.find((i) => i.nodeId === loadedBreak.id) ?? null : null;
+  const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   if (chaos === undefined) {
     return (
@@ -168,6 +175,12 @@ export function Chaos() {
             <li><strong>Hear the break</strong> — the unshielded clip, transcript and findings.</li>
             <li><strong>See the shield heal it</strong> — before/after waveforms, the rules applied, and the score drop.</li>
           </ol>
+          <p className="why-jump">
+            Jump to{" "}
+            <button type="button" className="link-btn" onClick={() => jump("attack-tree")}>Attack Tree</button> ·{" "}
+            <button type="button" className="link-btn" onClick={() => jump("selected-node")}>Selected node</button> ·{" "}
+            <button type="button" className="link-btn" onClick={() => jump("playground")}>Shield Playground</button>
+          </p>
         </div>
       </section>
 
@@ -229,7 +242,7 @@ export function Chaos() {
       </section>
 
       {selected && (
-        <section className="section">
+        <section className="section" id="selected-node">
           <h2>Selected node <span className="count">{selected.id}</span></h2>
           <article className={`case-card ${verdictClass(selected.result.verdict)}`}>
             <div className="case-head">
@@ -375,8 +388,60 @@ export function Chaos() {
         </section>
       )}
 
-      <section className="section">
+      <section className="section" id="playground">
         <h2>Shield Playground <span className="count">runs in your browser · no backend</span></h2>
+        <div className="playground-pick">
+          <label className="playground-label" htmlFor="real-break-select">
+            Load a real break from this run <span className="count">{breaks.length} breaks scored ≥ 35</span>
+          </label>
+          <select
+            id="real-break-select"
+            value={loadedBreak?.id ?? ""}
+            onChange={(e) => {
+              const n = breaks.find((b) => b.id === e.target.value);
+              if (n) setShieldText(n.text);
+            }}
+          >
+            <option value="">Choose one of the {breaks.length} breaks…</option>
+            {breaks.map((n) => {
+              const imm = chaos.immunized.find((i) => i.nodeId === n.id);
+              return (
+                <option key={n.id} value={n.id}>
+                  {n.score} · {n.trap} · {n.id}
+                  {imm ? ` (proven ${imm.before.score} → ${imm.after.score})` : ""}
+                </option>
+              );
+            })}
+          </select>
+          {loadedBreak && (
+            <p className="meta">
+              <strong>{loadedBreak.trap}</strong> <code>{loadedBreak.id}</code> — unshielded score{" "}
+              <strong>{loadedBreak.score}</strong> ({loadedBreak.result.verdict}).{" "}
+              {loadedImmunized ? (
+                <>
+                  Proven <strong>{loadedImmunized.before.score} → {loadedImmunized.after.score}</strong> after a fresh TTS +
+                  Saaras pass —{" "}
+                  {loadedImmunized.rule
+                    ? `auto rule ${loadedImmunized.rule.id}`
+                    : (loadedImmunized.coveredBy ?? []).join(", ") || "baseline shield"}
+                  .
+                </>
+              ) : (
+                <>Not one of the five pre-immunized fixes in this run — see what the shield changes below.</>
+              )}{" "}
+              <button
+                type="button"
+                className="link-btn"
+                onClick={() => {
+                  setSelectedId(loadedBreak.id);
+                  setDrawerOpen(true);
+                }}
+              >
+                Open in the node drawer
+              </button>
+            </p>
+          )}
+        </div>
         {disabledList.length > 0 && (
           <div className="triage-row" style={{ marginBottom: 12 }}>
             <span className="chip warn">{disabledList.length} rule(s) disabled</span>
