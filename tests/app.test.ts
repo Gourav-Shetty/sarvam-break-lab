@@ -262,4 +262,58 @@ describe("API", () => {
     expect(speakers[0]).toBe("mukul_hi_suspense");
     expect(speakers[1]).toBe("aparna_en_companion");
   });
+
+  it("GET /api/read/config lists languages, modes and the character cap", async () => {
+    const app = makeApp();
+    const res = await request(app).get("/api/read/config");
+    expect(res.status).toBe(200);
+    expect(res.body.languages).toHaveLength(11);
+    expect(res.body.languages[0]).toMatchObject({ code: "en-IN", label: "English" });
+    expect(res.body.modes).toEqual(["everyday", "story", "study", "dev"]);
+    expect(res.body.maxChars).toBeGreaterThan(100);
+  });
+
+  it("POST /api/read cleans text, speaks it with the language voice, returns plain fixes and caches repeats", async () => {
+    const seen: Record<string, unknown>[] = [];
+    const client = {
+      tts: async (req: Record<string, unknown>) => {
+        seen.push(req);
+        return { ok: true, status: 200, warnings: [], latencyMs: 50, audio: Buffer.from("ID3mp3") };
+      },
+    } as never;
+    const app = makeApp({ client });
+    const res = await request(app).post("/api/read").send({ text: "**Listen** to ₹1,50,000.", language: "en-IN", mode: "everyday" });
+    expect(res.status).toBe(200);
+    expect(res.body.audio).toMatch(/^data:audio\/mpeg;base64,/);
+    expect(res.body.cleaned).toBe("Listen to one lakh fifty thousand rupees.");
+    expect(res.body.fixes).toContain("Removed **bold** marks");
+    expect(res.body.fixes).toContain("Read rupee amounts in Indian words");
+    expect(res.body.applied).toEqual(expect.arrayContaining(["markdown-bold", "inr-amounts"]));
+    expect(res.body.chunks).toBe(1);
+    expect(res.body.cached).toBe(false);
+    expect(seen[0]).toMatchObject({ language_code: "en-IN", speaker: "aparna_en_companion", output_audio_codec: "mp3" });
+    expect(seen[0].text).toBe("Listen to one lakh fifty thousand rupees.");
+    expect(JSON.stringify(res.body)).not.toMatch(/bulbul|deepseek|preview\./i);
+
+    const again = await request(app).post("/api/read").send({ text: "**Listen** to ₹1,50,000.", language: "en-IN" });
+    expect(again.status).toBe(200);
+    expect(again.body.cached).toBe(true);
+    expect(seen).toHaveLength(1);
+
+    const hi = await request(app).post("/api/read").send({ text: "नमस्ते", language: "hi-IN" });
+    expect(hi.status).toBe(200);
+    expect(seen[1]).toMatchObject({ language_code: "hi-IN", speaker: "roopa_hi_companion" });
+  });
+
+  it("POST /api/read validates input and enforces the rate limit", async () => {
+    const client = { tts: async () => ({ ok: true, status: 200, warnings: [], latencyMs: 10, audio: Buffer.from("ID3") }) } as never;
+    const app = makeApp({ client, readLimits: { perIpPerHour: 1, globalPerDay: 100 }, readMaxChars: 50 });
+    expect((await request(app).post("/api/read").send({ text: "   " })).status).toBe(400);
+    expect((await request(app).post("/api/read").send({ text: "x".repeat(51) })).status).toBe(400);
+    expect((await request(app).post("/api/read").send({ text: "hello" })).status).toBe(200);
+    const limited = await request(app).post("/api/read").send({ text: "hello again" });
+    expect(limited.status).toBe(429);
+    expect(limited.body.error).toBe("rate_limited");
+    expect(limited.headers["retry-after"]).toBeTruthy();
+  });
 });

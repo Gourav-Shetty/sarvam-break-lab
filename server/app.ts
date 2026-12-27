@@ -1,14 +1,15 @@
 import express from "express";
-import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
 import { applyHumanVerdict, runSuite } from "../runner/run";
 import { buildFeedbackReport } from "../runner/report";
 import { describeChange } from "../runner/dictate";
 import { loadAllRules, shield } from "../runner/shield";
+import { plainFixes } from "../runner/plain-fixes";
 import { ProxyMetrics } from "./metrics";
+import { concatProxyAudio } from "./audio-concat";
+import { READ_LANGUAGES, READ_MODES, ReadCache, ReadLimiter, findLanguage, readCacheKey } from "./read";
 import { VOICE_LANG, type ImmunizedItem } from "../runner/chaos";
 import type { HumanVerdict, RunResult, TtsRequest } from "../runner/types";
 import type { SarvamClient } from "../runner/sarvam";
@@ -21,6 +22,11 @@ export interface AppDeps {
   runSuiteImpl?: typeof runSuite;
   showcaseImpl?: () => Promise<unknown>;
   immunizeImpl?: (caseId: string) => Promise<ImmunizedItem>;
+  /** Consumer /api/read tuning (defaults from env: READ_PER_IP_HOURLY, READ_GLOBAL_DAILY, READ_MAX_CHARS). */
+  readLimits?: { perIpPerHour: number; globalPerDay: number };
+  readMaxChars?: number;
+  readLimiter?: ReadLimiter;
+  readCache?: ReadCache;
 }
 
 interface RunEntry {
@@ -57,43 +63,35 @@ const PROXY_MODEL_ALIASES: Record<string, () => string | undefined> = {
   "sarvam-tts": () => process.env.TTS_MODEL,
 };
 
-function concatProxyAudio(buffers: Buffer[], fmtKey: string): Buffer {
-  if (buffers.length === 1) return buffers[0];
-  if (fmtKey === "pcm") return Buffer.concat(buffers);
-  const dir = mkdtempSync(join(tmpdir(), "cv-proxy-"));
-  try {
-    const inputs: string[] = [];
-    const parts: string[] = [];
-    buffers.forEach((buf, i) => {
-      const file = join(dir, `chunk-${i}.${fmtKey}`);
-      writeFileSync(file, buf);
-      inputs.push("-i", file);
-      parts.push(`[${i}:a]`);
-    });
-    const outFile = join(dir, `out.${fmtKey}`);
-    const codecArgs =
-      fmtKey === "mp3"
-        ? ["-c:a", "libmp3lame", "-q:a", "4"]
-        : fmtKey === "opus"
-          ? ["-c:a", "libopus"]
-          : ["-c:a", "pcm_s16le"];
-    execFileSync("ffmpeg", [
-      "-hide_banner", "-loglevel", "error", "-y",
-      ...inputs,
-      "-filter_complex", `${parts.join("")}concat=n=${buffers.length}:v=0:a=1[out]`,
-      "-map", "[out]", ...codecArgs, outFile,
-    ]);
-    return readFileSync(outFile);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
+function envInt(name: string, fallback: number): number {
+  const n = Number.parseInt(process.env[name] ?? "", 10);
+  return Number.isFinite(n) && n > 0 ? n : fallback;
 }
 
 export function createApp(deps: AppDeps): express.Express {
   const app = express();
+  app.set("trust proxy", 1);
   app.use(express.json({ limit: "1mb" }));
+  // CORS for the static mirror (GitHub Pages) calling the Railway API. No cookies are used.
+  const allowedOrigins = (process.env.ALLOWED_ORIGINS ?? "*").split(",").map((s) => s.trim()).filter(Boolean);
+  app.use((req, res, next) => {
+    const origin = req.headers.origin;
+    if (origin && (allowedOrigins.includes("*") || allowedOrigins.includes(origin))) {
+      res.setHeader("Access-Control-Allow-Origin", origin);
+      res.setHeader("Vary", "Origin");
+      res.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
+      res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    }
+    if (req.method === "OPTIONS") return res.status(204).end();
+    next();
+  });
   const runs = new Map<string, RunEntry>();
   const proxyMetrics = new ProxyMetrics();
+  const readMaxChars = deps.readMaxChars ?? envInt("READ_MAX_CHARS", 1200);
+  const readLimiter =
+    deps.readLimiter ??
+    new ReadLimiter(deps.readLimits ?? { perIpPerHour: envInt("READ_PER_IP_HOURLY", 20), globalPerDay: envInt("READ_GLOBAL_DAILY", 400) });
+  const readCache = deps.readCache ?? new ReadCache();
   const impl = deps.runSuiteImpl ?? runSuite;
   const health = deps.health ?? {
     keyConfigured: Boolean(process.env.SARVAM_API_KEY),
@@ -107,6 +105,103 @@ export function createApp(deps: AppDeps): express.Express {
   // Local-only telemetry for the /v1/audio/speech proxy (no prompt text, no keys, no model IDs).
   app.get("/api/metrics", (_req, res) => {
     res.json(proxyMetrics.summary());
+  });
+
+  // Consumer app: clean the text, speak it with Sarvam's latest TTS model, return audio + plain-language fixes.
+  app.get("/api/read/config", (_req, res) => {
+    res.json({
+      languages: READ_LANGUAGES.map(({ code, label, native }) => ({ code, label, native })),
+      modes: READ_MODES,
+      maxChars: readMaxChars,
+    });
+  });
+
+  app.post("/api/read", async (req, res) => {
+    const body = (req.body ?? {}) as { text?: unknown; language?: unknown };
+    const text = typeof body.text === "string" ? body.text.trim() : "";
+    if (!text) return res.status(400).json({ error: "text_required", message: "Paste or type some text first." });
+    if (text.length > readMaxChars) {
+      return res.status(400).json({ error: "text_too_long", message: `Please keep it under ${readMaxChars} characters.` });
+    }
+    const lang = findLanguage(body.language);
+    const limit = readLimiter.take(req.ip ?? "unknown");
+    if (!limit.ok) {
+      res.setHeader("Retry-After", String(limit.retryAfterSec));
+      return res.status(429).json({
+        error: "rate_limited",
+        message:
+          limit.reason === "ip"
+            ? "You've reached the hourly limit. Please try again in a little while."
+            : "ChaosVoice is very busy today. Please try again tomorrow.",
+      });
+    }
+    const shielded = shield(text, loadAllRules());
+    const chunks = shielded.chunks.length > 0 ? shielded.chunks : [shielded.text || text];
+    const fixes = plainFixes(shielded.applied);
+    const applied = shielded.applied.map((a) => a.ruleId);
+    const key = readCacheKey(shielded.text, lang.code, lang.voice);
+    const cached = readCache.get(key);
+    if (cached) {
+      proxyMetrics.record({ status: 200, rulesApplied: applied.length, shieldMs: shielded.elapsedMs, chunks: chunks.length, fallbacks: 0 });
+      return res.json({
+        audio: `data:${cached.mime};base64,${cached.audio.toString("base64")}`,
+        mime: cached.mime,
+        cleaned: cached.cleaned,
+        fixes: cached.fixes,
+        applied: cached.applied,
+        shieldMs: cached.shieldMs,
+        chunks: cached.chunks,
+        language: cached.language,
+        voice: cached.voice,
+        cached: true,
+      });
+    }
+    try {
+      const buffers: Buffer[] = [];
+      for (const chunk of chunks) {
+        const attempt = await deps.client.tts({
+          text: chunk,
+          language_code: lang.code,
+          speaker: lang.voice,
+          output_audio_codec: "mp3",
+        } as TtsRequest);
+        if (!attempt.ok || !attempt.audio) {
+          proxyMetrics.record({ status: 502, rulesApplied: applied.length, shieldMs: shielded.elapsedMs, chunks: chunks.length, fallbacks: 0 });
+          return res.status(502).json({ error: "tts_failed", message: "The voice is not responding right now. Please try again." });
+        }
+        buffers.push(attempt.audio);
+      }
+      const audio = concatProxyAudio(buffers, "mp3");
+      const shieldMs = Math.round(shielded.elapsedMs * 100) / 100;
+      readCache.set(key, {
+        audio,
+        mime: "audio/mpeg",
+        cleaned: shielded.text,
+        fixes,
+        applied,
+        shieldMs,
+        chunks: chunks.length,
+        language: lang.code,
+        voice: lang.voice,
+        createdAt: Date.now(),
+      });
+      proxyMetrics.record({ status: 200, rulesApplied: applied.length, shieldMs: shielded.elapsedMs, chunks: chunks.length, fallbacks: 0 });
+      return res.json({
+        audio: `data:audio/mpeg;base64,${audio.toString("base64")}`,
+        mime: "audio/mpeg",
+        cleaned: shielded.text,
+        fixes,
+        applied,
+        shieldMs,
+        chunks: chunks.length,
+        language: lang.code,
+        voice: lang.voice,
+        cached: false,
+      });
+    } catch {
+      proxyMetrics.record({ status: 500, rulesApplied: applied.length, shieldMs: shielded.elapsedMs, chunks: chunks.length, fallbacks: 0 });
+      return res.status(500).json({ error: "tts_failed", message: "The voice is not responding right now. Please try again." });
+    }
   });
 
   app.post("/api/runs", (_req, res) => {

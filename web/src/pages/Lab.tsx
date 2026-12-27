@@ -128,7 +128,7 @@ export function Lab() {
           <div className="why-card">
             <h3>Try the shield now — no install</h3>
             <p>
-              The <a href="#/">Shield Playground</a> on the Chaos tab runs the same <code>shield()</code> engine in your
+              The <a href="#/chaos">Shield Playground</a> on the Chaos tab runs the same <code>shield()</code> engine in your
               browser: pick a real break or paste your own text and see the healed text, the rules applied and the
               elapsed time. The <a href="#/board">Break Board</a> and <a href="#/ecosystem">Ecosystem</a> tabs show
               the full committed runs.

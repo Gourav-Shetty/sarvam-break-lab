@@ -1,0 +1,468 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Mitthu } from "../components/Mitthu";
+import { audioUrl, loadConsumerExamples, readText, type ConsumerExample } from "../lib/api";
+import { detectLanguage, LANGUAGES, MODES, modeById, type ModeId } from "../lib/modes";
+import { runShield } from "../lib/shield-client";
+import { loadShieldRules } from "../lib/data";
+import { plainFixes } from "../../../runner/plain-fixes";
+
+const WAVE_BARS = [30, 55, 40, 70, 85, 60, 45, 75, 90, 65, 50, 80, 95, 70, 55, 85, 60, 40, 75, 90, 65, 50, 80, 70, 45, 60, 85, 50];
+
+function fmtTime(sec: number): string {
+  const s = Math.max(0, Math.floor(Number.isFinite(sec) ? sec : 0));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+function SpeakerIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M11 5 6 9H2v6h4l5 4V5Z" />
+      <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+      <path d="M18.5 5.5a9 9 0 0 1 0 13" />
+    </svg>
+  );
+}
+
+function PlayIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true">
+      <polygon points="7 4 21 12 7 20 7 4" />
+    </svg>
+  );
+}
+
+function PauseIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true">
+      <rect x="6" y="4" width="4" height="16" rx="1" />
+      <rect x="14" y="4" width="4" height="16" rx="1" />
+    </svg>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <polyline points="20 6 9 17 4 12" />
+    </svg>
+  );
+}
+
+function ModeIcon({ id }: { id: ModeId }) {
+  const common = { viewBox: "0 0 24 24", width: 26, height: 26, fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
+  if (id === "everyday") {
+    return (
+      <svg {...common}>
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        <path d="M8 9h8M8 13h5" />
+      </svg>
+    );
+  }
+  if (id === "story") {
+    return (
+      <svg {...common}>
+        <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+      </svg>
+    );
+  }
+  if (id === "study") {
+    return (
+      <svg {...common}>
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...common}>
+      <polyline points="16 18 22 12 16 6" />
+      <polyline points="8 6 2 12 8 18" />
+    </svg>
+  );
+}
+
+interface ResultState {
+  audio: string;
+  cleaned: string;
+  fixes: string[];
+  shieldMs: number;
+  chunks: number;
+  cached?: boolean;
+  source: "example" | "live";
+}
+
+export function Home() {
+  const [mode, setMode] = useState<ModeId | null>(() => {
+    try {
+      return modeById(localStorage.getItem("cv-mode"))?.id ?? null;
+    } catch {
+      return null;
+    }
+  });
+  const [examples, setExamples] = useState<ConsumerExample[]>([]);
+  const [text, setText] = useState("");
+  const [language, setLanguage] = useState<string>(() => detectLanguage());
+  const [phase, setPhase] = useState<"idle" | "loading" | "done" | "error">("idle");
+  const [result, setResult] = useState<ResultState | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [fallback, setFallback] = useState<{ cleaned: string; fixes: string[] } | null>(null);
+  const [speaking, setSpeaking] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [copied, setCopied] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const resultRef = useRef<HTMLDivElement | null>(null);
+  const reduce = useReducedMotion();
+
+  useEffect(() => {
+    loadConsumerExamples().then(setExamples).catch(() => setExamples([]));
+  }, []);
+
+  useEffect(() => {
+    const a = audioRef.current;
+    if (!a || !result) return;
+    a.src = result.audio;
+    a.currentTime = 0;
+    setProgress(0);
+    a.play().catch(() => {});
+    const t = setTimeout(() => resultRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" }), 80);
+    return () => clearTimeout(t);
+  }, [result, reduce]);
+
+  const modeDef = modeById(mode);
+  const modeExamples = useMemo(() => {
+    if (!modeDef) return [];
+    return modeDef.exampleIds.map((id) => examples.find((e) => e.id === id)).filter((e): e is ConsumerExample => Boolean(e));
+  }, [modeDef, examples]);
+
+  const chooseMode = (id: ModeId) => {
+    setMode(id);
+    try {
+      localStorage.setItem("cv-mode", id);
+    } catch {
+      /* ignore */
+    }
+    setResult(null);
+    setPhase("idle");
+    setError(null);
+    setFallback(null);
+  };
+
+  const changeMode = () => {
+    setMode(null);
+    setResult(null);
+    setPhase("idle");
+    setError(null);
+    setFallback(null);
+  };
+
+  const pickExample = (ex: ConsumerExample) => {
+    setText(ex.text);
+    setLanguage(ex.language);
+    setError(null);
+    setFallback(null);
+    setResult({ audio: audioUrl(ex.audioFile), cleaned: ex.cleaned, fixes: ex.fixes, shieldMs: ex.shieldMs, chunks: ex.chunks, source: "example" });
+    setPhase("done");
+  };
+
+  const onListen = async () => {
+    const t = text.trim();
+    if (!t) {
+      setError("Paste or type some text first.");
+      return;
+    }
+    setError(null);
+    setFallback(null);
+    setCopied(false);
+    const ex = examples.find((e) => e.text === t && e.language === language) ?? examples.find((e) => e.text === t);
+    if (ex) {
+      setResult({ audio: audioUrl(ex.audioFile), cleaned: ex.cleaned, fixes: ex.fixes, shieldMs: ex.shieldMs, chunks: ex.chunks, source: "example" });
+      setPhase("done");
+      return;
+    }
+    setPhase("loading");
+    setResult(null);
+    try {
+      const r = await readText({ text: t, language, mode: mode ?? "everyday" });
+      setResult({ audio: r.audio, cleaned: r.cleaned, fixes: r.fixes, shieldMs: r.shieldMs, chunks: r.chunks, cached: r.cached, source: "live" });
+      setPhase("done");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Something went wrong. Please try again.");
+      setPhase("error");
+      try {
+        const rules = await loadShieldRules();
+        const sh = runShield(t, rules);
+        setFallback({ cleaned: sh.text, fixes: plainFixes(sh.applied) });
+      } catch {
+        /* ignore */
+      }
+    }
+  };
+
+  const togglePlay = () => {
+    const a = audioRef.current;
+    if (!a) return;
+    if (a.paused) a.play().catch(() => {});
+    else a.pause();
+  };
+
+  const copyClean = async () => {
+    if (!result) return;
+    try {
+      await navigator.clipboard.writeText(result.cleaned);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const speakWithDevice = () => {
+    if (!fallback || typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(fallback.cleaned);
+    u.lang = language;
+    u.onstart = () => setSpeaking(true);
+    u.onend = () => setSpeaking(false);
+    window.speechSynthesis.speak(u);
+  };
+
+  if (!mode) {
+    return (
+      <div className="cv-app cv-chooser">
+        <header className="cv-top">
+          <a className="cv-brand" href="#/">
+            <span className="cv-mark">CV</span>
+            <span>ChaosVoice</span>
+          </a>
+          <a className="cv-dev-link" href="#/chaos">For developers</a>
+        </header>
+        <main className="cv-chooser-main">
+          <div className="cv-chooser-art">
+            <Mitthu size={200} />
+          </div>
+          <p className="cv-eyebrow">ChaosVoice</p>
+          <h1>What will you use ChaosVoice for?</h1>
+          <p className="cv-sub">Pick one — you can change it anytime.</p>
+          <div className="cv-mode-grid">
+            {MODES.map((m, i) => (
+              <motion.button
+                key={m.id}
+                type="button"
+                className="cv-mode-card"
+                onClick={() => chooseMode(m.id)}
+                initial={reduce ? false : { opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.05 * i, duration: 0.3 }}
+                whileTap={{ scale: 0.98 }}
+              >
+                <span className="cv-mode-icon"><ModeIcon id={m.id} /></span>
+                <span className="cv-mode-title">{m.title}</span>
+                <span className="cv-mode-blurb">{m.blurb}</span>
+              </motion.button>
+            ))}
+          </div>
+        </main>
+        <footer className="cv-foot">
+          <span>ChaosVoice · Sarvam Year-End Hackathon · Beta Testers track</span>
+          <span><a href="#/method">How we tested it</a> · <a href="https://github.com/Gourav-Shetty/sarvam-break-lab" target="_blank" rel="noreferrer">GitHub ↗</a></span>
+        </footer>
+      </div>
+    );
+  }
+
+  return (
+    <div className="cv-app">
+      <header className="cv-top">
+        <a className="cv-brand" href="#/">
+          <span className="cv-mark">CV</span>
+          <span>ChaosVoice</span>
+        </a>
+        <div className="cv-top-right">
+          <button type="button" className="cv-mode-chip" onClick={changeMode}>Mode: {modeDef?.title} ▾</button>
+          <a className="cv-dev-link" href="#/chaos">For developers</a>
+        </div>
+      </header>
+
+      <main className="cv-main">
+        <section className="cv-hero">
+          <div className="cv-hero-copy">
+            <p className="cv-eyebrow">ChaosVoice · Read it right</p>
+            <h1>Paste it.<br />Hear it right.</h1>
+            <p className="cv-sub">
+              Any text — a bill, a WhatsApp forward, a medicine strip, a story — read aloud properly, in your language.
+              We clean the text before the voice speaks.
+            </p>
+          </div>
+          <div className="cv-hero-art">
+            <Mitthu speaking={speaking} size={260} />
+          </div>
+        </section>
+
+        <section className="cv-card cv-input-card">
+          <label className="cv-label" htmlFor="cv-text">Your text</label>
+          <textarea
+            id="cv-text"
+            className="cv-textarea"
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value);
+              if (phase === "error") {
+                setPhase("idle");
+                setError(null);
+              }
+            }}
+            placeholder={modeDef?.placeholder}
+            rows={5}
+            maxLength={1200}
+            spellCheck={false}
+          />
+          <div className="cv-langs" role="group" aria-label="Language">
+            {LANGUAGES.map((l) => (
+              <button
+                key={l.code}
+                type="button"
+                className={`cv-lang ${language === l.code ? "is-active" : ""}`}
+                aria-pressed={language === l.code}
+                onClick={() => setLanguage(l.code)}
+              >
+                {l.native}
+              </button>
+            ))}
+          </div>
+          <div className="cv-actions">
+            <motion.button type="button" className="cv-listen" onClick={onListen} disabled={phase === "loading"} whileTap={{ scale: 0.97 }} whileHover={{ y: -1 }}>
+              {phase === "loading" ? <span className="cv-spinner" aria-hidden="true" /> : <SpeakerIcon />}
+              {phase === "loading" ? "Cleaning your text…" : "Listen"}
+            </motion.button>
+            <span className="cv-hint">Up to 1,200 characters · 11 languages</span>
+          </div>
+          {error && <p className="cv-error" role="alert">{error}</p>}
+          {modeExamples.length > 0 && (
+            <div className="cv-examples">
+              <span className="cv-examples-label">Try one:</span>
+              {modeExamples.map((ex) => (
+                <button key={ex.id} type="button" className="cv-example" onClick={() => pickExample(ex)}>
+                  {ex.title}
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <AnimatePresence>
+          {result && (
+            <motion.div
+              ref={resultRef}
+              className="cv-card cv-result"
+              initial={reduce ? false : { opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.3 }}
+            >
+              <div className="cv-result-head">
+                <div>
+                  <p className="cv-eyebrow">Read aloud</p>
+                  <h2>{result.source === "example" ? "Here's how it sounds" : "Your text is ready"}</h2>
+                </div>
+                <Mitthu speaking={speaking} size={96} className="cv-result-mitthu" />
+              </div>
+              <div className="cv-player">
+                <button type="button" className="cv-play" onClick={togglePlay} aria-label={playing ? "Pause" : "Play"}>
+                  {playing ? <PauseIcon /> : <PlayIcon />}
+                </button>
+                <div className="cv-wave" aria-hidden="true">
+                  {WAVE_BARS.map((h, i) => (
+                    <span key={i} className={`cv-bar ${speaking ? "is-live" : ""}`} style={{ height: `${h}%`, animationDelay: `${i * 0.045}s` }} />
+                  ))}
+                </div>
+                <span className="cv-time">{fmtTime(progress)} / {fmtTime(duration)}</span>
+              </div>
+              <audio
+                ref={audioRef}
+                onTimeUpdate={(e) => setProgress(e.currentTarget.currentTime)}
+                onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
+                onPlay={() => { setPlaying(true); setSpeaking(true); }}
+                onPause={() => { setPlaying(false); setSpeaking(false); }}
+                onEnded={() => { setPlaying(false); setSpeaking(false); setProgress(0); }}
+              />
+              <div className="cv-fixes">
+                <h3>{result.fixes.length > 0 ? `We fixed ${result.fixes.length} thing${result.fixes.length === 1 ? "" : "s"}` : "Your text was already clean"}</h3>
+                {result.fixes.length > 0 && (
+                  <ul>
+                    {result.fixes.map((f, i) => (
+                      <motion.li key={f} initial={reduce ? false : { opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.08 * i, duration: 0.25 }}>
+                        <CheckIcon /> <span>{f}</span>
+                      </motion.li>
+                    ))}
+                  </ul>
+                )}
+                <p className="cv-meta">
+                  Cleaned in {result.shieldMs.toFixed(2)} ms · {result.chunks} part{result.chunks === 1 ? "" : "s"}
+                  {result.cached ? " · instant replay" : ""}
+                </p>
+              </div>
+              <div className="cv-result-actions">
+                <button type="button" className="cv-btn cv-btn-primary" onClick={togglePlay}>{playing ? "Pause" : "Play again"}</button>
+                <button type="button" className="cv-btn" onClick={copyClean}>{copied ? "Copied!" : "Copy clean text"}</button>
+                <button
+                  type="button"
+                  className="cv-btn cv-btn-ghost"
+                  onClick={() => {
+                    setResult(null);
+                    setPhase("idle");
+                    setText("");
+                    setError(null);
+                    setFallback(null);
+                  }}
+                >
+                  Try another
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {fallback && !result && (
+          <section className="cv-card cv-result">
+            <p className="cv-eyebrow">Cleaned on your device</p>
+            <h2>The live voice is busy right now</h2>
+            <p className="cv-sub">We still cleaned your text here in your browser. You can hear it with your device voice, or try again in a moment.</p>
+            <div className="cv-fixes">
+              <h3>{fallback.fixes.length > 0 ? `We fixed ${fallback.fixes.length} thing${fallback.fixes.length === 1 ? "" : "s"}` : "Your text was already clean"}</h3>
+              {fallback.fixes.length > 0 && (
+                <ul>
+                  {fallback.fixes.map((f) => (
+                    <li key={f}><CheckIcon /> <span>{f}</span></li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <div className="cv-result-actions">
+              <button type="button" className="cv-btn cv-btn-primary" onClick={speakWithDevice}>Hear with device voice</button>
+              <button type="button" className="cv-btn" onClick={onListen}>Try again</button>
+            </div>
+          </section>
+        )}
+
+        <section className="cv-trust">
+          <p>
+            <strong>Why it sounds right:</strong> we tested 54 tricky texts on Sarvam's latest TTS model, found 25 ways it
+            breaks, and built a cleaner that fixes them before the voice speaks — in under a millisecond.
+          </p>
+          <a href="#/method">How we tested it →</a>
+        </section>
+      </main>
+
+      <footer className="cv-foot">
+        <span>ChaosVoice · Sarvam Year-End Hackathon · Beta Testers track</span>
+        <span>
+          <a href="#/chaos">For developers</a> · <a href="#/method">How we tested it</a> ·{" "}
+          <a href="https://github.com/Gourav-Shetty/sarvam-break-lab" target="_blank" rel="noreferrer">GitHub ↗</a>
+        </span>
+      </footer>
+    </div>
+  );
+}

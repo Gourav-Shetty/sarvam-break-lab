@@ -393,6 +393,7 @@ function extractFigures(text: string): string[] {
   const prose = text
     .replace(/\[[^\]]*\]/g, " ")
     .replace(/\b[A-Za-z][A-Za-z0-9]*(?:[-_.][A-Za-z0-9]+)+\b/g, " ")
+    .replace(/\b[A-Za-z]+\d+[A-Za-z0-9]*\b/g, " ")
     .replace(/\b\d{4}-\d{2}-\d{2}\b/g, " ");
   const tokens = prose.match(/\d[\d,]*(?:\.\d+)?/g) ?? [];
   return tokens.map(canonicalFigure);

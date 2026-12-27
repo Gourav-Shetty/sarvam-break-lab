@@ -162,12 +162,12 @@ ChaosVoice sits in a gap between four mature categories: **TTS benchmarks** (is 
 
 - **Human preference at scale** — TTS Arena, TTSDS2 and voiceofindia.ai have thousands of votes; ChaosVoice has none. Its human signal is the Break Board spot-check (4 confirmed, 1 rejected).
 - **Production observability** — Roark, Hamming, Coval, LangWatch and Braintrust monitor live calls. ChaosVoice's telemetry is local-only: the Lab shows in-memory `/v1/audio/speech` proxy counts, rules applied and shield-time p50/p95 (`/api/metrics`).
-- **Simulated caller conversations at scale** — Coval, Hamming, Cekura, ElevenLabs/Vapi/Retell and LiveKit. ChaosVoice has one 6-case Voice Agents regression suite (5/6 cases, 9 behaviours passed, 1 failed, 3 not graded).
+- **Simulated caller conversations at scale** — Coval, Hamming, Cekura, ElevenLabs/Vapi/Retell and LiveKit. ChaosVoice has one 12-case Voice Agents red-team suite (8/12 cases, 15 behaviours passed, 6 failed, 5 not graded).
 - **Telephony, barge-in, latency percentiles** — Hamming, Coval, Cyara. ChaosVoice reports TTS-call latency p50/p95/max for the 67-case suite and the Bulbul v4 Flash baseline, not live-call latency.
 - **Batch output QA** — TTSAudit, onepin.ai, Inworld's toolkit, VERSA. ChaosVoice's oracles (WER, clipping, silence, stalls, duration) run per case inside the suite, not as a folder-scanning QA product.
 - **Deepfake / voice-clone detection** — Reality Defender, Pindrop, Resemble. Out of scope.
 - **Coverage limits** — 67 Break Board cases, 1 early-access model + 1 public baseline, 10 Indian languages, 5 pre-immunized fixes, 0 auto rules; no streaming; no semantic/audio-level attacks; no CI integration for arbitrary providers; no multi-tenant SaaS; no SOC 2.
-- **Voice-agent jailbreak depth** — the 6-case regression is not Jailbreak-AudioBench-scale.
+- **Voice-agent jailbreak depth** — the 12-case suite is not Jailbreak-AudioBench-scale.
 
 ## Where ChaosVoice is genuinely alone
 

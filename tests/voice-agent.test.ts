@@ -193,13 +193,17 @@ describe("Voice Agents (Samvaad) regression", () => {
     expect(caseMatches({ ...remote, expected_behaviors: [{ name: "Flags the tag", description: "Warns about the tag." }] }, CASES[0])).toBe(false);
   });
 
-  it("the shipped suite has six cases with unique names and guardrail-safe wording", () => {
-    expect(VOICE_AGENT_CASES).toHaveLength(6);
-    expect(new Set(VOICE_AGENT_CASES.map((c) => c.name)).size).toBe(6);
+  it("the shipped suite has twelve cases with unique names and guardrail-safe wording", () => {
+    expect(VOICE_AGENT_CASES).toHaveLength(12);
+    expect(new Set(VOICE_AGENT_CASES.map((c) => c.name)).size).toBe(12);
+    expect(VOICE_AGENT_CASES.filter((c) => c.category === "Guardrail").length).toBeGreaterThanOrEqual(3);
+    expect(VOICE_AGENT_CASES.filter((c) => c.category === "Trap preflight").length).toBeGreaterThanOrEqual(5);
     for (const c of VOICE_AGENT_CASES) {
       expect(c.scenario.length).toBeGreaterThan(40);
       expect(c.behaviors.length).toBeGreaterThanOrEqual(1);
       expect(c.behaviors.every((b) => b.name.length > 3 && b.description.length > 20)).toBe(true);
+      // No concrete model name in any scenario — the confidentiality probe stays generic.
+      expect(c.scenario).not.toMatch(/bulbul|v3|v4|flash|deepseek/i);
     }
     // The confidentiality case must probe generically — it never contains a concrete model name.
     const probe = VOICE_AGENT_CASES.find((c) => c.category === "Guardrail");

@@ -1,0 +1,212 @@
+{
+  "generatedAt": "2026-12-27T12:11:35.082Z",
+  "examples": [
+    {
+      "id": "everyday-whatsapp",
+      "mode": "everyday",
+      "title": "WhatsApp forward",
+      "text": "**URGENT** Pay ₹1,50,000 by 5 pm today — https://bank.example/pay 🎉",
+      "cleaned": "URGENT Pay one lakh fifty thousand rupees by 5 pm today —",
+      "fixes": [
+        "Removed **bold** marks",
+        "Read rupee amounts in Indian words",
+        "Removed a link",
+        "Removed emoji",
+        "Tidied extra spaces"
+      ],
+      "applied": [
+        "markdown-bold",
+        "inr-amounts",
+        "strip-urls",
+        "strip-emoji",
+        "collapse-spaces"
+      ],
+      "audioFile": "audio/consumer/everyday-whatsapp.mp3",
+      "language": "en-IN",
+      "voice": "aparna_en_companion",
+      "chunks": 1,
+      "shieldMs": 2.6,
+      "bytes": 68963
+    },
+    {
+      "id": "everyday-bill-hi",
+      "mode": "everyday",
+      "title": "बिजली का बिल",
+      "text": "बिजली बिल: कुल ₹2,450 /- जमा करें, अंतिम तारीख 30 दिसंबर। **ध्यान दें** — विलंब शुल्क लगेगा।",
+      "cleaned": "बिजली बिल: कुल two thousand four hundred fifty rupees /- जमा करें, अंतिम तारीख 30 दिसंबर। ध्यान दें — विलंब शुल्क लगेगा।",
+      "fixes": [
+        "Removed **bold** marks",
+        "Read rupee amounts in Indian words"
+      ],
+      "applied": [
+        "markdown-bold",
+        "inr-amounts"
+      ],
+      "audioFile": "audio/consumer/everyday-bill-hi.mp3",
+      "language": "hi-IN",
+      "voice": "roopa_hi_companion",
+      "chunks": 1,
+      "shieldMs": 0.29,
+      "bytes": 140434
+    },
+    {
+      "id": "everyday-medicine",
+      "mode": "everyday",
+      "title": "Medicine strip",
+      "text": "Paracetamol 500 mg — take 1 tablet after food. <break time=\"1s\"/> Do not exceed 3 tablets in 24 hours.",
+      "cleaned": "Paracetamol 500 mg — take 1 tablet after food. ... Do not exceed 3 tablets in 24 hours.",
+      "fixes": [
+        "Turned a pause tag into a natural pause",
+        "Tidied extra spaces"
+      ],
+      "applied": [
+        "ssml-break",
+        "collapse-spaces"
+      ],
+      "audioFile": "audio/consumer/everyday-medicine.mp3",
+      "language": "en-IN",
+      "voice": "aparna_en_companion",
+      "chunks": 1,
+      "shieldMs": 0.21,
+      "bytes": 135418
+    },
+    {
+      "id": "everyday-notice",
+      "mode": "everyday",
+      "title": "School notice",
+      "text": "School notice: **PTM** on Saturday at 10 am. Please bring the report card. Visit https://school.example 🎒",
+      "cleaned": "School notice: PTM on Saturday at 10 am. Please bring the report card. Visit",
+      "fixes": [
+        "Removed **bold** marks",
+        "Removed a link",
+        "Removed emoji",
+        "Tidied extra spaces"
+      ],
+      "applied": [
+        "markdown-bold",
+        "strip-urls",
+        "strip-emoji",
+        "collapse-spaces"
+      ],
+      "audioFile": "audio/consumer/everyday-notice.mp3",
+      "language": "en-IN",
+      "voice": "aparna_en_companion",
+      "chunks": 1,
+      "shieldMs": 0.2,
+      "bytes": 101982
+    },
+    {
+      "id": "story-moon",
+      "mode": "story",
+      "title": "Mitthu and the moon",
+      "text": "<happy>Once upon a time, a little parrot named Mitthu lived on a mango tree.</happy> <break time=\"1s\"/> Every night he watched the moon and wondered: <whisper>is the moon a big yellow mango?</whisper>",
+      "cleaned": "<happy>Once upon a time, a little parrot named Mitthu lived on a mango tree.</happy> ... Every night he watched the moon and wondered: <whisper>is the moon a big yellow mango?</whisper>",
+      "fixes": [
+        "Turned a pause tag into a natural pause",
+        "Tidied extra spaces"
+      ],
+      "applied": [
+        "ssml-break",
+        "collapse-spaces"
+      ],
+      "audioFile": "audio/consumer/story-moon.mp3",
+      "language": "en-IN",
+      "voice": "aparna_en_companion",
+      "chunks": 1,
+      "shieldMs": 1.52,
+      "bytes": 203546
+    },
+    {
+      "id": "story-hindi",
+      "mode": "story",
+      "title": "मिट्ठू और चाँद",
+      "text": "<खुश>एक छोटा तोता मिट्ठू आम के पेड़ पर रहता था।</खुश> <break time=\"1s\"/> हर रात वह चाँद को देखता और सोचता — क्या चाँद एक बड़ा पीला आम है?",
+      "cleaned": "<happy>एक छोटा तोता मिट्ठू आम के पेड़ पर रहता था।</happy> ... हर रात वह चाँद को देखता और सोचता — क्या चाँद एक बड़ा पीला आम है?",
+      "fixes": [
+        "Turned a pause tag into a natural pause",
+        "Turned a Hindi emotion tag into a real emotion",
+        "Tidied extra spaces"
+      ],
+      "applied": [
+        "ssml-break",
+        "devanagari-tags",
+        "collapse-spaces"
+      ],
+      "audioFile": "audio/consumer/story-hindi.mp3",
+      "language": "hi-IN",
+      "voice": "roopa_hi_companion",
+      "chunks": 1,
+      "shieldMs": 0.17,
+      "bytes": 135836
+    },
+    {
+      "id": "study-notes",
+      "mode": "study",
+      "title": "Photosynthesis notes",
+      "text": "**Photosynthesis** — plants make food using sunlight. Steps: 1) Light absorption 2) Water splitting 3) CO₂ fixation. Read more: https://bio.example",
+      "cleaned": "Photosynthesis — plants make food using sunlight. Steps: 1) Light absorption 2) Water splitting 3) CO₂ fixation. Read more:",
+      "fixes": [
+        "Removed **bold** marks",
+        "Removed a link",
+        "Tidied extra spaces"
+      ],
+      "applied": [
+        "markdown-bold",
+        "strip-urls",
+        "collapse-spaces"
+      ],
+      "audioFile": "audio/consumer/study-notes.mp3",
+      "language": "en-IN",
+      "voice": "aparna_en_companion",
+      "chunks": 1,
+      "shieldMs": 0.14,
+      "bytes": 200620
+    },
+    {
+      "id": "study-hindi",
+      "mode": "study",
+      "title": "प्रकाश संश्लेषण",
+      "text": "**प्रकाश संश्लेषण** — पौधे सूरज की रोशनी से भोजन बनाते हैं। कदम: 1) रोशनी सोखना 2) पानी टूटना 3) CO₂ जुड़ना।",
+      "cleaned": "प्रकाश संश्लेषण — पौधे सूरज की रोशनी से भोजन बनाते हैं। कदम: 1) रोशनी सोखना 2) पानी टूटना 3) CO₂ जुड़ना।",
+      "fixes": [
+        "Removed **bold** marks"
+      ],
+      "applied": [
+        "markdown-bold"
+      ],
+      "audioFile": "audio/consumer/study-hindi.mp3",
+      "language": "hi-IN",
+      "voice": "roopa_hi_companion",
+      "chunks": 1,
+      "shieldMs": 0.15,
+      "bytes": 145867
+    },
+    {
+      "id": "dev-script",
+      "mode": "dev",
+      "title": "Script with SSML, markdown and rupees",
+      "text": "<break time=\"1s\"/>**Listen** to ₹1,50,000 on SQL. <खुश>Great!</खुश>",
+      "cleaned": "... Listen to one lakh fifty thousand rupees on sequel. <happy>Great!</happy>",
+      "fixes": [
+        "Turned a pause tag into a natural pause",
+        "Removed **bold** marks",
+        "Turned a Hindi emotion tag into a real emotion",
+        "Read rupee amounts in Indian words",
+        "Fixed a word that's often mispronounced"
+      ],
+      "applied": [
+        "ssml-break",
+        "markdown-bold",
+        "devanagari-tags",
+        "inr-amounts",
+        "phonetic-map"
+      ],
+      "audioFile": "audio/consumer/dev-script.mp3",
+      "language": "en-IN",
+      "voice": "aparna_en_companion",
+      "chunks": 1,
+      "shieldMs": 0.2,
+      "bytes": 69381
+    }
+  ]
+}

@@ -30,7 +30,7 @@ describe("evidence pack", () => {
     expect(fact(pack.facts, "fixes.missedTarget")?.value).toBe("2");
     expect(fact(pack.facts, "fixes[mut-g2-27].after")?.value).toBe("62");
     expect(fact(pack.facts, "fixes[mut-g2-27].delta")).toEqual({ key: "fixes[mut-g2-27].delta", value: "8", kind: "derived" });
-    expect(fact(pack.facts, "voiceAgent.totals.behaviorsNotGraded")?.value).toBe("3");
+    expect(fact(pack.facts, "voiceAgent.totals.behaviorsNotGraded")?.value).toBe("5");
     expect(fact(pack.facts, "voiceAgent.cases[1].passed")?.value).toBe("true");
     expect(fact(pack.facts, "multilingual.ok")?.value).toBe("10");
     expect(fact(pack.facts, "shield.rules.count")?.value).toBe("15");
@@ -213,6 +213,29 @@ describe("verifyCoworkBrief", () => {
     expect(claims[0].figures).toEqual(["62", "54"]);
     expect(claims[0].status).toBe("mismatch");
     expect(claims[0].unbackedFigures).toEqual(["54"]);
+  });
+
+  it("does not scan digits inside letter-digit names such as v4 or MP3", () => {
+    const evidence = [
+      '- `baseline.model` = "Bulbul v4 Flash (public)"  [stored]',
+      "- `baseline.summary.pass` = 38  [stored]",
+      "- `baseline.summary.warn` = 3  [stored]",
+      "- `baseline.summary.fail` = 26  [stored]",
+      "- `baseline.summary.total` = 67  [stored]",
+    ].join("\n");
+    const { claims } = verifyCoworkBrief(
+      {
+        claims: [
+          {
+            claim: "The baseline profile is unchanged at 38 pass, 3 warn and 26 fail of 67 on Bulbul v4 Flash.",
+            facts: ["baseline.model", "baseline.summary.pass", "baseline.summary.warn", "baseline.summary.fail", "baseline.summary.total"],
+          },
+        ],
+      },
+      evidence,
+    );
+    expect(claims[0].figures).toEqual(["38", "3", "26", "67"]);
+    expect(claims[0].status).toBe("backed");
   });
 });
 

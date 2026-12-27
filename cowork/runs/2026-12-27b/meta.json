@@ -1,0 +1,7 @@
+{
+  "skill": "chaosvoice-release-readiness",
+  "agent": "ChaosVoice Release Readiness",
+  "task": "/chaosvoice-release-readiness Using the attached ChaosVoice release evidence pack (`evidence.md`) and your `chaosvoice-release-readiness` skill, write the release-readiness brief for ChaosVoice now: the Markdown brief, then the single fenced JSON block with `verdict`, `headline`, 4–6 `claims` citing fact keys, `risks`, `nextActions` and `gaps`.",
+  "runAt": "2026-12-27T18:20:00+05:30",
+  "evidenceSha256": "fa64a890c04125d42fa0b7bfd6786f5a27f65c2db98dddd7c3b39e01e3bbea8f"
+}

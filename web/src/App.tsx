@@ -5,6 +5,7 @@ import { Ecosystem } from "./pages/Ecosystem";
 import { Method } from "./pages/Method";
 import { Lab } from "./pages/Lab";
 import { Showcase } from "./pages/Showcase";
+import { Home } from "./pages/Home";
 
 function useHashRoute(): string {
   const [hash, setHash] = useState(() => window.location.hash || "#/");
@@ -17,16 +18,37 @@ function useHashRoute(): string {
 }
 
 const NAV = [
-  { route: "", label: "Chaos" },
+  { route: "chaos", label: "Chaos" },
   { route: "board", label: "Break Board" },
   { route: "ecosystem", label: "Ecosystem" },
   { route: "showcase", label: "Showcase" },
   { route: "lab", label: "Lab" },
   { route: "method", label: "Method" },
 ];
+const LAB_ROUTES = NAV.map((n) => n.route);
 
 export function App() {
   const route = useHashRoute();
+
+  // Consumer app at #/ — light, one job: paste it, hear it right.
+  if (route === "") return <Home />;
+
+  if (!LAB_ROUTES.includes(route)) {
+    return (
+      <div className="app">
+        <main className="main">
+          <section className="panel">
+            <h2>Not found</h2>
+            <p>
+              That page does not exist. <a href="#/">Back to ChaosVoice</a>.
+            </p>
+          </section>
+        </main>
+      </div>
+    );
+  }
+
+  // The lab / evidence pages stay as they were, under "For developers".
   return (
     <div className="app">
       <header className="topbar">
@@ -43,22 +65,16 @@ export function App() {
         </nav>
       </header>
       <main className="main">
-        {route === "" && <Chaos />}
+        {route === "chaos" && <Chaos />}
         {route === "board" && <Board />}
         {route === "ecosystem" && <Ecosystem />}
         {route === "showcase" && <Showcase />}
         {route === "lab" && <Lab />}
         {route === "method" && <Method />}
-        {!["", "board", "ecosystem", "showcase", "lab", "method"].includes(route) && (
-          <section className="panel">
-            <h2>Not found</h2>
-            <p>That page does not exist. <a href="#/">Back to ChaosVoice</a>.</p>
-          </section>
-        )}
       </main>
       <footer className="footer">
         <span>
-          ChaosVoice · Sarvam Year-End Hackathon · Beta Testers track ·{" "}
+          ChaosVoice · Sarvam Year-End Hackathon · Beta Testers track · <a href="#/">← ChaosVoice app</a> ·{" "}
           <a href="https://youtu.be/ZlSAupb2uJo" target="_blank" rel="noreferrer">67 s film ↗</a> ·{" "}
           <a href="https://github.com/Gourav-Shetty/sarvam-break-lab" target="_blank" rel="noreferrer">GitHub ↗</a>
         </span>
