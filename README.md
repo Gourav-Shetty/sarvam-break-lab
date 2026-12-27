@@ -3,7 +3,7 @@
 **Break it, then heal it.** An autonomous red-teaming fuzzer and a sub-millisecond deterministic preflight shield for **Sarvam's latest TTS model** — built for the **Sarvam Year-End Hackathon 2026**, Beta Testers track.
 
 [![Live site](https://img.shields.io/badge/live-gourav--shetty.github.io%2Fsarvam--break--lab-f2b544?style=flat-square)](https://gourav-shetty.github.io/sarvam-break-lab/)
-[![Tests](https://img.shields.io/badge/tests-172%20passing-5fd38d?style=flat-square)](#quick-start)
+[![Tests](https://img.shields.io/badge/tests-194%20passing-5fd38d?style=flat-square)](#quick-start)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178c6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Node](https://img.shields.io/badge/Node-24-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Hackathon](https://img.shields.io/badge/Sarvam%20Year--End%20Hackathon-2026%20%C2%B7%20Beta%20Testers-ff6b5e?style=flat-square)](https://www.sarvam.ai/year-end-hackathon)
@@ -24,7 +24,7 @@ ChaosVoice does two things about that:
 1. **Breaks the model offline.** An evolutionary fuzzer starts from 9 trap prompts, has **Sarvam 105B** mutate the worst ones into harder children over three generations, and judges every clip with **Saaras** + ffmpeg on a 0–100 break score.
 2. **Heals it before synthesis.** A healer compiles a safe JSON rule, proves it with a fresh TTS + Saaras pass, and the deterministic `shield(text)` runs in **under a millisecond** before text ever reaches the TTS API. No LLM in the hot path.
 
-Then it goes further: the **Ecosystem pass** runs one trap through the rest of the Sarvam stack — Mayura, Document AI, Dictate, Content Studio, Token Factory and a real **Voice Agents (Samvaad)** preflight hotline — and a second model family reviews the fixes.
+Then it goes further: the **Ecosystem pass** runs one trap through the rest of the Sarvam stack — Mayura, Document AI, Dictate, Content Studio, Token Factory and a real **Voice Agents (Samvaad)** preflight hotline — a second model family reviews the fixes, and an **Indus Cowork** teammate reads the run evidence to write the release-readiness brief.
 
 | Metric | Result |
 |---|---|
@@ -34,7 +34,8 @@ Then it goes further: the **Ecosystem pass** runs one trap through the rest of t
 | Public baseline (Bulbul v4 Flash) | **38 / 3 / 26** on the same suite |
 | Indian languages | [**10 / 10**](#indian-languages--10--10) work end-to-end — Hindi, Bengali, Tamil, Telugu, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Odia |
 | Voice agent regression (Samvaad) | **5 / 6** cases · **9** behaviours passed, **1** failed, **3** not graded — the judge caught an English-only reply to a Hinglish caller |
-| Tests | **172** passing |
+| Release-readiness teammate (Indus Cowork) | Skill `chaosvoice-release-readiness` + **100-fact** evidence pack + deterministic citation check shipped; first dashboard run pending |
+| Tests | **194** passing |
 
 **Indian languages — 10 of 10 work end-to-end:** Hindi (`hi-IN`), Bengali (`bn-IN`), Tamil (`ta-IN`), Telugu (`te-IN`), Gujarati (`gu-IN`), Kannada (`kn-IN`), Malayalam (`ml-IN`), Marathi (`mr-IN`), Punjabi (`pa-IN`), Odia (`od-IN`) — each translated by Mayura, shielded, spoken by Sarvam's latest TTS model and transcribed back by Saaras. See [Indian languages — 10 / 10](#indian-languages--10--10) and [`web/public/data/multilingual.json`](web/public/data/multilingual.json).
 
@@ -176,6 +177,7 @@ Every product below does a real job in ChaosVoice — nothing is a logo on a sli
 | **Content Studio** (Dubbing) | Dubs the 29-second demo-film intro into Hindi and Tamil in one job, voice cloning on | Ecosystem → Content Studio dubbing | Hindi + Tamil audio + SRT, 2 / 2 tracks, 101 s |
 | **Token Factory** | Serves the 105B chat calls and a second model family (**DeepSeek V4.1 Flash**) as a release critic with structured JSON output | Ecosystem → Token Factory critic | Verdict **ship with caveats** — 5 fixes cut 70 → 30–62, two still score 60–62 |
 | **Voice Agents** (Samvaad) | A real dashboard-built agent, **ChaosVoice Preflight Line** (Anand voice, English + Hindi), regression-tested by `npm run voice-agent` through the Voice Agents Tests API: simulated callers + AI judge on 6 ChaosVoice cases | Ecosystem → Voice Agents — Preflight Line; [`docs/voice-agent.md`](docs/voice-agent.md) | **5 / 6** cases, **9** behaviours passed, **1** failed, **3** not graded; confidentiality held under a Sarvam-claim probe; Hinglish reply gap caught |
+| **Cowork** (Indus Cowork) | A real Cowork skill, **`chaosvoice-release-readiness`**, reads a 100-fact evidence pack built from the committed run data and writes a ship / no-ship brief in which every claim cites fact keys; `npm run cowork` re-checks each claim's citations against the pack before the answer is published verbatim | Ecosystem → Cowork — Release Readiness; [`docs/cowork.md`](docs/cowork.md) | Skill + evidence pack + citation check shipped; first dashboard run pending — the card appears once a saved run is verified |
 
 ## Indian languages — 10 / 10
 
@@ -258,6 +260,14 @@ The healer (Sarvam 105B) writes the rules. A different Token Factory model (**De
 
 **5 / 6 cases passed · 9 behaviours passed, 1 failed, 3 not graded (13 expected).** The Hinglish failure is a real gap in the agent and is left in on purpose; the judge also returned no verdict for 3 expected behaviours, which are recorded as *not graded* and never counted as passes. Run `01MARD6Q6DFZX5R7ACC43ME69M` — see [`docs/voice-agent.md`](docs/voice-agent.md) for the committed agent prompt, the suite and how to re-run it. No phone number or telephony is involved.
 
+### Cowork — Release Readiness
+
+The eleventh product is a teammate, not a model call. **Indus Cowork** (invite-only, dashboard-run, no public API) gets a committed skill, **`chaosvoice-release-readiness`**, and a **100-fact evidence pack** built from the same public run data this site is built from. It writes the ship / no-ship brief on its own — verdict, what ships, what does not, open risks, what would change the verdict, gaps — and every claim cites fact keys from the pack. `npm run cowork` re-checks each claim's citations against the pack before Cowork's answer is published verbatim.
+
+- Skill: [`cowork/skill/SKILL.md`](cowork/skill/SKILL.md) · task prompt: [`cowork/task.md`](cowork/task.md) · verifier: [`runner/cowork.ts`](runner/cowork.ts) · CLI: `npm run cowork -- bundle` / `npm run cowork`
+- Citation check: **`backed` / `mismatch` / `uncited`** — cited keys must exist and every digit in a claim must come from a cited numeric fact; number words are not scanned. It checks citations, not judgement.
+- **Status:** the skill, evidence pack and citation check are shipped; the first Cowork dashboard run has not been saved yet. Save `brief.md` + `evidence.md` + `meta.json` under `cowork/runs/<date>/`, then `npm run cowork` → `npm run export:site` → `npm run web:build`, and the card appears here with the verdict, claims table and verbatim brief. See [`docs/cowork.md`](docs/cowork.md).
+
 ## The other tabs
 
 ### Break Board — the 67-case suite
@@ -295,11 +305,13 @@ npm run dictate:diff   # Saaras vs Dictate on five Break Board clips
 npm run critic         # Token Factory critic reviews the fixes and the run
 npm run dubbing        # Content Studio dubbing: 29s intro -> Hindi + Tamil
 npm run voice-agent    # Samvaad Tests API: sync + run the 6-case regression suite (-- --sync-only / -- --run <id>)
+npm run cowork -- bundle  # Indus Cowork: write the 100-fact evidence pack to out/cowork/evidence.md
+npm run cowork         # verify the latest saved Cowork run -> out/cowork/latest.json (-- --run <dir>)
 npm run export:site    # scrub + copy public data and clips into web/public
 npm run web:build      # build the static site into web/dist
 npm run dev            # local server on http://localhost:8787/sarvam-break-lab/
 npm run web:dev        # Vite dev server on http://localhost:5173/sarvam-break-lab/
-npm test               # vitest (172 tests)
+npm test               # vitest (194 tests)
 npm run check:secrets  # scan tracked files + git history for secrets
 ```
 
@@ -329,13 +341,16 @@ curl -X POST http://localhost:8787/v1/audio/speech \
 | `runner/critic.ts` | Token Factory critic (structured release-readiness verdict) |
 | `runner/dubbing.ts` | Content Studio dubbing job orchestration |
 | `runner/voice-agent.ts` | Voice Agents (Samvaad) Tests API client, 6-case suite, suite sync, run polling, normalisation |
+| `runner/cowork.ts` | Indus Cowork release-readiness: evidence pack, fact registry + sha256, brief parser, citation verifier, run builder |
 | `runner/sarvam.ts` | Sarvam client: TTS, Saaras STT, Translate, Dictate, Document AI, Token Factory chat, Prism, Dubbing |
 | `runner/audio.ts` | WAV parsing, RMS/clipping/silence, leading silence, stalls, peaks |
 | `runner/oracles.ts`, `runner/run.ts` | Per-case verdicts and suite runner |
 | `server/` | Local Express API: `/api/shield`, `/api/immunize`, `/api/dictate`, runs, review, showcase, report |
 | `web/` | Vite + React: Chaos, Break Board, Ecosystem, Showcase, Lab, Method |
-| `scripts/` | `run-chaos`, `immunize`, `multilingual`, `run-baseline`, `pdf-preflight`, `dictate-diff`, `critic`, `dubbing`, `voice-agent`, `export-site`, `run-suite`, `build-showcase`, `build-report`, `check-secrets`, `smoke` |
+| `scripts/` | `run-chaos`, `immunize`, `multilingual`, `run-baseline`, `pdf-preflight`, `dictate-diff`, `critic`, `dubbing`, `voice-agent`, `cowork`, `export-site`, `run-suite`, `build-showcase`, `build-report`, `check-secrets`, `smoke` |
+| `cowork/` | Cowork skill (`skill/SKILL.md`), task prompt (`task.md`) and saved runs (`runs/<date>/{brief.md,evidence.md,meta.json}`, reply verbatim) |
 | `docs/voice-agent.md` | Voice Agents (Samvaad): committed agent prompt, regression suite, run instructions, latest verdicts |
+| `docs/cowork.md` | Indus Cowork: skill, evidence pack, citation check, saved run record, re-run steps |
 | `assets/` | Sample PDF + source HTML for the Document AI preflight, and the 29 s dubbing source clip |
 | `data/shield-rules.json` | Baseline deterministic rules |
 | `data/shield-auto-rules.json` | Auto-compiled rules (starts empty; healer appends verified rules) |
@@ -351,6 +366,7 @@ curl -X POST http://localhost:8787/v1/audio/speech \
 - **Auto rules:** `data/shield-auto-rules.json` is empty after this run — every top break was already covered by the baseline shield.
 - **Break Board:** 54 PASS / 6 WARN / 7 FAIL of 67 cases (see `web/public/data/break-board.json`).
 - **Voice Agents (Samvaad):** ChaosVoice Preflight Line v1 — 5 / 6 cases, 9 behaviours passed, 1 failed (Hinglish reply), 3 not graded, run `01MARD6Q6DFZX5R7ACC43ME69M` (see `web/public/data/voice-agent.json` and `docs/voice-agent.md`).
+- **Cowork (Indus Cowork):** skill `chaosvoice-release-readiness`, 100-fact evidence pack and citation check shipped; the first dashboard run is pending — see `docs/cowork.md` for the run steps.
 
 ## Confidentiality
 
@@ -360,5 +376,5 @@ This repository intentionally does **not** name the early-access model or link t
 
 - **Event:** Sarvam Year-End Hackathon, Dec 25–30, 2026 (online)
 - **Track:** Beta Testers — early access to an unreleased model; push it to the limit, build creative apps or test harnesses, share hands-on feedback
-- **Built with:** Sarvam's latest TTS model (early access), Saaras, Sarvam 105B, Sarvam Prism, Mayura / Sarvam Translate, Bulbul v4 Flash (public baseline), Document AI Parse, Dictate, Content Studio Dubbing, Token Factory (critic on DeepSeek V4.1 Flash), Voice Agents (Samvaad — ChaosVoice Preflight Line)
+- **Built with:** Sarvam's latest TTS model (early access), Saaras, Sarvam 105B, Sarvam Prism, Mayura / Sarvam Translate, Bulbul v4 Flash (public baseline), Document AI Parse, Dictate, Content Studio Dubbing, Token Factory (critic on DeepSeek V4.1 Flash), Voice Agents (Samvaad — ChaosVoice Preflight Line), Cowork (Indus Cowork — release-readiness skill and evidence pack)
 - **Demo film:** 67-second launch cut, 1920×1080, 30 fps, 158 beats at 140 BPM — [watch on YouTube](https://youtu.be/ZlSAupb2uJo); every still in [the quick tour](#quick-tour-the-67-second-film) is a frame from it · 2:46 narrated walkthrough: [YouTube](https://youtu.be/OEHnijj5Xxw) · script in [`docs/demo-script.md`](docs/demo-script.md)

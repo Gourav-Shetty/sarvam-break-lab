@@ -19,11 +19,11 @@ Prepare these fields:
 - **Track** — **Beta Testers**
 - **Project name** — ChaosVoice
 - **Problem statement** — "Beta testers get early access to an unreleased TTS model; there is no systematic way to find where it breaks, prove it, or patch it before recorded audio ships."
-- **Project description** — autonomous red-teaming fuzzer (8 seeds → 105B mutator → 3 generations → Saaras + ffmpeg judge) + sub-millisecond deterministic preflight shield (`shield(text)`) + healer that compiles and verifies safe JSON rules + Attack Tree / dual-waveform / Immunize UI + cloud runner. Ecosystem pass: Mayura 10-language expansion, Prism triage, Bulbul v4 Flash baseline, Document AI PDF preflight, Dictate differential + mic, Content Studio dubbing (Hindi + Tamil), Token Factory critic, and a real Voice Agents (Samvaad) agent — ChaosVoice Preflight Line — regression-tested through the Voice Agents Tests API (5/6 cases, 9 behaviours passed, 1 failed, 3 not graded).
+- **Project description** — autonomous red-teaming fuzzer (8 seeds → 105B mutator → 3 generations → Saaras + ffmpeg judge) + sub-millisecond deterministic preflight shield (`shield(text)`) + healer that compiles and verifies safe JSON rules + Attack Tree / dual-waveform / Immunize UI + cloud runner. Ecosystem pass: Mayura 10-language expansion, Prism triage, Bulbul v4 Flash baseline, Document AI PDF preflight, Dictate differential + mic, Content Studio dubbing (Hindi + Tamil), Token Factory critic, a real Voice Agents (Samvaad) agent — ChaosVoice Preflight Line — regression-tested through the Voice Agents Tests API (5/6 cases, 9 behaviours passed, 1 failed, 3 not graded), and an Indus Cowork release-readiness skill (`chaosvoice-release-readiness`) that reads a 100-fact evidence pack and writes a cited ship / no-ship brief, re-checked by a deterministic citation verifier.
 - **GitHub URL** — https://github.com/Gourav-Shetty/sarvam-break-lab
 - **Live demo URL** — https://gourav-shetty.github.io/sarvam-break-lab/
 - **Demo video URL** — **https://youtu.be/ZlSAupb2uJo** — 67-second launch film, 1920×1080, 30 fps (YouTube title: "ChaosVoice - One Sentence Breaks The Voice"); source `C:\Users\unusu\chaosvoice-video\v5\output\cut-v5-1080p.mp4`, phone copy `cut-v5-720p.mp4`. **Note the video ID is `ZlSAupb2uJo` (lowercase L after Z, not capital I).** Long narrated walkthrough (2:46): https://youtu.be/OEHnijj5Xxw (source `output\cut-v4.mp4`). README uses 13 stills from the v5 film (`docs/assets/film/`).
-- **Sarvam products used (10)** — Sarvam's latest TTS model (early access), Saaras (STT judge), Sarvam 105B (mutator + healer), Sarvam Prism (triage + script-variant choice), Mayura / Sarvam Translate (10-language expansion), Bulbul v4 Flash (public baseline), Document AI Parse (PDF preflight), Dictate (finished-text differential + mic), Content Studio Dubbing (Hindi + Tamil), Token Factory (critic on DeepSeek V4.1 Flash), **Voice Agents (Samvaad)** — ChaosVoice Preflight Line agent, regression-tested via the Voice Agents Tests API (`runner/voice-agent.ts`, `docs/voice-agent.md`, Ecosystem → Voice Agents — Preflight Line). **Tick Voice Agents on the form** — it is real usage now; Cowork stays unticked.
+- **Sarvam products used (11)** — Sarvam's latest TTS model (early access), Saaras (STT judge), Sarvam 105B (mutator + healer), Sarvam Prism (triage + script-variant choice), Mayura / Sarvam Translate (10-language expansion), Bulbul v4 Flash (public baseline), Document AI Parse (PDF preflight), Dictate (finished-text differential + mic), Content Studio Dubbing (Hindi + Tamil), Token Factory (critic on DeepSeek V4.1 Flash), **Voice Agents (Samvaad)** — ChaosVoice Preflight Line agent, regression-tested via the Voice Agents Tests API (`runner/voice-agent.ts`, `docs/voice-agent.md`, Ecosystem → Voice Agents — Preflight Line), and **Cowork** (Indus Cowork) — the `chaosvoice-release-readiness` skill, 100-fact evidence pack and citation verifier (`cowork/`, `runner/cowork.ts`, `docs/cowork.md`, Ecosystem → Cowork — Release Readiness once the first saved run is published). **Tick Voice Agents and Cowork on the form** — both are real usage now.
 
 ## 2. Product feedback form (+10 leaderboard points)
 
@@ -39,7 +39,8 @@ Open https://tally.so/r/EqK2bo and paste from `out/feedback-report.md`:
 - [ ] Send an update via the form marking the project **Shipped** (README + live link + demo video)
 - [ ] Post 1 from `docs/social-posts.md`, then add its link via "Add a social post"
 - [ ] Post 2 from `docs/social-posts.md`, then add its link via "Add a social post"
-- [ ] Confirm the leaderboard reflects the current points page: progress (up to 50), products (10 products = 65), streak (5/day + 15 bonus), share (4/post up to 5 posts/day), feedback 10, Indian languages 20, live link 10, demo video 10 + README 5
+- [ ] Confirm the leaderboard reflects the current points page: progress (up to 50), products (11 products = 70 once the update is reviewed), streak (5/day + 15 bonus), share (4/post up to 5 posts/day), feedback 10, Indian languages 20, live link 10, demo video 10 + README 5
+- [ ] Tick **Cowork** on the leaderboard "Update your project" form (all 11 products incl. Voice Agents) — the board counts products from that form
 
 ## 4. Daily commits (streak, 3 pts/day, Dec 25–29)
 
@@ -63,8 +64,8 @@ npm run web:build
 - [ ] All tests pass
 - [ ] Secret check prints `clean`
 - [ ] Live URL loads and shows the latest ChaosVoice run (54 nodes / 25 breaks / max 70 / 5 immunized)
-- [ ] Ecosystem tab loads: Document AI preflight, Dictate differential, Content Studio dubbing, Token Factory critic, **Voice Agents — Preflight Line** (5/6 cases, 1 Hinglish failure, 3 not graded)
-- [ ] Hero shows 10 products including Voice Agents (Samvaad)
+- [ ] Ecosystem tab loads: Document AI preflight, Dictate differential, Content Studio dubbing, Token Factory critic, **Voice Agents — Preflight Line** (5/6 cases, 1 Hinglish failure, 3 not graded), **Cowork — Release Readiness** (once the first saved run is verified)
+- [ ] Hero shows 11 products including Voice Agents (Samvaad) and Cowork
 - [ ] README has the live link and no model ID / preview URL
 - [ ] Demo video does not show the model ID or preview URL
 
