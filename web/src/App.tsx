@@ -57,8 +57,15 @@ export function App() {
         )}
       </main>
       <footer className="footer">
-        <span>ChaosVoice · Sarvam Year-End Hackathon · Beta Testers track</span>
-        <span>Built with Sarvam's latest TTS model, Saaras, Sarvam 105B, Sarvam Prism, Mayura, Document AI, Dictate, Content Studio and Token Factory.</span>
+        <span>
+          ChaosVoice · Sarvam Year-End Hackathon · Beta Testers track ·{" "}
+          <a href="https://youtu.be/ZlSAupb2uJo" target="_blank" rel="noreferrer">67 s film ↗</a> ·{" "}
+          <a href="https://github.com/Gourav-Shetty/sarvam-break-lab" target="_blank" rel="noreferrer">GitHub ↗</a>
+        </span>
+        <span>
+          Built with Sarvam's latest TTS model, Saaras, Sarvam 105B, Sarvam Prism, Mayura, Bulbul v4 Flash (baseline),
+          Document AI, Dictate, Content Studio, Token Factory, Voice Agents (Samvaad) and Indus Cowork.
+        </span>
       </footer>
     </div>
   );

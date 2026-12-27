@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { CaseResult, RunResult } from "../../../runner/types";
 import { DictateMic } from "../components/DictateMic";
 import { formatMs, verdictClass } from "../lib/format";
+import { hasLocalApi } from "../lib/runtime";
 
 interface RunState {
   status: "running" | "done" | "error";
@@ -19,7 +20,8 @@ function audioSrc(c: CaseResult): string | null {
 }
 
 export function Lab() {
-  const [serverUp, setServerUp] = useState<boolean | null>(null);
+  // Only the local server (8787) and the Vite dev proxy (5173) have /api — the static Pages deploy does not.
+  const [serverUp, setServerUp] = useState<boolean | null>(() => (hasLocalApi() ? null : false));
   const [storeId, setStoreId] = useState<string | null>(null);
   const [state, setState] = useState<RunState | null>(null);
   const [starting, setStarting] = useState(false);
@@ -27,6 +29,7 @@ export function Lab() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!hasLocalApi()) return;
     fetch("/api/health")
       .then((r) => setServerUp(r.ok))
       .catch(() => setServerUp(false));
@@ -98,13 +101,51 @@ export function Lab() {
 
   if (serverUp === false) {
     return (
-      <section className="panel">
-        <h2>Local server not running</h2>
-        <p className="muted">
-          The Lab runs the suite on your machine so the API key never leaves it. Start the server with <code>npm run dev</code>{" "}
-          and open <code>http://localhost:8787</code> (or run <code>npm run web:dev</code> for hot reload).
-        </p>
-      </section>
+      <div className="lab">
+        <section className="hero">
+          <p className="eyebrow">Local runner</p>
+          <h1>Lab</h1>
+          <p className="lede">
+            The Lab runs the 67-case suite against Sarvam's latest TTS model on your machine, so your API key never
+            leaves it. The full runner needs the local server — the deterministic shield already runs here in your
+            browser.
+          </p>
+        </section>
+        <div className="why-grid">
+          <div className="why-card">
+            <h3>Try the shield now — no install</h3>
+            <p>
+              The <a href="#/">Shield Playground</a> on the Chaos tab runs the same <code>shield()</code> engine in your
+              browser: pick a real break or paste your own text and see the healed text, the rules applied and the
+              elapsed time. The <a href="#/board">Break Board</a> and <a href="#/ecosystem">Ecosystem</a> tabs show
+              the full committed runs.
+            </p>
+          </div>
+          <div className="why-card">
+            <h3>Run the full Lab locally</h3>
+            <ol>
+              <li><code>git clone https://github.com/Gourav-Shetty/sarvam-break-lab</code> and <code>cd sarvam-break-lab</code></li>
+              <li><code>npm install</code>; copy <code>.env.example</code> to <code>.env</code> and fill in your keys</li>
+              <li><code>npm run dev</code> → open <code>http://localhost:8787/sarvam-break-lab/#/lab</code></li>
+            </ol>
+          </div>
+        </div>
+        <section className="section">
+          <h2>What the local Lab adds</h2>
+          <ul className="limits-list">
+            <li><strong>Run the suite</strong> — 67 Break Board cases against the early-access model, verdicts landing as they finish.</li>
+            <li><strong>Review</strong> — spot-check the subjective calls with your own ears: confirm, reject or skip each one.</li>
+            <li><strong>Dictate mic</strong> — record a line and compare Saaras with Dictate side by side.</li>
+            <li><strong>Immunize live</strong> — let 105B heal any node and prove the fix with a fresh TTS + Saaras pass.</li>
+          </ul>
+          <p className="meta">
+            Setup steps are in the{" "}
+            <a href="https://github.com/Gourav-Shetty/sarvam-break-lab#quick-start" target="_blank" rel="noreferrer">README ↗</a>{" "}
+            · <a href="https://youtu.be/ZlSAupb2uJo" target="_blank" rel="noreferrer">67 s film ↗</a> ·{" "}
+            <a href="https://github.com/Gourav-Shetty/sarvam-break-lab" target="_blank" rel="noreferrer">GitHub ↗</a>
+          </p>
+        </section>
+      </div>
     );
   }
 

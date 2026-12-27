@@ -9,6 +9,7 @@ import { AttackFlow } from "../components/AttackFlow";
 import { NodeDrawer } from "../components/NodeDrawer";
 import { PreRequestCheckCard } from "../components/PreRequestCheckCard";
 import { formatMs, verdictClass } from "../lib/format";
+import { hasLocalApi } from "../lib/runtime";
 
 const DEFAULT_SHIELD_TEXT = '<break time="1s"/>**Listen** to ₹1,50,000 on SQL.';
 
@@ -53,6 +54,7 @@ export function Chaos() {
   const [liveItem, setLiveItem] = useState<ImmunizedPublic | null>(null);
   const [liveStatus, setLiveStatus] = useState<string | null>(null);
   const [liveBusy, setLiveBusy] = useState(false);
+  const liveApi = hasLocalApi();
 
   useEffect(() => {
     loadChaos().then(setChaos).catch(() => setChaos(null));
@@ -137,7 +139,9 @@ export function Chaos() {
         </div>
         <p className="meta">
           Run {chaos.runId} · {chaos.nodes.length} nodes · {chaos.summary.breaks} breaks (score ≥ 35) ·{" "}
-          <a href="#/ecosystem">Ecosystem pass: Document AI, Dictate, dubbing, critic →</a>
+          <a href="#/ecosystem">Ecosystem pass: Document AI, Dictate, dubbing, critic →</a> ·{" "}
+          <a href="https://youtu.be/ZlSAupb2uJo" target="_blank" rel="noreferrer">67 s film ↗</a> ·{" "}
+          <a href="https://github.com/Gourav-Shetty/sarvam-break-lab" target="_blank" rel="noreferrer">GitHub ↗</a>
         </p>
       </section>
 
@@ -352,9 +356,13 @@ export function Chaos() {
               <>
                 <div className="immunize-head">
                   <h3>⚡ Immunize</h3>
-                  <button className="btn primary" onClick={immunizeLive} disabled={liveBusy}>
-                    {liveBusy ? "Healing…" : "Immunize live"}
-                  </button>
+                  {liveApi ? (
+                    <button className="btn primary" onClick={immunizeLive} disabled={liveBusy}>
+                      {liveBusy ? "Healing…" : "Immunize live"}
+                    </button>
+                  ) : (
+                    <span className="badge">live healing needs the local server</span>
+                  )}
                 </div>
                 <p className="muted">
                   No precomputed rule for this node. On the static site, immunized examples are pre-cached; run{" "}

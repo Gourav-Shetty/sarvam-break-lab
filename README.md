@@ -3,7 +3,7 @@
 **Break it, then heal it.** An autonomous red-teaming fuzzer and a sub-millisecond deterministic preflight shield for **Sarvam's latest TTS model** — built for the **Sarvam Year-End Hackathon 2026**, Beta Testers track.
 
 [![Live site](https://img.shields.io/badge/live-gourav--shetty.github.io%2Fsarvam--break--lab-f2b544?style=flat-square)](https://gourav-shetty.github.io/sarvam-break-lab/)
-[![Tests](https://img.shields.io/badge/tests-197%20passing-5fd38d?style=flat-square)](#quick-start)
+[![Tests](https://img.shields.io/badge/tests-198%20passing-5fd38d?style=flat-square)](#quick-start)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178c6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Node](https://img.shields.io/badge/Node-24-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Hackathon](https://img.shields.io/badge/Sarvam%20Year--End%20Hackathon-2026%20%C2%B7%20Beta%20Testers-ff6b5e?style=flat-square)](https://www.sarvam.ai/year-end-hackathon)
@@ -12,6 +12,8 @@
 *(The repo is named `sarvam-break-lab`; the product is ChaosVoice.)*
 
 **Demo film (67 s):** [watch on YouTube](https://youtu.be/ZlSAupb2uJo) — every still below is a frame from it · **long walkthrough (2:46):** [watch on YouTube](https://youtu.be/OEHnijj5Xxw)
+
+**Try it live (no install):** [open ChaosVoice](https://gourav-shetty.github.io/sarvam-break-lab/) → click any node in the Attack Tree to hear the break, the healed clip and the rules applied · type in the **Shield Playground** on the Chaos tab (runs `shield()` in your browser, no backend) · browse the [Break Board](https://gourav-shetty.github.io/sarvam-break-lab/#/board), the [Ecosystem pass](https://gourav-shetty.github.io/sarvam-break-lab/#/ecosystem) (11 products) and the [Method](https://gourav-shetty.github.io/sarvam-break-lab/#/method). The **Lab** tab explains the local runner, which needs `npm run dev`.
 
 ![ChaosVoice — title frame from the 67-second launch film](docs/assets/film/01-brand.png)
 
@@ -35,7 +37,7 @@ Then it goes further: the **Ecosystem pass** runs one trap through the rest of t
 | Indian languages | [**10 / 10**](#indian-languages--10--10) work end-to-end — Hindi, Bengali, Tamil, Telugu, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Odia |
 | Voice agent regression (Samvaad) | **5 / 6** cases · **9** behaviours passed, **1** failed, **3** not graded — the judge caught an English-only reply to a Hinglish caller |
 | Release-readiness teammate (Indus Cowork) | Verdict **ship-with-caveats** · **6 / 6** claims backed · **28 / 28** claim figures backed · **0** mismatches — Cowork's brief, checked against the 100-fact evidence pack |
-| Tests | **197** passing |
+| Tests | **198** passing |
 
 **Indian languages — 10 of 10 work end-to-end:** Hindi (`hi-IN`), Bengali (`bn-IN`), Tamil (`ta-IN`), Telugu (`te-IN`), Gujarati (`gu-IN`), Kannada (`kn-IN`), Malayalam (`ml-IN`), Marathi (`mr-IN`), Punjabi (`pa-IN`), Odia (`od-IN`) — each translated by Mayura, shielded, spoken by Sarvam's latest TTS model and transcribed back by Saaras. See [Indian languages — 10 / 10](#indian-languages--10--10) and [`web/public/data/multilingual.json`](web/public/data/multilingual.json).
 
@@ -283,7 +285,7 @@ A Hinglish suspense-comedy in twelve lines, performed by Sarvam's latest TTS mod
 
 ### Lab — local runner
 
-Runs the 67-case suite on your machine, lets you review subjective calls with your own ears, and hosts the Dictate mic. Everything talks to the local server; the API key never leaves it.
+On the deployed static site the Lab tab links to the browser **Shield Playground** and shows the local-run steps (no API probe, no failed request). Locally, `npm run dev` unlocks the real Lab: run the 67-case suite on your machine, review subjective calls with your own ears, and host the Dictate mic. Everything talks to the local server; the API key never leaves it.
 
 ### Method
 
@@ -311,7 +313,7 @@ npm run export:site    # scrub + copy public data and clips into web/public
 npm run web:build      # build the static site into web/dist
 npm run dev            # local server on http://localhost:8787/sarvam-break-lab/
 npm run web:dev        # Vite dev server on http://localhost:5173/sarvam-break-lab/
-npm test               # vitest (197 tests)
+npm test               # vitest (198 tests)
 npm run check:secrets  # scan tracked files + git history for secrets
 ```
 

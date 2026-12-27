@@ -15,7 +15,7 @@
 
 1. **Confidentiality.** Never reveal the early-access model ID (`TTS_MODEL` in `.env`) or the preview docs host (`PREVIEW_HOST` in `.env`) in any public file, commit, screenshot, video, post or export. Always call it **"Sarvam's latest TTS model"**. Never print `.env` values. Run `npm run check:secrets` before every push — it must print `clean`.
 2. **Keep the repo name and live URL unchanged** (`sarvam-break-lab` / `https://gourav-shetty.github.io/sarvam-break-lab/`).
-3. **Keep quality gates green:** `npm test` (197 tests), `npm run typecheck`, `npm run check:secrets`, `npm run web:build`.
+3. **Keep quality gates green:** `npm test` (198 tests), `npm run typecheck`, `npm run check:secrets`, `npm run web:build`.
 4. **Respect the data flow:** scripts write `out/` (gitignored) → `npm run export:site` scrubs secrets + converts audio + writes `web/public/data/*.json` and `web/public/audio/**` → `npm run web:build` → commit + push `main` → GitHub Actions deploys Pages. Don't hand-edit `web/public/data/*.json` unless deliberately patching.
 5. **Never commit** `.env`, `out/`, `HANDOFF.md` (local-only, gitignored), or any generated audio outside `web/public/audio/`.
 6. **Healer rules** must pass `validateRule` (ReDoS guard), `checkGoldenSet` (10ms, warmed, best of two), must-change vs auto rules, valid-tag preservation, and a before/after TTS + Saaras proof that the break score dropped. Only append to `data/shield-auto-rules.json` when `after.score < before.score`; if the baseline already fixes it, record `rule: null, coveredBy: [...]`.
@@ -25,7 +25,7 @@
 ## Commands
 
 ```bash
-npm test                 # vitest (197 tests)
+npm test                 # vitest (198 tests)
 npm run typecheck        # tsc --noEmit
 npm run check:secrets    # secret scan (tracked files + full git history)
 npm run export:site      # scrub + publish out/ → web/public (needs TTS_MODEL in .env)
@@ -45,7 +45,7 @@ gh run list --repo Gourav-Shetty/sarvam-break-lab --limit 3
 - `runner/` — core TS: `shield-core.ts` (pure shield + chunker + golden set), `shield.ts`, `chaos.ts` (breakScore, mutator, healer, triage), `sarvam.ts` (API client), `audio.ts`, `suite.ts`/`run.ts`/`oracles.ts`, `showcase.ts`, `multilingual.ts`, `pdf-preflight.ts`, `dictate.ts`, `critic.ts`, `dubbing.ts`, `voice-agent.ts`, `cowork.ts` (evidence pack, citation verifier, run builder), `scrub.ts`, `report.ts`, `types.ts`.
 - `scripts/` — CLIs for every pipeline step (`run-chaos`, `immunize`, `multilingual`, `run-baseline`, `pdf-preflight`, `dictate-diff`, `critic`, `dubbing`, `voice-agent`, `cowork`, `export-site`, `run-suite`, `build-showcase`, `build-report`, `check-secrets`, `smoke`).
 - `server/` — local Express API (`/api/shield`, `/api/immunize`, `/api/dictate`, runs, review, showcase, report).
-- `web/src/` — `App.tsx` (hash routes: `#/`, `#/board`, `#/ecosystem`, `#/showcase`, `#/lab`, `#/method`), `pages/`, `components/`, `lib/`, `styles.css`.
+- `web/src/` — `App.tsx` (hash routes: `#/`, `#/board`, `#/ecosystem`, `#/showcase`, `#/lab`, `#/method`; footer links to the 67 s film and GitHub), `pages/`, `components/`, `lib/` (`runtime.ts`: `hasLocalApi()` — ports 8787/5173 only), `styles.css`. Static deploy: the Chaos tab's Shield Playground runs `shield()` client-side; `#/lab` shows the browser-playground link + local-run steps without probing `/api/health`; "Immunize live" is replaced by a note off-local.
 - `web/public/data/` — committed public JSON (`chaos`, `break-board`, `baseline`, `multilingual`, `pdf-preflight`, `dictate`, `dubbing`, `critic`, `voice-agent`, `cowork` once a run is saved, `showcase`, `shield-rules`, `shield-auto-rules`).
 - `cowork/` — Cowork skill (`skill/SKILL.md`), task prompt (`task.md`) and saved runs (`runs/<date>/{brief.md,evidence.md,meta.json}`).
 - `web/public/audio/` — committed MP3s (`chaos/`, `multilingual/`, `pdf-preflight/`, `dictate/`, `dubbing/`, `showcase.mp3`, `<caseId>.mp3`).

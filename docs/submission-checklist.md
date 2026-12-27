@@ -36,7 +36,8 @@ Open https://tally.so/r/EqK2bo and paste from `out/feedback-report.md`:
 
 ## 3. Leaderboard updates
 
-- [ ] Send an update via the form marking the project **Shipped** (README + live link + demo video)
+- [ ] Send an update via the form marking the project **Shipped** (+20, 30 → 50; rubric: "Final submission is in: README with setup steps, plus a working link or demo video" — all three exist). The review also re-scores the project, so send it after the polish pass.
+- [ ] Project score rubric (0–10 each, up to 50): **Does it work?** (main feature start to finish) · **Sarvam depth** · **Usefulness** · **Originality** · **Polish** (easy to use, clear README and demo). Before sending the update, check the live link: Attack Tree plays audio, Shield Playground works, `#/lab` has no dead end or 404, footer links reach GitHub and the 67 s film.
 - [ ] Post 1 from `docs/social-posts.md`, then add its link via "Add a social post"
 - [ ] Post 2 from `docs/social-posts.md`, then add its link via "Add a social post"
 - [ ] Confirm the leaderboard reflects the current points page: progress (up to 50), products (11 products = 70 once the update is reviewed), streak (5/day + 15 bonus), share (4/post up to 5 posts/day), feedback 10, Indian languages 20, live link 10, demo video 10 + README 5
