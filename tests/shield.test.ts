@@ -78,6 +78,29 @@ describe("shield", () => {
   });
 });
 
+describe("shield built-in normalization", () => {
+  it("strips zero-width, bidi-control and control characters", () => {
+    const r = run("Hello\u200Bworld\u202E!\u0000");
+    expect(r.text).toBe("Helloworld!");
+    expect(r.applied.map((a) => a.ruleId)).toContain("strip-invisible");
+  });
+  it("decodes HTML entities so hidden markup is handled", () => {
+    const r = run("&lt;break time=&quot;1s&quot;/&gt;Wait for it.");
+    expect(r.text).toBe("... Wait for it.");
+    expect(r.applied.map((a) => a.ruleId)).toContain("decode-html-entities");
+  });
+  it("removes Markdown code fences and inline backticks but keeps the text", () => {
+    expect(run("```js\nconsole.log(1)\n```").text).toBe("console.log(1)");
+    expect(run("Run `npm test` now.").text).toBe("Run npm test now.");
+  });
+  it("keeps Markdown link text and drops the URL", () => {
+    expect(run("[click](https://evil.example) now").text).toBe("click now");
+  });
+  it("maps closing Devanagari tags to the supported English tags", () => {
+    expect(run("<खुश>आप आ गए!</खुश>").text).toBe("<happy>आप आ गए!</happy>");
+  });
+});
+
 describe("chunking", () => {
   it("returns one chunk for short text", () => {
     expect(splitForTts("Hello there.", 500)).toEqual(["Hello there."]);

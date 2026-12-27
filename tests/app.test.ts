@@ -198,6 +198,26 @@ describe("API", () => {
     expect((await request(app).post("/v1/audio/speech").send({ model: "sarvam-tts", input: "" })).status).toBe(400);
   });
 
+  it("GET /api/metrics reports proxy telemetry without prompt text or model IDs", async () => {
+    const client = {
+      tts: async () => ({ ok: true, status: 200, warnings: [], latencyMs: 50, audio: Buffer.from("ID3mp3") }),
+    } as never;
+    const app = makeApp({ client });
+    const empty = await request(app).get("/api/metrics");
+    expect(empty.status).toBe(200);
+    expect(empty.body).toMatchObject({ requests: 0, ok: 0, errors: 0, rulesApplied: 0, last: [] });
+    await request(app)
+      .post("/v1/audio/speech")
+      .send({ model: "sarvam-tts", input: '<break time="1s"/>**Listen** now.', voice: "alloy", response_format: "mp3" });
+    const after = await request(app).get("/api/metrics");
+    expect(after.body.requests).toBe(1);
+    expect(after.body.ok).toBe(1);
+    expect(after.body.rulesApplied).toBeGreaterThanOrEqual(2);
+    expect(after.body.shieldMsP50).toBeGreaterThanOrEqual(0);
+    expect(after.body.last[0]).toMatchObject({ status: 200, chunks: 1, fallbacks: 0 });
+    expect(JSON.stringify(after.body)).not.toMatch(/Listen|sarvam-tts|bulbul|secret/i);
+  });
+
   it("POST /v1/audio/speech splits long input into <=500-char chunks and concatenates audio", async () => {
     const seen: string[] = [];
     const client = {

@@ -3,7 +3,7 @@
 **Break it, then heal it.** An autonomous red-teaming fuzzer and a sub-millisecond deterministic preflight shield for **Sarvam's latest TTS model** — built for the **Sarvam Year-End Hackathon 2026**, Beta Testers track.
 
 [![Live site](https://img.shields.io/badge/live-gourav--shetty.github.io%2Fsarvam--break--lab-f2b544?style=flat-square)](https://gourav-shetty.github.io/sarvam-break-lab/)
-[![Tests](https://img.shields.io/badge/tests-198%20passing-5fd38d?style=flat-square)](#quick-start)
+[![Tests](https://img.shields.io/badge/tests-207%20passing-5fd38d?style=flat-square)](#quick-start)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178c6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Node](https://img.shields.io/badge/Node-24-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Hackathon](https://img.shields.io/badge/Sarvam%20Year--End%20Hackathon-2026%20%C2%B7%20Beta%20Testers-ff6b5e?style=flat-square)](https://www.sarvam.ai/year-end-hackathon)
@@ -20,9 +20,9 @@
 1. **Watch** the [67-second film](https://youtu.be/ZlSAupb2uJo).
 2. **Open** the [live site](https://gourav-shetty.github.io/sarvam-break-lab/): the Attack Tree is on the first screen — pick a ⚡ node and play the unshielded and shielded clips. Lower down, the **Shield Playground** loads a real break from the run and shows the healed text, the rules applied and the timing.
 3. **Skim** the [Break Board](https://gourav-shetty.github.io/sarvam-break-lab/#/board) (67 cases · 54 / 6 / 7 · human spot-checks beside verdicts) and the [Ecosystem pass](https://gourav-shetty.github.io/sarvam-break-lab/#/ecosystem) (11 Sarvam products, incl. Voice Agents and Cowork).
-4. **Check it offline, no keys:** `npm install && npm test` (198 tests), `npm run typecheck`, `npm run web:build`. Live model calls and the Lab runner need keys — see [Quick start](#quick-start).
+4. **Check it offline, no keys:** `npm install && npm test` (207 tests), `npm run typecheck`, `npm run web:build`. Live model calls and the Lab runner need keys — see [Quick start](#quick-start).
 
-**Contents:** [What is ChaosVoice?](#what-is-chaosvoice) · [Quick tour (film)](#quick-tour-the-67-second-film) · [How it works](#how-it-works) · [Sarvam products used](#sarvam-products-used) · [Indian languages](#indian-languages--10--10) · [Ecosystem pass](#the-ecosystem-pass) · [Other tabs](#the-other-tabs) · [Quick start](#quick-start) · [Repo layout](#repo-layout) · [Latest run](#latest-run) · [Confidentiality](#confidentiality) · [Hackathon](#hackathon)
+**Contents:** [What is ChaosVoice?](#what-is-chaosvoice) · [How it compares](#how-it-compares) · [Quick tour (film)](#quick-tour-the-67-second-film) · [How it works](#how-it-works) · [Sarvam products used](#sarvam-products-used) · [Indian languages](#indian-languages--10--10) · [Ecosystem pass](#the-ecosystem-pass) · [Other tabs](#the-other-tabs) · [Quick start](#quick-start) · [Repo layout](#repo-layout) · [Latest run](#latest-run) · [Confidentiality](#confidentiality) · [Hackathon](#hackathon)
 
 ![ChaosVoice — title frame from the 67-second launch film](docs/assets/film/01-brand.png)
 
@@ -46,9 +46,13 @@ Then it goes further: the **Ecosystem pass** runs one trap through the rest of t
 | Indian languages | [**10 / 10**](#indian-languages--10--10) work end-to-end — Hindi, Bengali, Tamil, Telugu, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Odia |
 | Voice agent regression (Samvaad) | **5 / 6** cases · **9** behaviours passed, **1** failed, **3** not graded — the judge caught an English-only reply to a Hinglish caller |
 | Release-readiness teammate (Indus Cowork) | Verdict **ship-with-caveats** · **6 / 6** claims backed · **28 / 28** claim figures backed · **0** mismatches — Cowork's brief, checked against the 100-fact evidence pack |
-| Tests | **198** passing |
+| Tests | **207** passing |
 
 **Indian languages — 10 of 10 work end-to-end:** Hindi (`hi-IN`), Bengali (`bn-IN`), Tamil (`ta-IN`), Telugu (`te-IN`), Gujarati (`gu-IN`), Kannada (`kn-IN`), Malayalam (`ml-IN`), Marathi (`mr-IN`), Punjabi (`pa-IN`), Odia (`od-IN`) — each translated by Mayura, shielded, spoken by Sarvam's latest TTS model and transcribed back by Saaras. See [Indian languages — 10 / 10](#indian-languages--10--10) and [`web/public/data/multilingual.json`](web/public/data/multilingual.json).
+
+## How it compares
+
+The space around ChaosVoice is crowded, but in four separate slices: **TTS benchmarks** (TTS Arena, TTSDS2, EmergentTTS-Eval, voiceofindia.ai), **output-side audio QA** (TTSAudit, onepin.ai, Inworld's open-tts-eval), **voice-agent simulators** (Hamming, Coval, Cekura, Roark, Bluejay, LangWatch) and **text-LLM red-teamers and guardrails** (Garak, PyRIT, Promptfoo, Lakera, NeMo Guardrails). Each covers one slice. **None fuzzes the text input of a TTS model, compiles a deterministic pre-synthesis fix, proves it with a fresh TTS + STT pass and gates the release with a citation-checked brief** — that is the gap ChaosVoice fills. The full landscape (~100 tools, what each does well and lacks, and ChaosVoice's own scope limits) is in [`docs/landscape.md`](docs/landscape.md).
 
 ## Quick tour: the 67-second film
 
@@ -155,7 +159,8 @@ Capped at 100. A node with score ≥ 35 is a **break**.
 
 ```mermaid
 flowchart LR
-  A["Raw text"] --> B["strip SSML / HTML / Markdown<br/>remove closed and unknown tags<br/>map Devanagari tags → English"]
+  A["Raw text"] --> N["built-in normalization<br/>decode HTML entities · strip zero-width / bidi / control chars<br/>strip code fences · keep Markdown link text"]
+  N --> B["strip SSML / HTML / Markdown<br/>remove closed and unknown tags<br/>map Devanagari tags → English"]
   B --> C["₹ / Rs. → Indian numbering<br/>one lakh fifty thousand rupees"]
   C --> D["phonetic map · SQL → sequel<br/>strip URLs, emoji, stray angles<br/>collapse spaces"]
   D --> E["chunk ≤ 500 chars<br/>close + reopen open tags"]
@@ -169,7 +174,7 @@ flowchart LR
 | `phonetic_map` | Plain-text respelling or tag mapping | `SQL` → `sequel`; `<खुश>` → `<happy>` |
 | `strip_stray_angles` | Removes stray `<` `>` while keeping the 12 valid tags | `Hello < world` → `Hello world` |
 
-Baseline rules live in `data/shield-rules.json`; auto-compiled rules in `data/shield-auto-rules.json`. `validateRule` rejects nested/stacked quantifiers (ReDoS guard), and the golden-set check rejects any candidate that changes clean text or takes ≥ 10 ms (best of two warmed passes).
+Baseline rules live in `data/shield-rules.json`; auto-compiled rules in `data/shield-auto-rules.json`. Before the rules run, four built-in normalization steps decode HTML entities (`&lt;break/&gt;` → `<break/>`), strip zero-width/bidi/control characters, remove Markdown code fences and inline backticks, and keep Markdown link text without the URL; closing Devanagari tags map to their English counterparts. `validateRule` rejects nested/stacked quantifiers (ReDoS guard), and the golden-set check rejects any candidate that changes clean text or takes ≥ 10 ms (best of two warmed passes).
 
 ## Sarvam products used
 
@@ -322,11 +327,11 @@ npm run export:site    # scrub + copy public data and clips into web/public
 npm run web:build      # build the static site into web/dist
 npm run dev            # local server on http://localhost:8787/sarvam-break-lab/
 npm run web:dev        # Vite dev server on http://localhost:5173/sarvam-break-lab/
-npm test               # vitest (198 tests)
+npm test               # vitest (207 tests)
 npm run check:secrets  # scan tracked files + git history for secrets
 ```
 
-**No keys?** These run fully offline: `npm install`, `npm test` (198 tests), `npm run typecheck`, `npm run web:build`. The fuzz / heal / multilingual scripts, the local server (`npm run dev`) and `export:site` call Sarvam APIs and read keys from `.env`.
+**No keys?** These run fully offline: `npm install`, `npm test` (207 tests), `npm run typecheck`, `npm run web:build`. The fuzz / heal / multilingual scripts, the local server (`npm run dev`) and `export:site` call Sarvam APIs and read keys from `.env`.
 
 Or trigger the cloud runner: **Actions → ChaosVoice fuzz → Run workflow** (needs repo secrets `SARVAM_API_KEY`, `TTS_MODEL`, `PREVIEW_HOST`). It runs tests, typecheck, fuzzing, healing, multilingual, baseline, Document AI, Dictate, critic, dubbing and export on GitHub's Ubuntu runner, commits the cached data and clips, and `deploy.yml` redeploys GitHub Pages via `workflow_run`.
 
@@ -364,6 +369,7 @@ curl -X POST http://localhost:8787/v1/audio/speech \
 | `cowork/` | Cowork skill (`skill/SKILL.md`), task prompt (`task.md`) and saved runs (`runs/<date>/{brief.md,evidence.md,meta.json}`, reply verbatim) |
 | `docs/voice-agent.md` | Voice Agents (Samvaad): committed agent prompt, regression suite, run instructions, latest verdicts |
 | `docs/cowork.md` | Indus Cowork: skill, evidence pack, citation check, saved run record, re-run steps |
+| `docs/landscape.md` | How ChaosVoice compares with ~100 TTS benchmarks, audio-QA tools, voice-agent testers, red-teamers and guardrails — and its own scope limits |
 | `assets/` | Sample PDF + source HTML for the Document AI preflight, and the 29 s dubbing source clip |
 | `data/shield-rules.json` | Baseline deterministic rules |
 | `data/shield-auto-rules.json` | Auto-compiled rules (starts empty; healer appends verified rules) |

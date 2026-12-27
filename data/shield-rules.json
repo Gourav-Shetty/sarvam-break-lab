@@ -75,7 +75,14 @@
         "<डर>": "<fear>",
         "<उलझन>": "<confused>",
         "<फुसफुसाहट>": "<whisper>",
-        "<चिल्लाओ>": "<shout>"
+        "<चिल्लाओ>": "<shout>",
+        "</खुश>": "</happy>",
+        "</दुखी>": "</sad>",
+        "</गुस्सा>": "</angry>",
+        "</डर>": "</fear>",
+        "</उलझन>": "</confused>",
+        "</फुसफुसाहट>": "</whisper>",
+        "</चिल्लाओ>": "</shout>"
       },
       "description": "Map Devanagari tags to the 12 supported English tags"
     },

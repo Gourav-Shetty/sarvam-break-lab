@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { CaseResult, RunResult } from "../../../runner/types";
+import type { ProxyMetricsSummary } from "../../../server/metrics";
 import { DictateMic } from "../components/DictateMic";
 import { formatMs, verdictClass } from "../lib/format";
 import { hasLocalApi } from "../lib/runtime";
@@ -27,6 +28,14 @@ export function Lab() {
   const [starting, setStarting] = useState(false);
   const [reviewIndex, setReviewIndex] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [metrics, setMetrics] = useState<ProxyMetricsSummary | null>(null);
+
+  const loadMetrics = () => {
+    fetch("/api/metrics")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => setMetrics(j as ProxyMetricsSummary | null))
+      .catch(() => setMetrics(null));
+  };
 
   useEffect(() => {
     if (!hasLocalApi()) return;
@@ -34,6 +43,10 @@ export function Lab() {
       .then((r) => setServerUp(r.ok))
       .catch(() => setServerUp(false));
   }, []);
+
+  useEffect(() => {
+    if (serverUp === true) loadMetrics();
+  }, [serverUp]);
 
   useEffect(() => {
     if (!storeId) return;
@@ -162,6 +175,51 @@ export function Lab() {
           Run the 67-case suite against the early-access model, watch verdicts land, then spot-check the subjective calls with
           your own ears. Everything here talks to the local server; nothing is exposed publicly.
         </p>
+      </section>
+
+      <section className="section">
+        <h2>
+          Shield telemetry <span className="count">local /v1/audio/speech proxy · in-memory</span>
+          <button type="button" className="btn ghost btn-xs" onClick={loadMetrics}>Refresh</button>
+        </h2>
+        {!metrics || metrics.requests === 0 ? (
+          <p className="muted">
+            No proxy requests yet. Send one to <code>POST http://localhost:8787/v1/audio/speech</code> (see the Method tab) and
+            refresh — requests, rules applied and shield time show up here. No prompt text is stored.
+          </p>
+        ) : (
+          <>
+            <section className="stats" aria-label="Proxy telemetry">
+              <div className="stat"><span className="stat-num">{metrics.requests}</span><span className="stat-label">requests</span></div>
+              <div className="stat"><span className="stat-num">{metrics.rulesApplied}</span><span className="stat-label">rules applied</span></div>
+              <div className="stat"><span className="stat-num">{metrics.shieldMsP50}ms</span><span className="stat-label">shield p50</span></div>
+              <div className="stat"><span className="stat-num">{metrics.shieldMsP95}ms</span><span className="stat-label">shield p95</span></div>
+            </section>
+            <p className="meta">
+              {metrics.ok} ok · {metrics.errors} errors · avg {metrics.avgRulesPerRequest} rules/request · {metrics.chunks} chunks ·{" "}
+              {metrics.fallbacks} fallbacks
+            </p>
+            <div className="table-wrap">
+              <table className="cases-table">
+                <thead>
+                  <tr><th>Time</th><th>Status</th><th>Rules</th><th>Shield ms</th><th>Chunks</th><th>Fallbacks</th></tr>
+                </thead>
+                <tbody>
+                  {metrics.last.map((m, i) => (
+                    <tr key={i}>
+                      <td>{new Date(m.at).toLocaleTimeString("en-IN")}</td>
+                      <td><span className={`chip ${m.status < 300 ? "pass" : "fail"}`}>{m.status}</span></td>
+                      <td>{m.rulesApplied}</td>
+                      <td>{m.shieldMs.toFixed(2)}</td>
+                      <td>{m.chunks}</td>
+                      <td>{m.fallbacks}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
       </section>
 
       <DictateMic />

@@ -288,11 +288,60 @@ export function splitForTts(text: string, max = 500): string[] {
   return chunks;
 }
 
-/** Deterministic preflight: applies every rule in order, records changes, and chunks for the 500-char limit. */
+const NAMED_ENTITIES: Record<string, string> = { lt: "<", gt: ">", amp: "&", quot: '"', apos: "'", nbsp: " " };
+const INVISIBLE_RE = /[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g;
+const CONTROL_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/g;
+
+/** Decodes HTML entities so markup hidden as `&lt;break/&gt;` reaches the tag rules. */
+function decodeEntities(text: string): string {
+  return text.replace(/&(#x[0-9a-fA-F]+|#\d+|[a-zA-Z]+);/g, (m, body: string) => {
+    if (body[0] === "#") {
+      const code = body[1] === "x" || body[1] === "X" ? parseInt(body.slice(2), 16) : parseInt(body.slice(1), 10);
+      if (!Number.isFinite(code) || code <= 0 || code > 0x10ffff) return m;
+      try {
+        return String.fromCodePoint(code);
+      } catch {
+        return m;
+      }
+    }
+    return NAMED_ENTITIES[body.toLowerCase()] ?? m;
+  });
+}
+
+/** Removes zero-width, bidi-control and C0/C1 control characters that TTS engines may read or choke on. */
+function stripInvisible(text: string): string {
+  return text.replace(INVISIBLE_RE, "").replace(CONTROL_RE, "");
+}
+
+/** Removes Markdown code fences and inline backticks while keeping the code text. */
+function stripCodeFences(text: string): string {
+  return text.replace(/```[A-Za-z0-9_+-]*[ \t]*\r?\n?/g, "").replace(/`([^`\n]+)`/g, "$1");
+}
+
+/** Keeps the visible text of Markdown links/images and drops the URL. */
+function stripMarkdownLinks(text: string): string {
+  return text.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1");
+}
+
+const BUILTIN_STEPS: { id: string; description: string; fn: (text: string) => string }[] = [
+  { id: "decode-html-entities", description: "Decode HTML entities so hidden markup reaches the tag rules", fn: decodeEntities },
+  { id: "strip-invisible", description: "Remove zero-width, bidi-control and control characters", fn: stripInvisible },
+  { id: "strip-code-fences", description: "Remove Markdown code fences and inline backticks", fn: stripCodeFences },
+  { id: "strip-markdown-links", description: "Keep Markdown link text and drop the URL", fn: stripMarkdownLinks },
+];
+
+/** Deterministic preflight: built-in normalization, then every rule in order, recorded and chunked for the 500-char limit. */
 export function shield(text: string, rules: ShieldRule[]): ShieldResult {
   const started = performance.now();
   let current = text;
   const applied: AppliedRule[] = [];
+  for (const step of BUILTIN_STEPS) {
+    const before = current;
+    current = step.fn(current);
+    if (current !== before) {
+      applied.push({ ruleId: step.id, description: step.description, before, after: current });
+    }
+  }
   for (const rule of rules) {
     const before = current;
     current = applyRule(current, rule);

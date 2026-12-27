@@ -79,7 +79,9 @@ export function Method() {
         </div>
         <p className="muted">
           Baseline rules live in <code>data/shield-rules.json</code>; auto-compiled rules live in{" "}
-          <code>data/shield-auto-rules.json</code>. The healer checks must-change against auto rules only, so baseline rules
+          <code>data/shield-auto-rules.json</code>. Before the rules run, four built-in normalization steps decode HTML
+          entities, strip zero-width/bidi/control characters, remove Markdown code fences and inline backticks, and keep
+          Markdown link text without the URL. The healer checks must-change against auto rules only, so baseline rules
           never starve it. After every rule, <code>shield()</code> chunks the text to ≤500 characters at sentence boundaries
           and closes/reopens any open emotion tag across the split.
         </p>
@@ -147,6 +149,19 @@ export function Method() {
           <li>Latency is the TTS call only. Cached clips keep the latency of their original call.</li>
           <li>Headline pass rate = PASS / total; WARN is reported separately.</li>
         </ul>
+        <p className="muted">
+          Scope: ChaosVoice is a pre-synthesis input shield and adversarial suite — not a production call monitor, a
+          human-preference arena or a deepfake detector. The comparison with ~100 tools in the space, and the limits it
+          does not cover, is in{" "}
+          <a
+            href="https://github.com/Gourav-Shetty/sarvam-break-lab/blob/main/docs/landscape.md"
+            target="_blank"
+            rel="noreferrer"
+          >
+            docs/landscape.md ↗
+          </a>
+          .
+        </p>
       </section>
 
       <section className="section">

@@ -8,6 +8,7 @@ import { applyHumanVerdict, runSuite } from "../runner/run";
 import { buildFeedbackReport } from "../runner/report";
 import { describeChange } from "../runner/dictate";
 import { loadAllRules, shield } from "../runner/shield";
+import { ProxyMetrics } from "./metrics";
 import { VOICE_LANG, type ImmunizedItem } from "../runner/chaos";
 import type { HumanVerdict, RunResult, TtsRequest } from "../runner/types";
 import type { SarvamClient } from "../runner/sarvam";
@@ -92,6 +93,7 @@ export function createApp(deps: AppDeps): express.Express {
   const app = express();
   app.use(express.json({ limit: "1mb" }));
   const runs = new Map<string, RunEntry>();
+  const proxyMetrics = new ProxyMetrics();
   const impl = deps.runSuiteImpl ?? runSuite;
   const health = deps.health ?? {
     keyConfigured: Boolean(process.env.SARVAM_API_KEY),
@@ -100,6 +102,11 @@ export function createApp(deps: AppDeps): express.Express {
 
   app.get("/api/health", (_req, res) => {
     res.json({ ok: true, keyConfigured: health.keyConfigured, modelConfigured: health.modelConfigured });
+  });
+
+  // Local-only telemetry for the /v1/audio/speech proxy (no prompt text, no keys, no model IDs).
+  app.get("/api/metrics", (_req, res) => {
+    res.json(proxyMetrics.summary());
   });
 
   app.post("/api/runs", (_req, res) => {
@@ -299,6 +306,7 @@ export function createApp(deps: AppDeps): express.Express {
           res.setHeader("x-chaosvoice-rules-applied", String(shielded.applied.length));
           res.setHeader("x-chaosvoice-shield-ms", shielded.elapsedMs.toFixed(2));
           res.setHeader("x-chaosvoice-chunks", String(chunks.length));
+          proxyMetrics.record({ status: 502, rulesApplied: shielded.applied.length, shieldMs: shielded.elapsedMs, chunks: chunks.length, fallbacks });
           return res.status(502).json({ error: { message: attempt.error ?? "TTS proxy failed", type: "api_error" } });
         }
         chunkBuffers.push(attempt.audio);
@@ -310,9 +318,11 @@ export function createApp(deps: AppDeps): express.Express {
       res.setHeader("x-chaosvoice-rules-applied", String(shielded.applied.length));
       res.setHeader("x-chaosvoice-shield-ms", shielded.elapsedMs.toFixed(2));
       res.setHeader("x-chaosvoice-chunks", String(chunks.length));
+      proxyMetrics.record({ status: 200, rulesApplied: shielded.applied.length, shieldMs: shielded.elapsedMs, chunks: chunks.length, fallbacks });
       return res.status(200).send(audio);
     } catch (e: unknown) {
       res.setHeader("x-litellm-model-id", alias);
+      proxyMetrics.record({ status: 500, rulesApplied: shielded.applied.length, shieldMs: shielded.elapsedMs, chunks: chunks.length, fallbacks: 0 });
       return res.status(500).json({ error: { message: e instanceof Error ? e.message : String(e), type: "api_error" } });
     }
   });
