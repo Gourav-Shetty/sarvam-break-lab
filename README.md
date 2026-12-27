@@ -52,14 +52,15 @@ Then it goes further: the **Ecosystem pass** runs one trap through the rest of t
 
 ## The app
 
-ChaosVoice opens on a light, one-job screen: **"Paste it. Hear it right."**
+ChaosVoice opens on a cinematic dark hero — **"PASTE IT. HEAR IT RIGHT."** — with a 3D voice orb, a phone mockup of the app and a language marquee, then light editorial sections: **Hear it before you decide** (the live demo), **What it fixes**, **Pick your mode**, **Eleven languages. One tap.**, **Why it sounds right** (the evidence) and a dark footer.
 
-- **Modes** — first run asks *"What will you use ChaosVoice for?"*: **Everyday** (bills, WhatsApp forwards, notices, medicine strips), **Story time** (bedtime stories), **Students** (notes, textbook paragraphs), **Developers & script writers** (scripts, SSML, markdown). Switch anytime from the header chip.
+- **Modes** — the demo asks *"What will you use ChaosVoice for?"*: **Everyday** (bills, WhatsApp forwards, notices, medicine strips), **Story time** (bedtime stories), **Students** (notes, textbook paragraphs), **Developers & script writers** (scripts, SSML, markdown). Switch anytime; the examples and voice follow.
 - **Flow** — paste text → pick one of 11 languages (English + 10 Indian languages) → **Listen** → a big player with a waveform, *"We fixed N things"* in plain words (never rule IDs), **Copy clean text**, **Try another**.
 - **Live voice** — `POST /api/read` on the Railway server runs `shield(text)` → Sarvam's latest TTS model → returns MP3 audio + the cleaned text + plain-language fixes. The key stays server-side; per-IP rate limit (20/hour), global daily cap (400), 1,200-character limit and a cache protect the credits.
 - **Curated examples** — 9 real clips generated with the early-access model (`npm run consumer:examples` → `web/public/data/consumer.json` + `web/public/audio/consumer/*.mp3`): WhatsApp forward, electricity bill (Hindi), medicine strip, school notice, two stories, two study notes, a developer script. They play instantly with zero API cost.
 - **Fallback** — if the live voice is busy, the shield still runs in the browser and the app offers the device voice.
-- **Mitthu** — a low-poly 3D parrot (three.js / react-three-fiber) in the hero: idle bob, blink, wing wave, beak opens while audio plays; 2D SVG fallback for reduced motion or no WebGL. Framer Motion (`motion`) handles entrance, press, chips and waveform.
+- **Brand** — the mark is a soundwave **C** (voice + ChaosVoice initial) in marigold→mint on ink; `web/public/logo.svg`, favicon, PWA icons and `og.png` all use it.
+- **3D voice orb** — a shader-driven three.js orb (react-three-fiber) behind the phone: noise-displaced surface, teal→blue→amber gradient, fresnel rim; it pulses while audio plays. Lazy-loaded; CSS fallback for reduced motion or no WebGL. Framer Motion (`motion`) handles hero entrance, scroll reveals, press states, chips and waveform.
 - **PWA** — manifest + icons, so it can be added to a home screen; the lab stays under **For developers** (`#/chaos`, `#/board`, `#/ecosystem`, `#/showcase`, `#/lab`, `#/method`).
 - **Deploy** — Railway runs the Express server (`server/`) which serves `web/dist` + the API; the static GitHub Pages mirror reads `web/public/config.json` (`apiBase`) to call the Railway API. Steps: [`docs/deploy-railway.md`](docs/deploy-railway.md).
 
@@ -391,9 +392,9 @@ curl -X POST http://localhost:8787/v1/audio/speech \
 | `runner/oracles.ts`, `runner/run.ts` | Per-case verdicts and suite runner |
 | `server/` | Express API (local + Railway): `/api/read` (consumer: shield → TTS → audio + plain fixes, rate-limited + cached), `/api/read/config`, `/api/metrics`, `/v1/audio/speech`, `/api/shield`, `/api/immunize`, `/api/dictate`, runs, review, showcase, report; serves `web/dist` |
 | `server/read.ts` | Consumer read config: 11 languages + voices, per-IP/global limiter, cache, cache key |
-| `web/` | Vite + React: **Home** (consumer app: mode chooser, paste → Listen → result, Mitthu 3D/SVG, Framer Motion) + lab pages Chaos, Break Board, Ecosystem, Showcase, Lab, Method |
-| `web/src/pages/Home.tsx` | Consumer app: modes (Everyday / Story time / Students / Developers), language chips, Listen, player, "We fixed N things", copy clean text, device-voice fallback |
-| `web/src/components/Mitthu.tsx`, `Mitthu3D.tsx` | Mitthu the parrot: low-poly three.js mascot (lazy-loaded) + 2D SVG fallback |
+| `web/` | Vite + React: **Home** (consumer app: dark hero + 3D voice orb + phone mockup, live demo, fixes, modes, languages, proof, Framer Motion) + lab pages Chaos, Break Board, Ecosystem, Showcase, Lab, Method |
+| `web/src/pages/Home.tsx` | Consumer app: hero, demo (modes, 11 languages, Listen, player, "We fixed N things", copy clean text, device-voice fallback), fixes, modes, languages, proof, footer |
+| `web/src/components/Logo.tsx`, `VoiceOrb.tsx` | Soundwave-C logo mark + wordmark; shader-driven three.js voice orb (lazy-loaded, CSS fallback) |
 | `web/public/data/consumer.json`, `web/public/audio/consumer/` | 9 curated real clips + cleaned text + plain fixes (generated by `npm run consumer:examples`) |
 | `scripts/` | `run-chaos`, `immunize`, `multilingual`, `run-baseline`, `pdf-preflight`, `dictate-diff`, `critic`, `dubbing`, `voice-agent`, `cowork`, `build-consumer-examples`, `export-site`, `run-suite`, `build-showcase`, `build-report`, `check-secrets`, `smoke` |
 | `cowork/` | Cowork skill (`skill/SKILL.md`), task prompt (`task.md`) and saved runs (`runs/<date>/{brief.md,evidence.md,meta.json}`, reply verbatim) |
