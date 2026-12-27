@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import {
   buildCoworkRun,
   buildEvidencePack,
@@ -193,6 +194,26 @@ describe("verifyCoworkBrief", () => {
     expect(ok.claims[0].status).toBe("backed");
     expect(ok.claims[0].figures).toEqual([]);
   });
+
+  it("does not scan digits that are part of an identifier name", () => {
+    const { claims } = check([
+      {
+        claim: "mut-g2-27 still sits at 62, above the 30-target (fixes[mut-g2-27].after).",
+        facts: ["fixes[mut-g2-27].after", "fixes.target"],
+      },
+    ]);
+    expect(claims[0].figures).toEqual(["62", "30"]);
+    expect(claims[0].status).toBe("backed");
+  });
+
+  it("still scans plain multi-digit figures alongside identifier names", () => {
+    const { claims } = check([
+      { claim: "mut-g2-27 lands at 62 while the run has 54 nodes.", facts: ["fixes[mut-g2-27].after", "critic.run.breaks"] },
+    ]);
+    expect(claims[0].figures).toEqual(["62", "54"]);
+    expect(claims[0].status).toBe("mismatch");
+    expect(claims[0].unbackedFigures).toEqual(["54"]);
+  });
 });
 
 describe("buildCoworkRun", () => {
@@ -242,5 +263,25 @@ describe("cowork skill and task files", () => {
       expect(skill).toContain(needle);
     }
     expect(readFileSync("cowork/task.md", "utf8").trim().length).toBeGreaterThan(40);
+  });
+});
+
+describe("committed Cowork run", () => {
+  it("parses with valid meta/evidence and at least one backed claim", () => {
+    const dirs = readdirSync("cowork/runs", { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort();
+    const dir = join("cowork", "runs", dirs[dirs.length - 1]);
+    expect(existsSync(join(dir, "brief.md"))).toBe(true);
+    expect(existsSync(join(dir, "meta.json"))).toBe(true);
+    const meta = JSON.parse(readFileSync(join(dir, "meta.json"), "utf8")) as CoworkRunMeta;
+    const pack = buildEvidencePack(loadCoworkSourceData());
+    const run = buildCoworkRun({
+      meta,
+      evidenceMarkdown: readFileSync(join(dir, "evidence.md"), "utf8"),
+      briefMarkdown: readFileSync(join(dir, "brief.md"), "utf8"),
+      currentEvidenceSha256: pack.sha256,
+    });
+    expect(run.claims.length).toBeGreaterThanOrEqual(4);
+    expect(run.checks.backed).toBeGreaterThanOrEqual(1);
+    expect(run.rawBrief).toContain("```json");
   });
 });

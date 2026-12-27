@@ -12,19 +12,35 @@ The eleventh Sarvam product in the Ecosystem pass is an **Indus Cowork** teammat
 
 ## Latest run
 
-**Pending.** The skill, evidence pack, verifier and site card are shipped; the first dashboard run has not been saved to `cowork/runs/` yet, so `web/public/data/cowork.json` does not exist and the Ecosystem tab shows the Cowork product badge without the card. The card appears as soon as a real run is saved and verified (steps below) — the brief is Cowork's own reply, never written or edited by hand.
+**Saved 27 Dec 2026, 13:42 IST** in `cowork/runs/2026-12-27/` (Indus Cowork chat `01MAV8Y69FQWWCEGZKZVK8V12V`, title "ChaosVoice Release Readiness", skill `chaosvoice-release-readiness`, evidence pack snapshot `6225e1075380…`, 100 facts). The reply is Cowork's own text, saved verbatim as `brief.md` — never written or edited by hand.
 
-Run the pack as it stands today: `npm run cowork -- bundle` → 100 facts from the committed data, sha256 `6225e1075380c70bb9507a3f2ce27674884c233d42cb04d1c1a7c26f156d92a2`.
+- **Verdict:** `ship-with-caveats` — *"Ship the shield with its three passing fixes and 15 rules, but hold mut-g2-27 and mut-g2-28 back until they reach the 30 target."*
+- **Citation check:** **6 / 6 claims backed · 28 / 28 claim figures backed · 0 mismatches · 0 uncited** (`npm run cowork` → `out/cowork/latest.json` → `web/public/data/cowork.json`, `stale: false`).
 
-## Running it (one real run)
+| # | Claim | Status |
+|---|---|---|
+| 1 | Critic verdict `ship-with-caveats` on 54 run cases, 25 breaks, max score 70 | `backed` |
+| 2 | Three of five fixes reach the target of 30; mut-g2-27 and mut-g2-28 miss at 62 and 60 | `backed` |
+| 3 | mut-g2-27 falls 8 points from 70, mut-g2-28 falls 10 — both short of 30 | `backed` |
+| 4 | Break Board 54 / 6 / 7 out of 67; baseline profile of 26 failures out of 67 preserved | `backed` |
+| 5 | 15 shield rules, 0 auto-rules; 10 / 10 multilingual checks pass, 0 failures | `backed` |
+| 6 | Voice agent: 5 / 6 cases, 9 / 10 graded behaviours, 1 failed, 3 of 13 not graded | `backed` |
 
-1. In Cowork → **Skills**, create the skill from [`cowork/skill/SKILL.md`](../cowork/skill/SKILL.md):
+Cowork agreed with the Token Factory critic, listed the two missed fixes and the Hinglish voice-agent case under "what does not ship", and put the missing latency measurement under gaps. Its prose, risks, next actions and gaps are its own judgement and are shown as such, not fact-checked.
+
+**Verifier note.** The first `npm run cowork` pass flagged claims 2 and 3 as `mismatch` with unbacked figures `27, 28` — those were the digits inside the case names `mut-g2-27` / `mut-g2-28`, not claimed quantities. `extractFigures` now strips identifier tokens (case/rule ids, bracketed fact keys, ISO dates) before scanning; plain numbers, grouped/decimal figures and hyphenated quantities like `10-target` are still scanned, and regression tests cover both sides. The brief was not touched.
+
+## Running it (and re-running)
+
+The first run above is saved. To repeat it after the data changes (or re-run in a fresh dashboard chat):
+
+1. In Cowork → **Skills**, the skill `chaosvoice-release-readiness` exists (created from [`cowork/skill/SKILL.md`](../cowork/skill/SKILL.md) — name, description and instructions as below). If it is missing, create it:
    - **Name:** `chaosvoice-release-readiness`
    - **Description:** `Review ChaosVoice's release evidence and write a ship / no-ship brief where every claim cites fact keys from the evidence pack.`
    - **Instructions:** everything after the `---` frontmatter, from `# ChaosVoice release-readiness analyst` down.
 2. `npm run cowork -- bundle` → writes `out/cowork/evidence.md` and prints its fact count, size and sha256.
 3. New Cowork chat → select the skill → attach `out/cowork/evidence.md` (if attaching fails, paste the pack text into the message) → paste the prompt from [`cowork/task.md`](../cowork/task.md).
-4. Save the run verbatim under `cowork/runs/<YYYY-MM-DD>/`:
+4. Save the run verbatim under a new `cowork/runs/<YYYY-MM-DD>/` (the latest directory wins, so a re-run on the same day goes in a later date folder or the specific one is picked with `-- --run`):
    - `brief.md` — Cowork's **whole** reply (Markdown brief + fenced JSON block), copied as returned. Never trim or edit it; if it breaks the contract, re-run Cowork.
    - `evidence.md` — a copy of the `out/cowork/evidence.md` that was attached.
    - `meta.json`:
@@ -72,11 +88,12 @@ Cowork is asked for two parts: a short Markdown brief (`## Verdict`, `## What sh
 
 | Status | Meaning |
 |---|---|
-| **`backed`** | Every cited key exists in the pack **and** every digit written in the claim is backed by a cited numeric fact |
-| **`mismatch`** | A cited key is unknown, or a digit in the claim is not in the cited numeric facts (`unknownFacts` / `unbackedFigures`) |
+| **`backed`** | Every cited key exists in the pack **and** every number token in the claim is backed by a cited numeric fact |
+| **`mismatch`** | A cited key is unknown, or a number token in the claim is not in the cited numeric facts (`unknownFacts` / `unbackedFigures`) |
 | **`uncited`** | No facts cited (`facts: []`) — never counted as resolved, even when its digits are real |
 
-- Figures are digit tokens (`\d[\d,]*(?:\.\d+)?`), canonicalized (`1,50,000` → `150000`, `30.0` → `30`).
+- Figures are number tokens (`\d[\d,]*(?:\.\d+)?`), canonicalized (`1,50,000` → `150000`, `30.0` → `30`).
+- **Identifier names are not figures.** Before scanning, `extractFigures` strips bracketed fact keys (`fixes[mut-g2-27].after`), letter-led identifier tokens containing a separator (`mut-g2-27`, `gpt-4o`, `deepseekv4.1-flash-1214`) and ISO dates (`2026-12-27`) — their digits are names, not claimed quantities. Plain numbers, grouped/decimal figures and hyphenated quantities (`10-target`, `10-language`) are still scanned.
 - Only **numeric** facts back figures — never free text such as `critic.summary`, `critic.model`, run ids or rule lists.
 - **Limits:** number words ("three", "five") are not scanned; the headline, risks, next actions, gaps and the Markdown prose are Cowork's judgement and are not fact-checked.
 - This is a **citation check, not a judgement check** — `backed` is never called "verified". Mismatches are published as found, never hidden.

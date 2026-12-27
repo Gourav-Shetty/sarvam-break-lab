@@ -381,8 +381,20 @@ function canonicalFigure(raw: string): string {
   return String(Number(raw.replace(/,/g, "")));
 }
 
+/**
+ * Number tokens in a claim that count as figures. Identifier tokens that merely
+ * contain digits — bracketed fact keys (`fixes[mut-g2-27].after`), case/rule ids
+ * and model names (`mut-g2-27`, `gpt-4o`), ISO dates (`2026-12-27`) — are
+ * names, not claimed quantities, so they are stripped before scanning. Plain
+ * numbers, grouped and decimal figures, and hyphenated quantities such as
+ * `10-language` are still scanned.
+ */
 function extractFigures(text: string): string[] {
-  const tokens = text.match(/\d[\d,]*(?:\.\d+)?/g) ?? [];
+  const prose = text
+    .replace(/\[[^\]]*\]/g, " ")
+    .replace(/\b[A-Za-z][A-Za-z0-9]*(?:[-_.][A-Za-z0-9]+)+\b/g, " ")
+    .replace(/\b\d{4}-\d{2}-\d{2}\b/g, " ");
+  const tokens = prose.match(/\d[\d,]*(?:\.\d+)?/g) ?? [];
   return tokens.map(canonicalFigure);
 }
 
@@ -397,9 +409,10 @@ function numericValue(fact: EvidenceFact): string {
 
 /**
  * Checks every claim's citations against the evidence pack it was given:
- * cited keys must exist, and every digit in the claim must appear in a cited
- * numeric fact. Status precedence: uncited (no facts) → mismatch → backed.
- * Number words ("three", "five") are not scanned; the prose is not fact-checked.
+ * cited keys must exist, and every number token in the claim must appear in a
+ * cited numeric fact. Status precedence: uncited (no facts) → mismatch →
+ * backed. Number words ("three", "five") and digits inside identifier names
+ * ("mut-g2-27") are not scanned; the prose is not fact-checked.
  */
 export function verifyCoworkBrief(parsed: { claims: CoworkBriefClaim[] }, evidenceMarkdown: string): CoworkVerifyResult {
   const registry = new Map(parseEvidenceFacts(evidenceMarkdown).map((f) => [f.key, f]));

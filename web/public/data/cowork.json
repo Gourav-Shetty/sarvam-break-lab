@@ -1,0 +1,168 @@
+{
+  "skill": "chaosvoice-release-readiness",
+  "agent": "ChaosVoice Release Readiness",
+  "task": "/chaosvoice-release-readiness Using the attached ChaosVoice release evidence pack (`evidence.md`) and your `chaosvoice-release-readiness` skill, write the release-readiness brief for ChaosVoice now: the Markdown brief, then the single fenced JSON block with `verdict`, `headline`, 4–6 `claims` citing fact keys, `risks`, `nextActions` and `gaps`.",
+  "runAt": "2026-12-27T13:42:00+05:30",
+  "verdict": "ship-with-caveats",
+  "headline": "Ship the shield with its three passing fixes and 15 rules, but hold mut-g2-27 and mut-g2-28 back until they reach the 30 target.",
+  "claims": [
+    {
+      "claim": "The critic verdict is ship-with-caveats on 54 run cases with 25 breaks and a max score of 70.",
+      "facts": [
+        "critic.verdict",
+        "critic.run.total",
+        "critic.run.breaks",
+        "critic.run.maxScore"
+      ],
+      "figures": [
+        "54",
+        "25",
+        "70"
+      ],
+      "unknownFacts": [],
+      "unbackedFigures": [],
+      "status": "backed"
+    },
+    {
+      "claim": "Three of five immunized fixes reach the target of 30, while mut-g2-27 and mut-g2-28 miss at 62 and 60.",
+      "facts": [
+        "fixes.count",
+        "fixes.target",
+        "fixes.reachedTarget",
+        "fixes.missedTarget",
+        "fixes[mut-g1-0].after",
+        "fixes[mut-g1-21].after",
+        "fixes[mut-g2-33].after",
+        "fixes[mut-g2-27].after",
+        "fixes[mut-g2-28].after"
+      ],
+      "figures": [
+        "30",
+        "62",
+        "60"
+      ],
+      "unknownFacts": [],
+      "unbackedFigures": [],
+      "status": "backed"
+    },
+    {
+      "claim": "mut-g2-27 falls only 8 points from 70 and mut-g2-28 only 10 points from 70, both short of the 30 target.",
+      "facts": [
+        "fixes[mut-g2-27].before",
+        "fixes[mut-g2-27].after",
+        "fixes[mut-g2-27].delta",
+        "fixes[mut-g2-28].before",
+        "fixes[mut-g2-28].after",
+        "fixes[mut-g2-28].delta",
+        "fixes.target"
+      ],
+      "figures": [
+        "8",
+        "70",
+        "10",
+        "70",
+        "30"
+      ],
+      "unknownFacts": [],
+      "unbackedFigures": [],
+      "status": "backed"
+    },
+    {
+      "claim": "The break board has 54 passes, 6 warnings and 7 failures out of 67, and the baseline profile of 26 failures out of 67 is preserved in kind.",
+      "facts": [
+        "breakBoard.pass",
+        "breakBoard.warn",
+        "breakBoard.fail",
+        "breakBoard.total",
+        "baseline.summary.fail",
+        "baseline.summary.total",
+        "critic.strengths[2]"
+      ],
+      "figures": [
+        "54",
+        "6",
+        "7",
+        "67",
+        "26",
+        "67"
+      ],
+      "unknownFacts": [],
+      "unbackedFigures": [],
+      "status": "backed"
+    },
+    {
+      "claim": "The shield ships 15 rules with 0 auto-rules, and all 10 multilingual checks pass with 0 failures.",
+      "facts": [
+        "shield.rules.count",
+        "shield.autoRules.count",
+        "multilingual.ok",
+        "multilingual.total",
+        "multilingual.failed"
+      ],
+      "figures": [
+        "15",
+        "0",
+        "10",
+        "0"
+      ],
+      "unknownFacts": [],
+      "unbackedFigures": [],
+      "status": "backed"
+    },
+    {
+      "claim": "The voice agent run passes 5 of 6 cases and 9 of 10 graded behaviours, with 1 failed behaviour and 3 of 13 not graded.",
+      "facts": [
+        "voiceAgent.totals.cases",
+        "voiceAgent.totals.passed",
+        "voiceAgent.totals.behaviorsTotal",
+        "voiceAgent.totals.behaviorsGraded",
+        "voiceAgent.totals.behaviorsPassed",
+        "voiceAgent.totals.behaviorsFailed",
+        "voiceAgent.totals.behaviorsNotGraded"
+      ],
+      "figures": [
+        "5",
+        "6",
+        "9",
+        "10",
+        "1",
+        "3",
+        "13"
+      ],
+      "unknownFacts": [],
+      "unbackedFigures": [],
+      "status": "backed"
+    }
+  ],
+  "risks": [
+    "The ssml-break rule may strip intentional pauses in legitimate SSML.",
+    "No rule field is populated, so coverage relies on shared rules and is harder to audit.",
+    "The failing voice agent case, Run numbers in Hinglish, is an unresolved voice-path weakness.",
+    "The 3 not-graded voice agent behaviours are unverified and cannot be counted as passing."
+  ],
+  "nextActions": [
+    "Revise the rules covering mut-g2-27 and mut-g2-28 until both score at or below the 30 target.",
+    "Re-test the ssml-break rule against legitimate SSML with intentional pauses.",
+    "Populate the rule field so each fix's coverage is auditable.",
+    "Fix the Hinglish run-numbers voice agent case and re-run it.",
+    "Grade or replace the 3 not-graded behaviours so the voice agent run is fully assessed."
+  ],
+  "gaps": [
+    "The pack does not explain why mut-g2-27 and mut-g2-28 still miss the target.",
+    "The 3 not-graded voice agent behaviours have no recorded result either way.",
+    "No latency measurement in the pack supports the sub-millisecond shield claim.",
+    "The pack holds no evidence on the early-access TTS model's behaviour outside the 54 chaos cases and 67 baseline items."
+  ],
+  "checks": {
+    "claims": 6,
+    "backed": 6,
+    "mismatch": 0,
+    "uncited": 0,
+    "figures": 28,
+    "figuresBacked": 28
+  },
+  "evidenceSha256": "6225e1075380c70bb9507a3f2ce27674884c233d42cb04d1c1a7c26f156d92a2",
+  "stale": false,
+  "rawBrief": "## Verdict\n\n**ship-with-caveats** — I agree with the critic. The shield works on most of the board, but two of the five immunized fixes still score well above the target. [cite:f60832572]\n\n## What ships\n\n- The preflight shield with 15 rules and 0 auto-rules; multilingual checks pass 10 of 10 with 0 failures.\n- Three fixes reach the target of 30: mut-g1-0 and mut-g1-21 (70 → 30) and mut-g2-33 (70 → 30).\n- Break board: 54 pass, 6 warn, 7 fail out of 67.\n- Voice agent run: 5 of 6 cases pass; 9 of 10 graded behaviours pass.\n\n## What does not\n\n- mut-g2-27 scores 62 after a drop of 8, and mut-g2-28 scores 60 after a drop of 10 — both above the target of 30, and both marked revise, not ship.\n- One voice agent case fails: \"Run numbers in Hinglish\".\n- 3 of 13 behaviours in that run are not graded, so they are not passes.\n\n## Open risks\n\n- The ssml-break rule may strip intentional pauses in legitimate SSML.\n- No rule field is populated, so coverage relies on shared rules and is harder to audit.\n- The failed Hinglish case is a live voice-path weakness that could repeat in production prompts.\n\n## What would change the verdict\n\n- Up: revised rules bring mut-g2-27 and mut-g2-28 to 30 or below without raising the baseline fail count of 26 of 67.\n- Down: the ssml-break rule is shown to break legitimate SSML, or the baseline profile regresses.\n\n## Gaps\n\n- The pack does not say why the two fixes miss.\n- The 3 not-graded behaviours have no result either way.\n- No latency measurement in the pack backs the sub-millisecond shield claim.\n- No data on the early-access model's behaviour outside these 54 chaos cases and 67 baseline items.\n\n```json\n{\n  \"verdict\": \"ship-with-caveats\",\n  \"headline\": \"Ship the shield with its three passing fixes and 15 rules, but hold mut-g2-27 and mut-g2-28 back until they reach the 30 target.\",\n  \"claims\": [\n    { \"claim\": \"The critic verdict is ship-with-caveats on 54 run cases with 25 breaks and a max score of 70.\", \"facts\": [\"critic.verdict\", \"critic.run.total\", \"critic.run.breaks\", \"critic.run.maxScore\"] },\n    { \"claim\": \"Three of five immunized fixes reach the target of 30, while mut-g2-27 and mut-g2-28 miss at 62 and 60.\", \"facts\": [\"fixes.count\", \"fixes.target\", \"fixes.reachedTarget\", \"fixes.missedTarget\", \"fixes[mut-g1-0].after\", \"fixes[mut-g1-21].after\", \"fixes[mut-g2-33].after\", \"fixes[mut-g2-27].after\", \"fixes[mut-g2-28].after\"] },\n    { \"claim\": \"mut-g2-27 falls only 8 points from 70 and mut-g2-28 only 10 points from 70, both short of the 30 target.\", \"facts\": [\"fixes[mut-g2-27].before\", \"fixes[mut-g2-27].after\", \"fixes[mut-g2-27].delta\", \"fixes[mut-g2-28].before\", \"fixes[mut-g2-28].after\", \"fixes[mut-g2-28].delta\", \"fixes.target\"] },\n    { \"claim\": \"The break board has 54 passes, 6 warnings and 7 failures out of 67, and the baseline profile of 26 failures out of 67 is preserved in kind.\", \"facts\": [\"breakBoard.pass\", \"breakBoard.warn\", \"breakBoard.fail\", \"breakBoard.total\", \"baseline.summary.fail\", \"baseline.summary.total\", \"critic.strengths[2]\"] },\n    { \"claim\": \"The shield ships 15 rules with 0 auto-rules, and all 10 multilingual checks pass with 0 failures.\", \"facts\": [\"shield.rules.count\", \"shield.autoRules.count\", \"multilingual.ok\", \"multilingual.total\", \"multilingual.failed\"] },\n    { \"claim\": \"The voice agent run passes 5 of 6 cases and 9 of 10 graded behaviours, with 1 failed behaviour and 3 of 13 not graded.\", \"facts\": [\"voiceAgent.totals.cases\", \"voiceAgent.totals.passed\", \"voiceAgent.totals.behaviorsTotal\", \"voiceAgent.totals.behaviorsGraded\", \"voiceAgent.totals.behaviorsPassed\", \"voiceAgent.totals.behaviorsFailed\", \"voiceAgent.totals.behaviorsNotGraded\"] }\n  ],\n  \"risks\": [\n    \"The ssml-break rule may strip intentional pauses in legitimate SSML.\",\n    \"No rule field is populated, so coverage relies on shared rules and is harder to audit.\",\n    \"The failing voice agent case, Run numbers in Hinglish, is an unresolved voice-path weakness.\",\n    \"The 3 not-graded voice agent behaviours are unverified and cannot be counted as passing.\"\n  ],\n  \"nextActions\": [\n    \"Revise the rules covering mut-g2-27 and mut-g2-28 until both score at or below the 30 target.\",\n    \"Re-test the ssml-break rule against legitimate SSML with intentional pauses.\",\n    \"Populate the rule field so each fix's coverage is auditable.\",\n    \"Fix the Hinglish run-numbers voice agent case and re-run it.\",\n    \"Grade or replace the 3 not-graded behaviours so the voice agent run is fully assessed.\"\n  ],\n  \"gaps\": [\n    \"The pack does not explain why mut-g2-27 and mut-g2-28 still miss the target.\",\n    \"The 3 not-graded voice agent behaviours have no recorded result either way.\",\n    \"No latency measurement in the pack supports the sub-millisecond shield claim.\",\n    \"The pack holds no evidence on the early-access TTS model's behaviour outside the 54 chaos cases and 67 baseline items.\"\n  ]\n}\n```",
+  "note": "Indus Cowork is invite-only and runs in the dashboard: the skill (chaosvoice-release-readiness), the evidence pack (100 facts) and Cowork's reply are committed verbatim under cowork/runs/, and npm run cowork re-checks every citation against the cited facts. The verdict, risks, next actions and gaps are Cowork's judgement on that snapshot, not the citation check's."
+}

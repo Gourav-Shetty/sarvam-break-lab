@@ -15,7 +15,7 @@
 
 1. **Confidentiality.** Never reveal the early-access model ID (`TTS_MODEL` in `.env`) or the preview docs host (`PREVIEW_HOST` in `.env`) in any public file, commit, screenshot, video, post or export. Always call it **"Sarvam's latest TTS model"**. Never print `.env` values. Run `npm run check:secrets` before every push — it must print `clean`.
 2. **Keep the repo name and live URL unchanged** (`sarvam-break-lab` / `https://gourav-shetty.github.io/sarvam-break-lab/`).
-3. **Keep quality gates green:** `npm test` (194 tests), `npm run typecheck`, `npm run check:secrets`, `npm run web:build`.
+3. **Keep quality gates green:** `npm test` (197 tests), `npm run typecheck`, `npm run check:secrets`, `npm run web:build`.
 4. **Respect the data flow:** scripts write `out/` (gitignored) → `npm run export:site` scrubs secrets + converts audio + writes `web/public/data/*.json` and `web/public/audio/**` → `npm run web:build` → commit + push `main` → GitHub Actions deploys Pages. Don't hand-edit `web/public/data/*.json` unless deliberately patching.
 5. **Never commit** `.env`, `out/`, `HANDOFF.md` (local-only, gitignored), or any generated audio outside `web/public/audio/`.
 6. **Healer rules** must pass `validateRule` (ReDoS guard), `checkGoldenSet` (10ms, warmed, best of two), must-change vs auto rules, valid-tag preservation, and a before/after TTS + Saaras proof that the break score dropped. Only append to `data/shield-auto-rules.json` when `after.score < before.score`; if the baseline already fixes it, record `rule: null, coveredBy: [...]`.
@@ -25,7 +25,7 @@
 ## Commands
 
 ```bash
-npm test                 # vitest (194 tests)
+npm test                 # vitest (197 tests)
 npm run typecheck        # tsc --noEmit
 npm run check:secrets    # secret scan (tracked files + full git history)
 npm run export:site      # scrub + publish out/ → web/public (needs TTS_MODEL in .env)
@@ -61,7 +61,7 @@ gh run list --repo Gourav-Shetty/sarvam-break-lab --limit 3
 - `export:site` refuses to run without `TTS_MODEL` in `.env`.
 - The local `out/` folder holds older runs for several features, so a full `export:site` can overwrite committed `web/public/data/*.json` and audio with stale data. After running it, `git status` and restore unrelated files (`git checkout -- web/public/...`) — keep only the feature you just regenerated.
 - Voice Agents: agents are created only in the Samvaad dashboard; the API cannot create them. The eval runner lives at `https://apps.sarvam.ai/api/evals/v1/{org_id}/{workspace_id}/test-suites` with header `X-API-Key` from `VOICE_AGENTS_API_KEY`; it rate-limits bursts (client retries 429/5xx). The judge sometimes skips expected behaviours — they are recorded `not-graded`, never as passes. Latest run: 5/6 cases, 9 pass / 1 fail / 3 not graded (Hinglish reply gap).
-- Cowork (Indus Cowork) is invite-only and dashboard-run — there is no public API, so the task is run by a human and the reply is saved verbatim as `cowork/runs/<date>/brief.md`. **Never hand-edit `brief.md`** (re-run Cowork if the contract is broken); `evidence.md` must hash to `meta.json.evidenceSha256` or `npm run cowork` refuses the run; citation mismatches are published as found. The citation check (`backed` / `mismatch` / `uncited`) checks citations only — never call it "verified"; only numeric facts back claim digits. Edit README/AGENTS with the editor, not PowerShell `Get-Content | Set-Content` (BOM/mojibake bug).
+- Cowork (Indus Cowork) is invite-only and dashboard-run — there is no public API, so the task is run by a human and the reply is saved verbatim as `cowork/runs/<date>/brief.md`. **Never hand-edit `brief.md`** (re-run Cowork if the contract is broken); `evidence.md` must hash to `meta.json.evidenceSha256` or `npm run cowork` refuses the run; citation mismatches are published as found. Latest run: `cowork/runs/2026-12-27/` — verdict `ship-with-caveats`, 6/6 claims backed, 28/28 claim figures backed, 0 mismatches, 0 uncited. The citation check (`backed` / `mismatch` / `uncited`) checks citations only — never call it "verified"; only numeric facts back number tokens, number words are not scanned, and digits inside identifier names (`mut-g2-27`, `fixes[mut-g2-27].after`, ISO dates) are stripped before scanning (plain numbers, grouped/decimal figures and `10-target`-style quantities are still scanned). Edit README/AGENTS with the editor, not PowerShell `Get-Content | Set-Content` (BOM/mojibake bug).
 - TTS cache in `out/cache/` replays original latency; delete a cache file to force a fresh call.
 - `tests/showcase.test.ts` can flake under heavy CPU load (ffmpeg); re-run when idle.
 - `dictate:diff` synthesizes clips into `out/dictate/clips/` if Break Board audio is missing (CI path).
