@@ -270,7 +270,7 @@ export function Shield({ channels, rules }: { channels: ExperienceChannel[]; rul
                       ? "Custom text is shielded live. Audio clips match the channel's original text; press Reset to hear them."
                       : channel?.afterClip
                         ? "Real before and after clips for this channel."
-                        : "Real raw clip. This seed has no pre-cached shielded clip; the shielded text is computed live."}
+                        : "Real raw clip. This channel has no pre-cached shielded clip; the shielded text is computed live."}
                   </p>
                 </div>
 

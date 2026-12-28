@@ -401,6 +401,11 @@ export function BreakModal({ item, onClose }: { item: ExperienceBreak; onClose: 
         </div>
 
         <ClipPlayer item={item} />
+        <p className="xp-break-clip-note">
+          {item.healed
+            ? "The shielded clip reads the shielded text: tags are stripped, the words between them are kept."
+            : "Raw clip only. The shielded text is computed live in the SHIELD console."}
+        </p>
 
         <div className="xp-break-modal-cols">
           <div>

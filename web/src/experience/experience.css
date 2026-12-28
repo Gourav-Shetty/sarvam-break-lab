@@ -991,6 +991,7 @@ html.xp-active:not([data-xp-done]) .xp-hero-pills { filter: blur(16px); opacity:
   flex: none; font-family: var(--xp-mono); font-size: 10px; letter-spacing: 0.06em;
   color: var(--xp-muted); font-variant-numeric: tabular-nums; white-space: nowrap;
 }
+.xp-break-clip-note { margin: 10px 0 0; font-family: var(--xp-mono); font-size: 10px; line-height: 1.55; color: var(--xp-muted); }
 .xp-break-modal-cols { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 22px; margin-top: 22px; }
 .xp-break-text {
   margin: 8px 0 0; padding: 14px; max-height: 200px; overflow: auto;

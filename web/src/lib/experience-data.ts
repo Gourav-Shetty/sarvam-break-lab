@@ -163,7 +163,7 @@ export function selectExperienceBreaks(
   return out;
 }
 
-/** Seven real trap channels for the SHIELD section: 5 healed pairs (raw + shielded audio) and 2 seeds (raw audio only). */
+/** Seven real trap channels for the SHIELD section: 4 healed pairs (raw + shielded audio) and 3 raw-only channels. */
 export interface ExperienceChannelMeta {
   id: string;
   label: string;
@@ -175,7 +175,7 @@ export const EXPERIENCE_CHANNEL_META: ExperienceChannelMeta[] = [
   { id: "ssml", label: "SSML + TAGS", nodeId: "mut-g1-0", still: "02-one-sentence.webp" },
   { id: "hinglish", label: "HINGLISH + RUPEE", nodeId: "mut-g2-28", still: "03-attack-tree.webp" },
   { id: "markdown", label: "MARKDOWN + HTML", nodeId: "mut-g2-33", still: "04-prism.webp" },
-  { id: "overcrowd", label: "TAG OVERCROWD", nodeId: "mut-g1-21", still: "05-heal-70-30.webp" },
+  { id: "rupee-markup", label: "RUPEE + MARKUP", nodeId: "mut-g1-13", still: "05-heal-70-30.webp" },
   { id: "ssml-rupee", label: "SSML + RUPEE", nodeId: "mut-g2-27", still: "06-five-fixes.webp" },
   { id: "closed", label: "CLOSED TAG", nodeId: "tag-closed-sound", still: "07-shield.webp" },
   { id: "devanagari", label: "DEVANAGARI TAG", nodeId: "tag-devanagari-tag", still: "08-ten-languages.webp" },

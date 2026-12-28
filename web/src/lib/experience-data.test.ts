@@ -132,7 +132,7 @@ describe("experience shield channels on real chaos.json", () => {
       "SSML + TAGS",
       "HINGLISH + RUPEE",
       "MARKDOWN + HTML",
-      "TAG OVERCROWD",
+      "RUPEE + MARKUP",
       "SSML + RUPEE",
       "CLOSED TAG",
       "DEVANAGARI TAG",
@@ -148,18 +148,27 @@ describe("experience shield channels on real chaos.json", () => {
     }
   });
 
-  it("the five healed channels carry a real shielded clip and the two seeds do not", () => {
+  it("the four healed channels carry a real shielded clip and the three raw-only channels do not", () => {
     const healed = channels.filter((c) => c.healed);
-    const seeds = channels.filter((c) => !c.healed);
-    expect(healed.map((c) => c.nodeId)).toEqual(["mut-g1-0", "mut-g2-28", "mut-g2-33", "mut-g1-21", "mut-g2-27"]);
-    expect(seeds.map((c) => c.nodeId)).toEqual(["tag-closed-sound", "tag-devanagari-tag"]);
+    const rawOnly = channels.filter((c) => !c.healed);
+    expect(healed.map((c) => c.nodeId)).toEqual(["mut-g1-0", "mut-g2-28", "mut-g2-33", "mut-g2-27"]);
+    expect(rawOnly.map((c) => c.nodeId)).toEqual(["mut-g1-13", "tag-closed-sound", "tag-devanagari-tag"]);
     for (const c of healed) {
       expect(c.afterClip, c.id).toBeTruthy();
       expect(exists(c.afterClip!), c.afterClip!).toBe(true);
     }
-    for (const c of seeds) {
+    for (const c of rawOnly) {
       expect(c.afterClip).toBeNull();
     }
+  });
+
+  it("the RUPEE + MARKUP channel is the real mut-g1-13 break whose raw clip reads the <b> tags aloud", () => {
+    const c = channels.find((x) => x.id === "rupee-markup");
+    expect(c).toBeTruthy();
+    expect(c!.nodeId).toBe("mut-g1-13");
+    expect(c!.raw).toBe("<b>The total is ₹1,00,000 payable today.</b>");
+    expect(c!.clip).toBe("audio/chaos/mut-g1-13.mp3");
+    expect(c!.afterClip).toBeNull();
   });
 
   it("returns nothing for missing data instead of inventing channels", () => {
