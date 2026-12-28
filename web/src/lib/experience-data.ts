@@ -163,6 +163,62 @@ export function selectExperienceBreaks(
   return out;
 }
 
+/** Seven real trap channels for the SHIELD section: 5 healed pairs (raw + shielded audio) and 2 seeds (raw audio only). */
+export interface ExperienceChannelMeta {
+  id: string;
+  label: string;
+  nodeId: string;
+  still: string;
+}
+
+export const EXPERIENCE_CHANNEL_META: ExperienceChannelMeta[] = [
+  { id: "ssml", label: "SSML + TAGS", nodeId: "mut-g1-0", still: "02-one-sentence.webp" },
+  { id: "hinglish", label: "HINGLISH + RUPEE", nodeId: "mut-g2-28", still: "03-attack-tree.webp" },
+  { id: "markdown", label: "MARKDOWN + HTML", nodeId: "mut-g2-33", still: "04-prism.webp" },
+  { id: "overcrowd", label: "TAG OVERCROWD", nodeId: "mut-g1-21", still: "05-heal-70-30.webp" },
+  { id: "ssml-rupee", label: "SSML + RUPEE", nodeId: "mut-g2-27", still: "06-five-fixes.webp" },
+  { id: "closed", label: "CLOSED TAG", nodeId: "tag-closed-sound", still: "07-shield.webp" },
+  { id: "devanagari", label: "DEVANAGARI TAG", nodeId: "tag-devanagari-tag", still: "08-ten-languages.webp" },
+];
+
+export interface ExperienceChannel {
+  id: string;
+  label: string;
+  nodeId: string;
+  trap: string;
+  raw: string;
+  clip: string;
+  afterClip: string | null;
+  still: string;
+  healed: boolean;
+}
+
+/** Joins the 7 channel labels with the real chaos run. Missing nodes are skipped, never faked. */
+export function selectExperienceChannels(
+  chaos: ChaosPublic | null | undefined,
+  meta: ExperienceChannelMeta[] = EXPERIENCE_CHANNEL_META,
+): ExperienceChannel[] {
+  if (!chaos || !Array.isArray(chaos.nodes)) return [];
+  const out: ExperienceChannel[] = [];
+  for (const m of meta) {
+    const node = chaos.nodes.find((n) => n.id === m.nodeId);
+    if (!node) continue;
+    const im = (chaos.immunized ?? []).find((i) => i.nodeId === m.nodeId);
+    out.push({
+      id: m.id,
+      label: m.label,
+      nodeId: m.nodeId,
+      trap: node.trap ?? "",
+      raw: node.text ?? "",
+      clip: im?.before?.result?.audioFile ?? `audio/chaos/${node.id}.mp3`,
+      afterClip: im?.after?.result?.audioFile ?? null,
+      still: `experience/film/${m.still}`,
+      healed: Boolean(im),
+    });
+  }
+  return out;
+}
+
 export interface ExperienceStats {
   nodes: number | null;
   breaks: number | null;

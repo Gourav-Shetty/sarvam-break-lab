@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Lenis from "lenis";
-import { loadChaos, type ChaosPublic } from "../lib/data";
+import type { ShieldRule } from "../../../runner/shield-core";
+import { loadChaos, loadShieldRules, type ChaosPublic } from "../lib/data";
 import { LANGUAGES } from "../lib/modes";
 import {
   experienceFaq,
   experienceStats,
   selectExperienceBreaks,
+  selectExperienceChannels,
   type ExperienceBreak,
 } from "../lib/experience-data";
 import { ExperienceAudio } from "./audio";
@@ -56,6 +58,7 @@ export default function Experience() {
   const [gateOpen, setGateOpen] = useState(() => !introAlreadySeen());
   const [soundOn, setSoundOn] = useState(() => (introAlreadySeen() ? storedSound() : false));
   const [chaos, setChaos] = useState<ChaosPublic | null | undefined>(undefined);
+  const [rules, setRules] = useState<ShieldRule[] | null>(null);
   const [nowPlaying, setNowPlaying] = useState("");
   const [activeSection, setActiveSection] = useState("hero");
   const [filmOpen, setFilmOpen] = useState(false);
@@ -78,7 +81,23 @@ export default function Experience() {
     };
   }, []);
 
+  // The real shield rule pack for the live console (built-in steps still run if the pack is unavailable).
+  useEffect(() => {
+    let alive = true;
+    loadShieldRules()
+      .then((list) => {
+        if (alive) setRules(list);
+      })
+      .catch(() => {
+        if (alive) setRules([]);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
   const breaks = useMemo(() => selectExperienceBreaks(chaos), [chaos]);
+  const channels = useMemo(() => selectExperienceChannels(chaos), [chaos]);
   const stats = useMemo(() => experienceStats(chaos, LANGUAGES.length), [chaos]);
   const faq = useMemo(() => experienceFaq(stats), [stats]);
 
@@ -347,7 +366,7 @@ export default function Experience() {
           <main id="xp-main" tabIndex={-1}>
             <Hero introDone={introDone} />
             <About />
-            <Shield />
+            <Shield channels={channels} rules={rules} />
             <Showreel />
             <Breaks breaks={breaks} loading={chaos === undefined} />
             <Faq items={faq} />

@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import type { ChaosPublic } from "./data";
 import {
   EXPERIENCE_BREAK_META,
+  EXPERIENCE_CHANNEL_META,
   EXPERIENCE_FILM,
   EXPERIENCE_FILM_POSTER,
   EXPERIENCE_FRAMES,
@@ -12,6 +13,7 @@ import {
   experienceFaq,
   experienceStats,
   selectExperienceBreaks,
+  selectExperienceChannels,
 } from "./experience-data";
 
 const root = resolve(__dirname, "../../..");
@@ -117,6 +119,53 @@ describe("experience breaks on real chaos.json", () => {
     expect(selectExperienceBreaks(null)).toEqual([]);
     expect(selectExperienceBreaks(undefined)).toEqual([]);
     expect(selectExperienceBreaks({ ...realChaos, nodes: [] })).toEqual([]);
+  });
+});
+
+describe("experience shield channels on real chaos.json", () => {
+  const channels = selectExperienceChannels(realChaos);
+
+  it("selects 7 real trap channels in display order", () => {
+    expect(EXPERIENCE_CHANNEL_META).toHaveLength(7);
+    expect(channels.map((c) => c.id)).toEqual(EXPERIENCE_CHANNEL_META.map((m) => m.id));
+    expect(channels.map((c) => c.label)).toEqual([
+      "SSML + TAGS",
+      "HINGLISH + RUPEE",
+      "MARKDOWN + HTML",
+      "TAG OVERCROWD",
+      "SSML + RUPEE",
+      "CLOSED TAG",
+      "DEVANAGARI TAG",
+    ]);
+  });
+
+  it("every channel has real raw text, a real raw clip and a real still", () => {
+    for (const c of channels) {
+      expect(c.raw.length, c.id).toBeGreaterThan(0);
+      expect(c.trap.length, c.id).toBeGreaterThan(0);
+      expect(exists(c.clip), c.clip).toBe(true);
+      expect(exists(c.still), c.still).toBe(true);
+    }
+  });
+
+  it("the five healed channels carry a real shielded clip and the two seeds do not", () => {
+    const healed = channels.filter((c) => c.healed);
+    const seeds = channels.filter((c) => !c.healed);
+    expect(healed.map((c) => c.nodeId)).toEqual(["mut-g1-0", "mut-g2-28", "mut-g2-33", "mut-g1-21", "mut-g2-27"]);
+    expect(seeds.map((c) => c.nodeId)).toEqual(["tag-closed-sound", "tag-devanagari-tag"]);
+    for (const c of healed) {
+      expect(c.afterClip, c.id).toBeTruthy();
+      expect(exists(c.afterClip!), c.afterClip!).toBe(true);
+    }
+    for (const c of seeds) {
+      expect(c.afterClip).toBeNull();
+    }
+  });
+
+  it("returns nothing for missing data instead of inventing channels", () => {
+    expect(selectExperienceChannels(null)).toEqual([]);
+    expect(selectExperienceChannels(undefined)).toEqual([]);
+    expect(selectExperienceChannels({ ...realChaos, nodes: [] })).toEqual([]);
   });
 });
 

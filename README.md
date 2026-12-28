@@ -3,7 +3,7 @@
 **Paste it. Hear it right.** ChaosVoice is a consumer app that reads any text aloud properly in 11 Indian languages — and under the hood it is an autonomous red-teaming fuzzer and a sub-millisecond deterministic preflight shield for **Sarvam's latest TTS model** — built for the **Sarvam Year-End Hackathon 2026**, Beta Testers track.
 
 [![Live app](https://img.shields.io/badge/live-chaosvoice--production.up.railway.app-d97706?style=flat-square)](https://chaosvoice-production.up.railway.app/sarvam-break-lab/)
-[![Tests](https://img.shields.io/badge/tests-253%20passing-5fd38d?style=flat-square)](#quick-start)
+[![Tests](https://img.shields.io/badge/tests-257%20passing-5fd38d?style=flat-square)](#quick-start)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178c6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Node](https://img.shields.io/badge/Node-24-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Hackathon](https://img.shields.io/badge/Sarvam%20Year--End%20Hackathon-2026%20%C2%B7%20Beta%20Testers-ff6b5e?style=flat-square)](https://www.sarvam.ai/year-end-hackathon)
@@ -20,7 +20,7 @@
 1. **Watch** the [67-second film](https://youtu.be/ZlSAupb2uJo).
 2. **Open** the [live app](https://chaosvoice-production.up.railway.app/sarvam-break-lab/): pick a mode, paste a messy WhatsApp forward or tap an example, press **Listen** — the text is cleaned and spoken with Sarvam's latest TTS model, with a plain-language list of what was fixed.
 3. **Skim** the lab under **For developers**: the [Attack Tree](https://chaosvoice-production.up.railway.app/sarvam-break-lab/#/chaos) (54 nodes · 25 breaks), the [Break Board](https://chaosvoice-production.up.railway.app/sarvam-break-lab/#/board) (67 cases · 54 / 6 / 7) and the [Ecosystem pass](https://chaosvoice-production.up.railway.app/sarvam-break-lab/#/ecosystem) (11 Sarvam products, incl. Voice Agents and Cowork).
-4. **Check it offline, no keys:** `npm install && npm test` (253 tests), `npm run typecheck`, `npm run web:build`. Live model calls need keys — see [Quick start](#quick-start).
+4. **Check it offline, no keys:** `npm install && npm test` (257 tests), `npm run typecheck`, `npm run web:build`. Live model calls need keys — see [Quick start](#quick-start).
 
 **Contents:** [The app](#the-app) · [What is ChaosVoice?](#what-is-chaosvoice) · [How it compares](#how-it-compares) · [Quick tour (film)](#quick-tour-the-67-second-film) · [How it works](#how-it-works) · [Sarvam products used](#sarvam-products-used) · [Indian languages](#indian-languages--10--10) · [Ecosystem pass](#the-ecosystem-pass) · [Other tabs](#the-other-tabs) · [Quick start](#quick-start) · [Repo layout](#repo-layout) · [Latest run](#latest-run) · [Confidentiality](#confidentiality) · [Hackathon](#hackathon)
 
@@ -46,7 +46,7 @@ Then it goes further: the **Ecosystem pass** runs one trap through the rest of t
 | Indian languages | [**10 / 10**](#indian-languages--10--10) work end-to-end — Hindi, Bengali, Tamil, Telugu, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Odia |
 | Voice agent regression (Samvaad) | **8 / 12** cases · **15** behaviours passed, **6** failed, **5** not graded — the expanded suite caught four real gaps in agent v2 (Hinglish replies, rupee verbalization, Hinglish markup preflight, 500-char chunking) |
 | Release-readiness teammate (Indus Cowork) | Verdict **ship-with-caveats** · **6 / 6** claims backed · **23 / 23** claim figures backed · **0** mismatches — Cowork's brief, checked against the 112-fact evidence pack |
-| Tests | **253** passing (26 files) |
+| Tests | **257** passing (26 files) |
 
 **Indian languages — 10 of 10 work end-to-end:** Hindi (`hi-IN`), Bengali (`bn-IN`), Tamil (`ta-IN`), Telugu (`te-IN`), Gujarati (`gu-IN`), Kannada (`kn-IN`), Malayalam (`ml-IN`), Marathi (`mr-IN`), Punjabi (`pa-IN`), Odia (`od-IN`) — each translated by Mayura, shielded, spoken by Sarvam's latest TTS model and transcribed back by Saaras. See [Indian languages — 10 / 10](#indian-languages--10--10) and [`web/public/data/multilingual.json`](web/public/data/multilingual.json).
 
@@ -61,7 +61,7 @@ ChaosVoice opens on a Swiss print-editorial hero in cream and ink: an instrument
 - **Fallback** — if the live voice is busy, the shield still runs in the browser and the app offers the device voice.
 - **Brand** — the mark is a soundwave **C** (voice + ChaosVoice initial) in marigold→mint on ink; `web/public/logo.svg`, favicon, PWA icons and `og.png` all use it.
 - **Hero type and tokens** — Bricolage Grotesque for display, Plus Jakarta Sans for body copy, JetBrains Mono for micro-labels and diff text, Noto Sans Devanagari for the Hindi transcript; hairline rules, 2–4px radii, red for breaks and green for shielded text. All hero CSS is scoped under `.hero-editorial` (`web/src/hero.css`), so the dark lab pages stay untouched. Framer Motion (`motion`) handles scroll reveals, press states and the waveform in the sections below.
-- **The experience (`#/experience`)** — an immersive, sound-on tour linked from the hero ("Experience" / "Enter the experience"): an intro gate, seven audio-reactive trap pills that play real clips, the 67 second film as a pinned showreel with a level meter and lightbox, 13 real breaks with hover audio and an evidence modal (raw text, Saaras transcript, score, before/after player), four FAQ accordions, eight film frames and a giant footer wordmark. Built with GSAP 3.15 (ScrollTrigger, SplitText), Lenis smooth scroll, Web Audio and a lazy video engine; all CSS is scoped under `.xp` (`web/src/experience/experience.css`). Assets are ChaosVoice's own (the 67 s film, 13 film stills, real clips, real chaos data); the layout mechanics are a reference study of dkton.at, rebuilt with open fonts Anton + Geist Mono.
+- **The experience (`#/experience`)** — an immersive, sound-on tour linked from the hero ("Experience" / "Enter the experience"): an intro gate, seven audio-reactive trap pills that play real clips, a **Shield** section with seven labeled trap channels and a live shield console (click a channel, edit the raw text, watch the real `shield()` rules clean it in your browser with the applied rules, measured ms, before/after audio and copy clean text), the 67 second film as a pinned showreel with a level meter and lightbox, 13 real breaks with hover audio and an evidence modal (raw text, Saaras transcript, score, before/after player), four FAQ accordions, eight film frames and a giant footer wordmark. Built with GSAP 3.15 (ScrollTrigger, SplitText), Lenis smooth scroll, Web Audio and a lazy video engine; all CSS is scoped under `.xp` (`web/src/experience/experience.css`). Assets are ChaosVoice's own (the 67 s film, 13 film stills, real clips, real chaos data); the layout mechanics are a reference study of dkton.at, rebuilt with open fonts Anton + Geist Mono.
 - **PWA** — manifest + icons, so it can be added to a home screen; the lab stays under **For developers** (`#/chaos`, `#/board`, `#/ecosystem`, `#/showcase`, `#/lab`, `#/method`).
 - **Deploy** — Railway runs the Express server (`server/`) which serves `web/dist` + the API; the static GitHub Pages mirror reads `web/public/config.json` (`apiBase`) to call the Railway API. Steps: [`docs/deploy-railway.md`](docs/deploy-railway.md).
 
@@ -350,11 +350,11 @@ npm run web:build      # build the static site into web/dist
 npm run build          # alias for web:build (Railway build command)
 npm run dev            # local server on http://localhost:8787/sarvam-break-lab/
 npm run web:dev        # Vite dev server on http://localhost:5173/sarvam-break-lab/
-npm test               # vitest (253 tests)
+npm test               # vitest (257 tests)
 npm run check:secrets  # scan tracked files + git history for secrets
 ```
 
-**No keys?** These run fully offline: `npm install`, `npm test` (253 tests), `npm run typecheck`, `npm run web:build`. The fuzz / heal / multilingual scripts, the local server (`npm run dev`), `consumer:examples` and `export:site` call Sarvam APIs and read keys from `.env`.
+**No keys?** These run fully offline: `npm install`, `npm test` (257 tests), `npm run typecheck`, `npm run web:build`. The fuzz / heal / multilingual scripts, the local server (`npm run dev`), `consumer:examples` and `export:site` call Sarvam APIs and read keys from `.env`.
 
 Or trigger the cloud runner: **Actions → ChaosVoice fuzz → Run workflow** (needs repo secrets `SARVAM_API_KEY`, `TTS_MODEL`, `PREVIEW_HOST`). It runs tests, typecheck, fuzzing, healing, multilingual, baseline, Document AI, Dictate, critic, dubbing and export on GitHub's Ubuntu runner, commits the cached data and clips, and `deploy.yml` redeploys GitHub Pages via `workflow_run`.
 
@@ -394,8 +394,8 @@ curl -X POST http://localhost:8787/v1/audio/speech \
 | `server/` | Express API (local + Railway): `/api/read` (consumer: shield → TTS → audio + plain fixes, rate-limited + cached), `/api/read/config`, `/api/metrics`, `/v1/audio/speech`, `/api/shield`, `/api/immunize`, `/api/dictate`, runs, review, showcase, report; serves `web/dist` |
 | `server/read.ts` | Consumer read config: 11 languages + voices, per-IP/global limiter, cache, cache key |
 | `web/` | Vite + React: **Home** (consumer app: print-editorial hero + Live Audio Diff console, live demo, fixes, modes, languages, proof, Framer Motion), **Experience** at `#/experience` (immersive dark tour: intro gate, audio-reactive pills, film showreel, 13 real breaks, FAQ, film frames) + lab pages Chaos, Break Board, Ecosystem, Showcase, Lab, Method |
-| `web/src/experience/` | Experience page: `Experience.tsx`, `Gate`, `Nav`, `Hero`, `About`, `Shield`, `Showreel`, `Breaks`, `Faq`, `Frames`, `Footer`, `Lightbox`, `audio.ts` (Web Audio clips + analyser + riser), `video.ts` (lazy video engine), `gsap.ts`, `context.ts`, `experience.css` (all rules under `.xp`) |
-| `web/src/lib/experience-data.ts` | Pure experience data: 7 pill clips, 3 service rows, 13 real breaks joined from `chaos.json`, run stats, FAQ, 8 film frames; tested against the real files |
+| `web/src/experience/` | Experience page: `Experience.tsx`, `Gate`, `Nav`, `Hero`, `About`, `Shield` (7 labeled trap channels + live shield console + 3 service rows), `Showreel`, `Breaks`, `Faq`, `Frames`, `Footer`, `Lightbox`, `audio.ts` (Web Audio clips + analyser + riser), `video.ts` (lazy video engine), `gsap.ts`, `context.ts`, `experience.css` (all rules under `.xp`) |
+| `web/src/lib/experience-data.ts` | Pure experience data: 7 pill clips, 7 shield channels (5 healed pairs + 2 seeds), 3 service rows, 13 real breaks joined from `chaos.json`, run stats, FAQ, 8 film frames; tested against the real files |
 | `web/public/experience/film/` | The real 67 s film (`chaosvoice-film-720p.mp4`, 4 MB) and 13 webp film stills used by the columns, frames wall and film lightbox |
 | `web/src/pages/Home.tsx` | Consumer app: `<HeroEditorial>` hero, demo (modes, 11 languages, Listen, player, "We fixed N things", copy clean text, device-voice fallback), fixes, modes, languages, proof, footer |
 | `web/src/components/HeroEditorial.tsx`, `web/src/hero.css` | Hero top instrument bar, 45/55 split, 4-cell run ledger and Live Audio Diff console (specimen tabs, RAW/SHIELDED diff, Saaras transcript, waveform scrubber, measured shield readout); styles scoped under `.hero-editorial` |
