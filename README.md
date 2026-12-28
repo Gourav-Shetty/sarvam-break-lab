@@ -1,17 +1,58 @@
-# ChaosVoice
+<p align="center">
+  <img src="web/public/logo-chaos.png" alt="ChaosVoice logo" width="150" />
+</p>
 
-**Paste it. Hear it right.** ChaosVoice is a consumer app that reads any text aloud properly in 11 Indian languages — and under the hood it is an autonomous red-teaming fuzzer and a sub-millisecond deterministic preflight shield for **Sarvam's latest TTS model** — built for the **Sarvam Year-End Hackathon 2026**, Beta Testers track.
+<h1 align="center">ChaosVoice</h1>
 
-[![Live app](https://img.shields.io/badge/live-chaosvoice--production.up.railway.app-d97706?style=flat-square)](https://chaosvoice-production.up.railway.app/sarvam-break-lab/)
-[![Tests](https://img.shields.io/badge/tests-265%20passing-5fd38d?style=flat-square)](#quick-start)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178c6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Node](https://img.shields.io/badge/Node-24-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
-[![Hackathon](https://img.shields.io/badge/Sarvam%20Year--End%20Hackathon-2026%20%C2%B7%20Beta%20Testers-ff6b5e?style=flat-square)](https://www.sarvam.ai/year-end-hackathon)
+<p align="center">
+  <b>Paste it. Hear it right.</b><br/>
+  Raw text breaks synthetic speech. We clean it before it speaks.
+</p>
 
-**Live app (Railway — frontend + API):** https://chaosvoice-production.up.railway.app/sarvam-break-lab/ · **Static mirror (GitHub Pages):** https://gourav-shetty.github.io/sarvam-break-lab/ · **Repo:** https://github.com/Gourav-Shetty/sarvam-break-lab
-*(The repo is named `sarvam-break-lab`; the product is ChaosVoice.)*
+<p align="center">
+  <a href="https://chaosvoice-production.up.railway.app/sarvam-break-lab/"><img src="https://img.shields.io/badge/LIVE-Railway-ffb800?style=for-the-badge&labelColor=0E1014&logo=railway&logoColor=white" alt="Live on Railway" /></a>
+  <img src="https://img.shields.io/badge/TESTS-265%20passing-1F9D55?style=for-the-badge&labelColor=0E1014" alt="265 tests passing" />
+  <img src="https://img.shields.io/badge/TYPECHECK-passing-1F9D55?style=for-the-badge&labelColor=0E1014" alt="Typecheck passing" />
+  <img src="https://img.shields.io/badge/SECRETS-clean-1F9D55?style=for-the-badge&labelColor=0E1014" alt="Secrets clean" />
+  <img src="https://img.shields.io/badge/BUILD-passing-1F9D55?style=for-the-badge&labelColor=0E1014" alt="Build passing" />
+</p>
 
-**Demo film (67 s):** [watch on YouTube](https://youtu.be/ZlSAupb2uJo) — every still below is a frame from it · **long walkthrough (2:46):** [watch on YouTube](https://youtu.be/OEHnijj5Xxw)
+<p align="center">
+  <img src="https://img.shields.io/badge/SHIELD-%3C1ms-ffb800?style=for-the-badge&labelColor=0E1014" alt="Shield under 1 ms" />
+  <img src="https://img.shields.io/badge/TRAPS-54-ff6a00?style=for-the-badge&labelColor=0E1014" alt="54 traps" />
+  <img src="https://img.shields.io/badge/BREAKS-25-E5483F?style=for-the-badge&labelColor=0E1014" alt="25 breaks" />
+  <img src="https://img.shields.io/badge/LANGUAGES-11-1F9D55?style=for-the-badge&labelColor=0E1014" alt="11 languages" />
+  <img src="https://img.shields.io/badge/LLM%20CALLS-0-0E1014?style=for-the-badge&labelColor=ffb800" alt="0 LLM calls" />
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/SARVAM%20YEAR--END%20HACKATHON-2026-ffb800?style=for-the-badge&labelColor=0E1014" alt="Sarvam Year-End Hackathon 2026" />
+  <img src="https://img.shields.io/badge/TRACK-Beta%20Testers-E5483F?style=for-the-badge&labelColor=0E1014" alt="Beta Testers track" />
+  <img src="https://img.shields.io/badge/FILM-67s-ff6a00?style=for-the-badge&labelColor=0E1014&logo=youtube&logoColor=white" alt="67 second film" />
+  <img src="https://img.shields.io/badge/MIRROR-GitHub%20Pages-181717?style=for-the-badge&labelColor=0E1014&logo=github&logoColor=white" alt="GitHub Pages mirror" />
+</p>
+
+<p align="center">
+  <b>ChaosVoice</b> is an autonomous red-teaming fuzzer and a sub-millisecond deterministic preflight shield for <b>Sarvam's latest TTS model</b> — plus a consumer app that reads any text aloud properly in 11 Indian languages.
+</p>
+
+<p align="center">
+  <a href="https://chaosvoice-production.up.railway.app/sarvam-break-lab/"><b>Live experience</b></a> ·
+  <a href="https://chaosvoice-production.up.railway.app/sarvam-break-lab/#/try"><b>Try the app</b></a> ·
+  <a href="https://youtu.be/ZlSAupb2uJo"><b>67 s film</b></a> ·
+  <a href="https://chaosvoice-production.up.railway.app/sarvam-break-lab/#/chaos"><b>Attack tree</b></a> ·
+  <a href="https://chaosvoice-production.up.railway.app/sarvam-break-lab/#/board"><b>Break board</b></a> ·
+  <a href="https://gourav-shetty.github.io/sarvam-break-lab/"><b>Mirror</b></a>
+</p>
+
+<p align="center">
+  <sub><b>Live app (Railway — frontend + API):</b> <a href="https://chaosvoice-production.up.railway.app/sarvam-break-lab/">chaosvoice-production.up.railway.app/sarvam-break-lab</a> · <b>Static mirror (GitHub Pages):</b> <a href="https://gourav-shetty.github.io/sarvam-break-lab/">gourav-shetty.github.io/sarvam-break-lab</a> · <b>Repo:</b> <a href="https://github.com/Gourav-Shetty/sarvam-break-lab">Gourav-Shetty/sarvam-break-lab</a><br/>
+  The repo is named <code>sarvam-break-lab</code>; the product is ChaosVoice.</sub>
+</p>
+
+<p align="center">
+  <sub><b>Demo film (67 s):</b> <a href="https://youtu.be/ZlSAupb2uJo">watch on YouTube</a> — every still below is a frame from it · <b>long walkthrough (2:46):</b> <a href="https://youtu.be/OEHnijj5Xxw">watch on YouTube</a></sub>
+</p>
 
 **Try it live (no install):** [open the experience](https://chaosvoice-production.up.railway.app/sarvam-break-lab/) → enter with sound, hover the trap pills (tap on touch), run a channel through the live shield, watch the film, then hit **TRY IT** (or open [`#/try`](https://chaosvoice-production.up.railway.app/sarvam-break-lab/#/try)) → pick what you'll use it for (**Everyday · Story time · Students · Developers & script writers**) → paste any text, pick a language, tap **Listen** → hear it read properly and see *"We fixed N things"* in plain words. The lab lives under **For developers**: [Chaos / Attack Tree](https://chaosvoice-production.up.railway.app/sarvam-break-lab/#/chaos), [Break Board](https://chaosvoice-production.up.railway.app/sarvam-break-lab/#/board), [Ecosystem pass](https://chaosvoice-production.up.railway.app/sarvam-break-lab/#/ecosystem) (11 products), [Method](https://chaosvoice-production.up.railway.app/sarvam-break-lab/#/method).
 
