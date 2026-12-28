@@ -12,12 +12,13 @@ const LINKS = [
 
 function XpMark() {
   return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M17.6 6.1A8.2 8.2 0 1 0 17.6 17.9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-      <rect x="10.2" y="9.2" width="1.8" height="5.6" rx="0.9" fill="currentColor" />
-      <rect x="13.3" y="7.2" width="1.8" height="9.6" rx="0.9" fill="currentColor" />
-      <rect x="16.4" y="9.8" width="1.8" height="4.4" rx="0.9" fill="currentColor" />
-    </svg>
+    <img
+      className="xp-mark"
+      src={`${import.meta.env.BASE_URL}logo-chaos.png`}
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+    />
   );
 }
 

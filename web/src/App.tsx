@@ -71,7 +71,13 @@ export function App() {
     <div className="app">
       <header className="topbar">
         <a className="brand" href="#/">
-          <span className="brand-mark">CV</span>
+          <img
+            className="brand-mark"
+            src={`${import.meta.env.BASE_URL}logo-chaos.png`}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+          />
           <span className="brand-text">ChaosVoice</span>
         </a>
         <nav className="nav" aria-label="Main">

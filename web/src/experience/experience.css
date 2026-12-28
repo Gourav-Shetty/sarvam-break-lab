@@ -198,7 +198,7 @@ html.lenis, html.lenis body { height: auto; }
   display: flex; flex-direction: column; align-items: center; gap: 20px;
   background: var(--xp-white); color: #000;
 }
-.xp-gate-badge-top { font-family: var(--xp-display); font-style: italic; font-size: 20px; line-height: 1; }
+.xp-gate-badge-mark { display: block; width: 30px; height: auto; }
 .xp-gate-badge-bottom {
   writing-mode: vertical-rl; font-family: var(--xp-mono); font-size: 10px; font-weight: 500;
   letter-spacing: 0.12em; text-transform: uppercase;
@@ -261,6 +261,7 @@ html.xp-active:not([data-xp-done]) .xp-nav { opacity: 0; visibility: hidden; poi
   color: var(--xp-white); text-decoration: none; transition: color 0.25s ease;
 }
 .xp-nav-logo:hover { color: var(--xp-yellow); }
+.xp-mark { display: block; height: 26px; width: auto; }
 .xp-nav-links { display: flex; align-items: stretch; }
 .xp-nav-links a {
   display: flex; align-items: center; padding: 0 14px;
@@ -1037,7 +1038,7 @@ html.xp-active:not([data-xp-done]) .xp-hero-pills { filter: blur(16px); opacity:
   .xp-nav-cta { padding: 11px 14px; font-size: 15px; }
   .xp-nav-cta .xp-bracket { width: 7px; height: 7px; }
   .xp-gate-badge { width: 34px; padding: 12px 0; gap: 14px; }
-  .xp-gate-badge-top { font-size: 16px; }
+  .xp-gate-badge-mark { width: 22px; }
   .xp-gate-badge-bottom { font-size: 8.5px; }
   .xp-gate-foot { left: 16px; bottom: 16px; font-size: 9px; }
   .xp-gate-line-bottom { -webkit-text-stroke-width: 2.5px; }

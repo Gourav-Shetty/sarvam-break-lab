@@ -105,7 +105,12 @@ export function Gate({ onEnter, onGone, reduce }: GateProps) {
       </div>
 
       <div className="xp-gate-badge" aria-hidden="true">
-        <span className="xp-gate-badge-top">CV.</span>
+        <img
+          className="xp-gate-badge-mark"
+          src={`${import.meta.env.BASE_URL}logo-chaos.png`}
+          alt=""
+          draggable={false}
+        />
         <span className="xp-gate-badge-bottom">Beta testers 2026</span>
       </div>
       <p className="xp-gate-foot">Sarvam Year-End Hackathon · 2026</p>

@@ -75,11 +75,7 @@ code { font-family: var(--mono); font-size: 0.92em; color: var(--amber); }
 }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--text); }
 .brand:hover { text-decoration: none; }
-.brand-mark {
-  display: inline-grid; place-items: center; width: 30px; height: 30px;
-  border: 1px solid var(--amber); color: var(--amber); border-radius: 6px;
-  font-weight: 700; letter-spacing: 0.04em; font-size: 12px;
-}
+.brand-mark { display: block; height: 26px; width: auto; flex: none; }
 .brand-text { font-family: var(--serif); font-size: 18px; letter-spacing: 0.01em; }
 .nav { display: flex; gap: 6px; flex-wrap: wrap; }
 .nav-link {

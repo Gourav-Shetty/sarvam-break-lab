@@ -33,6 +33,7 @@ body:has(.cv-app) { background: #fff8ee; }
 
 /* ---------- logo ---------- */
 .cv-logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+.cv-logo-mark { display: block; flex: none; }
 .cv-logo-word { font-family: "Inter Tight", "Inter", sans-serif; font-weight: 700; font-size: 22px; letter-spacing: -0.03em; color: var(--cv-ink); }
 .cv-logo.is-light .cv-logo-word { color: var(--cv-cream); }
 
