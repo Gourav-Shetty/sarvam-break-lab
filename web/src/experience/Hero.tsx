@@ -1,13 +1,18 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { audioUrl } from "../lib/data";
-import { EXPERIENCE_PILLS } from "../lib/experience-data";
+import { EXPERIENCE_PILLS, type ExperiencePill } from "../lib/experience-data";
 import { useExperience } from "./context";
 import { ensureGsap, gsap } from "./gsap";
 
 export function Hero({ introDone }: { introDone: boolean }) {
-  const { audio, reduce, nowPlaying, playClip, stopClip, scrollTo } = useExperience();
+  const { audio, soundOn, reduce, nowPlaying, playClip, stopClip, toggleSound, scrollTo } = useExperience();
   const rootRef = useRef<HTMLElement | null>(null);
   const pillRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [coarse, setCoarse] = useState(false);
+
+  useEffect(() => {
+    setCoarse(window.matchMedia("(pointer: coarse)").matches);
+  }, []);
 
   // The seven pills breathe on their own and jump with the real audio level from the analyser.
   useEffect(() => {
@@ -53,6 +58,43 @@ export function Hero({ introDone }: { introDone: boolean }) {
     return () => ctx.revert();
   }, [introDone, reduce]);
 
+  const playPill = (pill: ExperiencePill) => playClip(audioUrl(pill.clip), `${pill.label} · ${pill.trap}`);
+  const stopPill = (pill: ExperiencePill) => {
+    if (audio.playingUrl === audioUrl(pill.clip)) stopClip();
+  };
+
+  // Desktop: hovering a pill plays its real clip; leaving stops it. Touch: tap toggles.
+  const onPillEnter = (pill: ExperiencePill, e: ReactPointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType !== "mouse" || !soundOn) return;
+    if (audio.playingUrl === audioUrl(pill.clip)) return;
+    playPill(pill);
+  };
+
+  const onPillLeave = (pill: ExperiencePill, e: ReactPointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType !== "mouse") return;
+    stopPill(pill);
+  };
+
+  const onPillClick = (pill: ExperiencePill) => {
+    const isPlaying = audio.playingUrl === audioUrl(pill.clip);
+    if (coarse) {
+      if (isPlaying) stopClip();
+      else playPill(pill);
+      return;
+    }
+    // Hover already plays on desktop; a click turns sound on if it was off, or starts the clip if it is not playing.
+    if (!soundOn || !isPlaying) playPill(pill);
+  };
+
+  const onPillFocus = (pill: ExperiencePill) => {
+    // Touch taps focus the button before click; let the click handler do the toggling there.
+    if (coarse || !soundOn) return;
+    if (audio.playingUrl === audioUrl(pill.clip)) return;
+    playPill(pill);
+  };
+
+  const onPillBlur = (pill: ExperiencePill) => stopPill(pill);
+
   return (
     <section className="xp-hero" id="hero" ref={rootRef} aria-labelledby="xp-hero-title">
       <div className="xp-hero-glow" aria-hidden="true" />
@@ -68,10 +110,11 @@ export function Hero({ introDone }: { introDone: boolean }) {
               }}
               type="button"
               className={`xp-pill ${playing ? "is-playing" : ""}`}
-              onClick={() => {
-                if (playing) stopClip();
-                else playClip(audioUrl(pill.clip), `${pill.label} · ${pill.trap}`);
-              }}
+              onPointerEnter={(e) => onPillEnter(pill, e)}
+              onPointerLeave={(e) => onPillLeave(pill, e)}
+              onClick={() => onPillClick(pill)}
+              onFocus={() => onPillFocus(pill)}
+              onBlur={() => onPillBlur(pill)}
               aria-label={playing ? `Stop ${pill.label} clip` : `Play ${pill.label} clip: ${pill.trap}`}
               aria-pressed={playing}
             >
@@ -107,8 +150,18 @@ export function Hero({ introDone }: { introDone: boolean }) {
               Stop
             </button>
           </>
+        ) : !soundOn ? (
+          <span className="xp-hero-hint">
+            Sound is off.{" "}
+            <button type="button" className="xp-hero-sound-on" onClick={toggleSound}>
+              Turn it on
+            </button>{" "}
+            to hear the pills.
+          </span>
         ) : (
-          <span className="xp-hero-hint">Tap a pill to hear a real trap</span>
+          <span className="xp-hero-hint">
+            {coarse ? "Tap a pill to hear a real trap" : "Hover a pill to hear a real trap"}
+          </span>
         )}
       </div>
 
