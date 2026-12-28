@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { tryHref } from "../lib/links";
 import { useExperience } from "./context";
 
 const LINKS = [
@@ -136,7 +137,7 @@ export function Nav() {
             </button>
           </div>
 
-          <a className="xp-bracket-btn xp-nav-cta" href="#/">
+          <a className="xp-bracket-btn xp-nav-cta" href={tryHref()}>
             <Brackets />
             <span className="xp-bracket-text">Try it</span>
           </a>
@@ -173,7 +174,7 @@ export function Nav() {
             ))}
           </nav>
           <div className="xp-menu-foot">
-            <a className="xp-bracket-btn" href="#/" onClick={() => setMenuOpen(false)}>
+            <a className="xp-bracket-btn" href={tryHref()} onClick={() => setMenuOpen(false)}>
               <Brackets />
               <span className="xp-bracket-text">Try the app</span>
             </a>

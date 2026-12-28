@@ -6,6 +6,7 @@ import { audioUrl, loadConsumerExamples, readText, type ConsumerExample } from "
 import { detectLanguage, LANGUAGES, MODES, modeById, type ModeId } from "../lib/modes";
 import { runShield } from "../lib/shield-client";
 import { loadShieldRules } from "../lib/data";
+import { RAILWAY_APP_URL, isMirror } from "../lib/links";
 import { plainFixes } from "../../../runner/plain-fixes";
 
 const WAVE_BARS = [30, 55, 40, 70, 85, 60, 45, 75, 90, 65, 50, 80, 95, 70, 55, 85, 60, 40, 75, 90, 65, 50, 80, 70, 45, 60, 85, 50];
@@ -530,11 +531,15 @@ export function Home() {
             <p className="cv-footer-tag">Paste it. Hear it right.</p>
           </div>
           <div className="cv-footer-links">
+            <a href="#/">Experience</a>
             <a href="#demo">Try it</a>
             <a href="#fixes">What it fixes</a>
             <a href="#modes">Modes</a>
             <a href="#/chaos">For developers</a>
             <a href="#/method">How we tested it</a>
+            {isMirror() ? (
+              <a href={RAILWAY_APP_URL} target="_blank" rel="noreferrer">Railway live ↗</a>
+            ) : null}
             <a href="https://github.com/Gourav-Shetty/sarvam-break-lab" target="_blank" rel="noreferrer">GitHub ↗</a>
           </div>
           <p className="cv-footer-credit">ChaosVoice · Sarvam Year-End Hackathon 2026 · Beta Testers track</p>

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { RAILWAY_APP_URL, isMirror, tryHref } from "../lib/links";
 import { useExperience } from "./context";
 import { ensureGsap, gsap } from "./gsap";
 
@@ -46,7 +47,7 @@ export function Footer() {
         </div>
         <div>
           <p>
-            <a href="#/">[ Try the app ]</a>
+            <a href={tryHref()}>[ Try the app ]</a>
           </p>
           <p>
             <a href="#/chaos">[ For developers ]</a>
@@ -54,6 +55,13 @@ export function Footer() {
           <p>
             <a href="#/board">[ Break board ]</a>
           </p>
+          {isMirror() ? (
+            <p>
+              <a href={RAILWAY_APP_URL} target="_blank" rel="noreferrer">
+                [ Railway live ]
+              </a>
+            </p>
+          ) : null}
         </div>
         <div>
           <p>

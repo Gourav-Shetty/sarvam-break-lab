@@ -33,11 +33,8 @@ const LAB_ROUTES = NAV.map((n) => n.route);
 export function App() {
   const route = useHashRoute();
 
-  // Consumer app at #/ — light, one job: paste it, hear it right.
-  if (route === "") return <Home />;
-
-  // Immersive experience at #/experience — lazy-loaded so the app and lab stay lean.
-  if (route === "experience") {
+  // Main page: the immersive experience at #/ (the old #/experience link maps here too).
+  if (route === "") {
     return (
       <Suspense
         fallback={
@@ -51,6 +48,9 @@ export function App() {
     );
   }
 
+  // Consumer app at #/try — light, one job: paste it, hear it right.
+  if (route === "try") return <Home />;
+
   if (!LAB_ROUTES.includes(route)) {
     return (
       <div className="app">
@@ -58,7 +58,7 @@ export function App() {
           <section className="panel">
             <h2>Not found</h2>
             <p>
-              That page does not exist. <a href="#/">Back to ChaosVoice</a>.
+              That page does not exist. <a href="#/">Back to ChaosVoice</a> or <a href="#/try">open the app</a>.
             </p>
           </section>
         </main>
@@ -92,7 +92,7 @@ export function App() {
       </main>
       <footer className="footer">
         <span>
-          ChaosVoice · Sarvam Year-End Hackathon · Beta Testers track · <a href="#/">← ChaosVoice app</a> ·{" "}
+          ChaosVoice · Sarvam Year-End Hackathon · Beta Testers track · <a href="#/try">← ChaosVoice app</a> ·{" "}
           <a href="https://youtu.be/ZlSAupb2uJo" target="_blank" rel="noreferrer">67 s film ↗</a> ·{" "}
           <a href="https://github.com/Gourav-Shetty/sarvam-break-lab" target="_blank" rel="noreferrer">GitHub ↗</a>
         </span>

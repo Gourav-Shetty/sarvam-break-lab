@@ -1,4 +1,4 @@
-/* ChaosVoice — The Experience (#/experience). Every rule is scoped under .xp except the
+/* ChaosVoice — The Experience (main page at #/). Every rule is scoped under .xp except the
    html-level state classes that exist only while the experience is mounted. */
 
 html.xp-active { background: #000; }

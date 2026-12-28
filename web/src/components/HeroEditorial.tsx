@@ -365,7 +365,7 @@ export function HeroEditorial({ reduce }: { reduce: boolean }) {
     <section className="hero-editorial" aria-labelledby="he-title">
       <header className="he-topbar">
         <div className="he-topbar-inner">
-          <a className="he-wordmark" href="#/" aria-label="ChaosVoice home">
+          <a className="he-wordmark" href="#/try" aria-label="ChaosVoice app home">
             ChaosVoice
           </a>
           <nav className="he-nav" aria-label="Main">
@@ -378,7 +378,7 @@ export function HeroEditorial({ reduce }: { reduce: boolean }) {
             <a href="#modes" onClick={onAnchor("modes")}>
               Modes
             </a>
-            <a className="he-nav-xp" href="#/experience">
+            <a className="he-nav-xp" href="#/">
               Experience
             </a>
             <a className="he-nav-dev" href="#/chaos">
@@ -424,7 +424,7 @@ export function HeroEditorial({ reduce }: { reduce: boolean }) {
               <a className="he-cta-link" href="#/chaos">
                 {trapsLabel} <span aria-hidden="true">↗</span>
               </a>
-              <a className="he-cta-link he-cta-xp" href="#/experience">
+              <a className="he-cta-link he-cta-xp" href="#/">
                 <span className="he-cta-xp-sq" aria-hidden="true" />
                 Enter the experience <span aria-hidden="true">→</span>
               </a>
