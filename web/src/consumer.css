@@ -101,6 +101,19 @@ body:has(.cv-app) { background: #fff8ee; }
 .cv-fixes li { display: flex; align-items: flex-start; gap: 8px; font-size: 15px; color: #3f3830; }
 .cv-fixes li svg { flex-shrink: 0; margin-top: 3px; color: var(--cv-teal); }
 .cv-meta { margin: 12px 0 0; font-size: 13px; color: var(--cv-soft); }
+.cv-trace { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--cv-line-strong); }
+.cv-trace summary { display: inline-flex; align-items: center; gap: 6px; padding: 2px 0; list-style: none; cursor: pointer; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cv-soft); user-select: none; }
+.cv-trace summary::-webkit-details-marker { display: none; }
+.cv-trace summary:hover { color: var(--cv-ink); }
+.cv-trace summary:focus-visible { outline: 2px solid var(--cv-accent); outline-offset: 3px; border-radius: 6px; }
+.cv-trace-chev { display: inline-block; font-size: 10px; line-height: 1; transition: transform 0.18s ease; }
+.cv-trace[open] .cv-trace-chev { transform: rotate(90deg); }
+.cv-trace-body { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.cv-trace-row { display: flex; flex-direction: column; gap: 6px; }
+.cv-trace-label { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cv-accent-dark); }
+.cv-trace-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.cv-trace-chips code { padding: 3px 8px; border-radius: 7px; background: var(--cv-bg); border: 1px solid var(--cv-line); font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 12px; line-height: 1.35; color: #3f3830; word-break: break-word; }
+.cv-trace-foot { margin: 0; font-size: 12px; color: var(--cv-soft); }
 .cv-result-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 .cv-btn { min-height: 46px; padding: 12px 20px; border-radius: 999px; border: 1.5px solid var(--cv-line-strong); background: #fffdf9; color: var(--cv-ink); font-size: 15px; font-weight: 700; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
 .cv-btn:hover { border-color: var(--cv-accent); }

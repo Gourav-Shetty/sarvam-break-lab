@@ -100,10 +100,60 @@ interface ResultState {
   audio: string;
   cleaned: string;
   fixes: string[];
+  applied: string[];
   shieldMs: number;
   chunks: number;
   cached?: boolean;
   source: "example" | "live";
+}
+
+/** Built-in normalization steps that run before the JSON shield rules. */
+const BUILTIN_STEPS = new Set(["decode-html-entities", "strip-invisible", "strip-code-fences", "strip-markdown-links"]);
+
+/** Collapsible pipeline trace: which steps ran, in order, plus timing and chunk count. */
+function FixTrace({ applied, shieldMs, chunks }: { applied: string[]; shieldMs?: number; chunks?: number }) {
+  const unique = useMemo(() => {
+    const seen = new Set<string>();
+    return applied.filter((id) => {
+      if (!id || seen.has(id)) return false;
+      seen.add(id);
+      return true;
+    });
+  }, [applied]);
+  if (unique.length === 0) return null;
+  const steps = unique.filter((id) => BUILTIN_STEPS.has(id));
+  const rules = unique.filter((id) => !BUILTIN_STEPS.has(id));
+  return (
+    <details className="cv-trace">
+      <summary>
+        <span className="cv-trace-chev" aria-hidden="true">▸</span>
+        <span>Trace ({unique.length})</span>
+      </summary>
+      <div className="cv-trace-body">
+        {steps.length > 0 && (
+          <div className="cv-trace-row">
+            <span className="cv-trace-label">Normalize · {steps.length}</span>
+            <span className="cv-trace-chips">
+              {steps.map((id) => <code key={id}>{id}</code>)}
+            </span>
+          </div>
+        )}
+        {rules.length > 0 && (
+          <div className="cv-trace-row">
+            <span className="cv-trace-label">Rules · {rules.length}</span>
+            <span className="cv-trace-chips">
+              {rules.map((id) => <code key={id}>{id}</code>)}
+            </span>
+          </div>
+        )}
+        <p className="cv-trace-foot">
+          {chunks !== undefined ? `${chunks} part${chunks === 1 ? "" : "s"} · ` : ""}
+          {shieldMs !== undefined ? `cleaned in ${shieldMs.toFixed(2)} ms · ` : ""}
+          deterministic, runs before the voice
+        </p>
+      </div>
+    </details>
+  );
 }
 
 export function Home() {
@@ -120,7 +170,7 @@ export function Home() {
   const [phase, setPhase] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [result, setResult] = useState<ResultState | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [fallback, setFallback] = useState<{ cleaned: string; fixes: string[] } | null>(null);
+  const [fallback, setFallback] = useState<{ cleaned: string; fixes: string[]; applied: string[] } | null>(null);
   const [speaking, setSpeaking] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -170,7 +220,7 @@ export function Home() {
     setLanguage(ex.language);
     setError(null);
     setFallback(null);
-    setResult({ audio: audioUrl(ex.audioFile), cleaned: ex.cleaned, fixes: ex.fixes, shieldMs: ex.shieldMs, chunks: ex.chunks, source: "example" });
+    setResult({ audio: audioUrl(ex.audioFile), cleaned: ex.cleaned, fixes: ex.fixes, applied: ex.applied ?? [], shieldMs: ex.shieldMs, chunks: ex.chunks, source: "example" });
     setPhase("done");
   };
 
@@ -185,7 +235,7 @@ export function Home() {
     setCopied(false);
     const ex = examples.find((e) => e.text === t && e.language === language) ?? examples.find((e) => e.text === t);
     if (ex) {
-      setResult({ audio: audioUrl(ex.audioFile), cleaned: ex.cleaned, fixes: ex.fixes, shieldMs: ex.shieldMs, chunks: ex.chunks, source: "example" });
+      setResult({ audio: audioUrl(ex.audioFile), cleaned: ex.cleaned, fixes: ex.fixes, applied: ex.applied ?? [], shieldMs: ex.shieldMs, chunks: ex.chunks, source: "example" });
       setPhase("done");
       return;
     }
@@ -193,7 +243,7 @@ export function Home() {
     setResult(null);
     try {
       const r = await readText({ text: t, language, mode });
-      setResult({ audio: r.audio, cleaned: r.cleaned, fixes: r.fixes, shieldMs: r.shieldMs, chunks: r.chunks, cached: r.cached, source: "live" });
+      setResult({ audio: r.audio, cleaned: r.cleaned, fixes: r.fixes, applied: r.applied ?? [], shieldMs: r.shieldMs, chunks: r.chunks, cached: r.cached, source: "live" });
       setPhase("done");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong. Please try again.");
@@ -201,7 +251,7 @@ export function Home() {
       try {
         const rules = await loadShieldRules();
         const sh = runShield(t, rules);
-        setFallback({ cleaned: sh.text, fixes: plainFixes(sh.applied) });
+        setFallback({ cleaned: sh.text, fixes: plainFixes(sh.applied), applied: sh.applied.map((a) => a.ruleId) });
       } catch {
         /* ignore */
       }
@@ -369,6 +419,7 @@ export function Home() {
                     Cleaned in {result.shieldMs.toFixed(2)} ms · {result.chunks} part{result.chunks === 1 ? "" : "s"}
                     {result.cached ? " · instant replay" : ""}
                   </p>
+                  <FixTrace applied={result.applied} shieldMs={result.shieldMs} chunks={result.chunks} />
                 </div>
                 <div className="cv-result-actions">
                   <button type="button" className="cv-btn cv-btn-primary" onClick={togglePlay}>{playing ? "Pause" : "Play again"}</button>
@@ -405,6 +456,7 @@ export function Home() {
                     ))}
                   </ul>
                 )}
+                <FixTrace applied={fallback.applied} />
               </div>
               <div className="cv-result-actions">
                 <button type="button" className="cv-btn cv-btn-primary" onClick={speakWithDevice}>Hear with device voice</button>
